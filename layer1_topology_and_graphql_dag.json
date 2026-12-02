@@ -1,0 +1,5084 @@
+{
+  "layer": "LAYER_1_APPLICATION_TOPOLOGY_TRIGGER_DAG_AND_1TO1_GRAPHQL_LINEAGE",
+  "version": "11.2.0-strict-promo-hunter-and-detailed-agent",
+  "elapsed_sec": 350.9,
+  "discovered_workspace_tabs": [
+    "Home",
+    "Alerts",
+    "Forecast Analysis",
+    "Product Details",
+    "Export",
+    "FVA"
+  ],
+  "initial_active_tab_detected": "Home",
+  "tabs_audited": {
+    "Home": {
+      "tab_label": "Home",
+      "elapsed_sec": 2.6,
+      "global_filter_collapse_guard": {
+        "was_open_initially": false,
+        "action_taken": "NONE_ALREADY_COLLAPSED",
+        "is_collapsed_verified": true
+      },
+      "cards_expanded_in_wave0": [],
+      "pre_trigger_root_entities": [
+        "Good evening, Rohan!"
+      ],
+      "total_workspace_entities_mounted": 1,
+      "grid_1to1_graphql_mapping": {},
+      "workspace_entities": [
+        {
+          "section_id": "S3",
+          "title": "Good evening, Rohan!",
+          "tag": "aeap-welcome",
+          "section_scope_selector": "aeap-welcome",
+          "entity_archetype": "GENERIC_WORKSPACE_CARD",
+          "spatial_position": {
+            "vertical_rank": 1,
+            "total_entities_on_tab": 1,
+            "x_left": 53,
+            "y_top": 201,
+            "width": 1866,
+            "height": 243,
+            "viewport_zone": "Top Root Zone (#1 of 1, y=201px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        }
+      ],
+      "grid_to_grid_causal_dag_edges": [],
+      "multi_parent_driver_map": {},
+      "time_series_cell_flag_probes": [],
+      "annotated_topology_screenshot": "shots/layer1_tab_Home_full_topology.jpg"
+    },
+    "Alerts": {
+      "tab_label": "Alerts",
+      "elapsed_sec": 80.6,
+      "global_filter_collapse_guard": {
+        "was_open_initially": false,
+        "action_taken": "NONE_ALREADY_COLLAPSED",
+        "is_collapsed_verified": true
+      },
+      "cards_expanded_in_wave0": [],
+      "pre_trigger_root_entities": [
+        "Filter (Filter, Alerts)",
+        "Alerts Summary"
+      ],
+      "total_workspace_entities_mounted": 6,
+      "grid_1to1_graphql_mapping": {
+        "Alerts Summary": {
+          "capture_id": "gql_46",
+          "operation_name": "fetch_alerts_summary_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "21db0be32b0d",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_alerts_summary_data' matched grid title 'Alerts Summary' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "alert_fact"
+            ],
+            "dimension_levels": [
+              "product1"
+            ],
+            "aggregated_measures": [
+              "stability_bias_unit_diff_alerts",
+              "bias",
+              "user_mape",
+              "agg_ssis_ratio",
+              "fva_err",
+              "abs_stability_diff_alerts",
+              "stability_alerts",
+              "count_items",
+              "count_stores",
+              "sum_fva",
+              "alert_status"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "product",
+                "level": "product3",
+                "operator": "IN",
+                "values": [
+                  "243"
+                ]
+              }
+            ]
+          },
+          "response_row_count": 1,
+          "page_info_total_rows": [
+            1
+          ]
+        },
+        "Locations": {
+          "capture_id": "gql_32",
+          "operation_name": "fetch_locations_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "999d6af51eee",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_locations_data' matched grid title 'Locations' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "alert_fact"
+            ],
+            "dimension_levels": [
+              "location"
+            ],
+            "aggregated_measures": [
+              "bias",
+              "user_mape",
+              "stability_alerts",
+              "count_items",
+              "sum_fva"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "product",
+                "level": "product1",
+                "operator": "IN",
+                "values": [
+                  "8342"
+                ]
+              },
+              {
+                "dimension": "product",
+                "level": "product3",
+                "operator": "IN",
+                "values": [
+                  "243"
+                ]
+              }
+            ]
+          },
+          "response_row_count": 1,
+          "page_info_total_rows": [
+            1
+          ]
+        },
+        "Weekly Summary": {
+          "capture_id": "gql_38",
+          "operation_name": "fetch_weekly_summary_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "312bdc5b1789",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override"
+            ],
+            "dimension_levels": [
+              "time"
+            ],
+            "aggregated_measures": [
+              "final_plan",
+              "sum_user_base_override",
+              "sum_user_incr_override",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst",
+              "user_forecast_actual_demand",
+              "sum_actual_sales_ly",
+              "yoy_sales_pct_change",
+              "max_instock",
+              "max_instock_ly",
+              "max_promo_ind",
+              "max_promo_ind_ly",
+              "row_count",
+              "is_editable",
+              "pt_editable"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "product",
+                "level": "product1",
+                "operator": "IN",
+                "values": [
+                  "8342"
+                ]
+              },
+              {
+                "dimension": "product",
+                "level": "product3",
+                "operator": "IN",
+                "values": [
+                  "243"
+                ]
+              },
+              {
+                "dimension": "time",
+                "level": "time",
+                "operator": "BETWEEN",
+                "values": [
+                  "1372",
+                  "1380"
+                ]
+              }
+            ]
+          },
+          "response_row_count": 9,
+          "page_info_total_rows": [
+            9
+          ]
+        }
+      },
+      "workspace_entities": [
+        {
+          "section_id": "S3",
+          "title": "Filter (Filter, Alerts)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter >> nth=0",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 1,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 201,
+            "width": 1816,
+            "height": 190,
+            "viewport_zone": "Top Root Zone (#1 of 6, y=201px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Alerts"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S4",
+          "title": "Alerts Summary",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Alerts Summary\")",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 2,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 407,
+            "width": 1816,
+            "height": 236,
+            "viewport_zone": "Middle Workspace Zone (#2 of 6, y=407px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Multi Select"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 8,
+            "sample_headers": [
+              "Product",
+              "Bias Unit Diff",
+              "Statistical Bias",
+              "Statistical WAPE",
+              "Stability Unit Diff",
+              "Stability"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "stability_bias_unit_diff_alerts",
+              "bias",
+              "user_mape",
+              "abs_stability_diff_alerts",
+              "stability_alerts",
+              "count_items",
+              "count_stores"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum"
+            ],
+            "visible_row_count": 1,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": {
+            "executed": true,
+            "section_title": "Alerts Summary",
+            "section_uid": "sec_5",
+            "is_empty_grid": false,
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "selector_kind": "RADIO",
+            "has_explicit_radio_or_checkbox": true,
+            "multi_select_toggled_on": false,
+            "uncheck_recheck_cycle": false,
+            "drilled_down_to_find_selector": true,
+            "has_multi_select_toggle": false,
+            "has_card_apply_button": false,
+            "has_card_reset_button": false,
+            "trigger_mechanic": "DRILL_DOWN_THEN_ROW_SELECT",
+            "actuated_row_index": "0",
+            "actuated_row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+            "actuated_row_locators": {
+              "section_scope_selector": "esp-grid-container",
+              "primary": "esp-grid-container input[name=\"alerts-summary\"]",
+              "primary_locator": "esp-grid-container input[name=\"alerts-summary\"]",
+              "css": "esp-grid-container input[name=\"alerts-summary\"]",
+              "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first",
+              "strategy_used": "tier1_attr_name",
+              "fallback_strategies": [
+                {
+                  "kind": "tier1_attr_name",
+                  "scoped_css": "esp-grid-container input[name=\"alerts-summary\"]",
+                  "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first"
+                },
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container input:has-text(\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\")",
+                  "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 209,
+                "y": 519,
+                "width": 20,
+                "height": 40,
+                "cx": 219,
+                "cy": 539
+              }
+            },
+            "card_apply_clicked": false,
+            "card_apply_locators": null,
+            "actions_executed_trace": [
+              {
+                "step": "RIGHT_CLICK_AND_DRILL_DOWN",
+                "row_label": "ADDAS-adidas",
+                "anchor_locators": {
+                  "section_scope_selector": "esp-grid-container",
+                  "primary": "esp-grid-container span:has-text(\"ADDAS-adidas\")",
+                  "primary_locator": "esp-grid-container span:has-text(\"ADDAS-adidas\")",
+                  "css": "esp-grid-container span:has-text(\"ADDAS-adidas\")",
+                  "playwright_expr": "page.locator('esp-grid-container span:has-text(\\\"ADDAS-adidas\\\")').first",
+                  "strategy_used": "tier2_scoped_tag_text",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container span:has-text(\"ADDAS-adidas\")",
+                      "playwright_expr": "page.locator('esp-grid-container span:has-text(\\\"ADDAS-adidas\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 184,
+                    "y": 519,
+                    "width": 313,
+                    "height": 40,
+                    "cx": 341,
+                    "cy": 539
+                  }
+                },
+                "drill_menu_locators": {
+                  "section_scope_selector": "body",
+                  "primary": "div:has-text(\"Drill down\")",
+                  "primary_locator": "div:has-text(\"Drill down\")",
+                  "css": "div:has-text(\"Drill down\")",
+                  "playwright_expr": "page.locator('div:has-text(\\\"Drill down\\\")').first",
+                  "strategy_used": "tier2_scoped_tag_text",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "div:has-text(\"Drill down\")",
+                      "playwright_expr": "page.locator('div:has-text(\\\"Drill down\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 342,
+                    "y": 546,
+                    "width": 177,
+                    "height": 32,
+                    "cx": 431,
+                    "cy": 562
+                  }
+                }
+              },
+              {
+                "step": "SELECT_CHILD_ROW_AFTER_DRILL_DOWN",
+                "row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "locators": {
+                  "section_scope_selector": "esp-grid-container",
+                  "primary": "esp-grid-container input[name=\"alerts-summary\"]",
+                  "primary_locator": "esp-grid-container input[name=\"alerts-summary\"]",
+                  "css": "esp-grid-container input[name=\"alerts-summary\"]",
+                  "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first",
+                  "strategy_used": "tier1_attr_name",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier1_attr_name",
+                      "scoped_css": "esp-grid-container input[name=\"alerts-summary\"]",
+                      "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first"
+                    },
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container input:has-text(\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\")",
+                      "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 209,
+                    "y": 519,
+                    "width": 20,
+                    "height": 40,
+                    "cx": 219,
+                    "cy": 539
+                  }
+                }
+              }
+            ],
+            "graphql_ops_fired": [
+              {
+                "capture_id": "gql_30",
+                "operation_name": "fetch_alerts_summary_data",
+                "query_signature_hash": "21db0be32b0d",
+                "datatables": [
+                  "alert_fact"
+                ],
+                "dimension_levels": [
+                  "product1"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  1
+                ]
+              },
+              {
+                "capture_id": "gql_32",
+                "operation_name": "fetch_locations_data",
+                "query_signature_hash": "999d6af51eee",
+                "datatables": [
+                  "alert_fact"
+                ],
+                "dimension_levels": [
+                  "location"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product1",
+                    "operator": "IN",
+                    "values": [
+                      "8342"
+                    ]
+                  },
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  1
+                ]
+              },
+              {
+                "capture_id": "gql_35",
+                "operation_name": "fetch_weekly_summary_data",
+                "query_signature_hash": "312bdc5b1789",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product1",
+                    "operator": "IN",
+                    "values": [
+                      "8342"
+                    ]
+                  },
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  9
+                ]
+              }
+            ]
+          },
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_46",
+            "operation_name": "fetch_alerts_summary_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "21db0be32b0d",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_alerts_summary_data' matched grid title 'Alerts Summary' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "alert_fact"
+              ],
+              "dimension_levels": [
+                "product1"
+              ],
+              "aggregated_measures": [
+                "stability_bias_unit_diff_alerts",
+                "bias",
+                "user_mape",
+                "agg_ssis_ratio",
+                "fva_err",
+                "abs_stability_diff_alerts",
+                "stability_alerts",
+                "count_items",
+                "count_stores",
+                "sum_fva",
+                "alert_status"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "product",
+                  "level": "product3",
+                  "operator": "IN",
+                  "values": [
+                    "243"
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 1,
+            "page_info_total_rows": [
+              1
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_46",
+              "operation_name": "fetch_alerts_summary_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "21db0be32b0d",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_alerts_summary_data' matched grid title 'Alerts Summary' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "alert_fact"
+                ],
+                "dimension_levels": [
+                  "product1"
+                ],
+                "aggregated_measures": [
+                  "stability_bias_unit_diff_alerts",
+                  "bias",
+                  "user_mape",
+                  "agg_ssis_ratio",
+                  "fva_err",
+                  "abs_stability_diff_alerts",
+                  "stability_alerts",
+                  "count_items",
+                  "count_stores",
+                  "sum_fva",
+                  "alert_status"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 1,
+              "page_info_total_rows": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S5",
+          "title": "Locations",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 3,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 660,
+            "width": 1816,
+            "height": 291,
+            "viewport_zone": "Middle Workspace Zone (#3 of 6, y=660px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "COLLAPSED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 6,
+            "sample_headers": [
+              "Location",
+              "Statistical Bias",
+              "Statistical WAPE",
+              "Stability",
+              "Product Count",
+              "Planner Value Add"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "bias",
+              "user_mape",
+              "stability_alerts",
+              "count_items",
+              "sum_fva"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "NATIVE"
+            ],
+            "visible_row_count": 1,
+            "pagination_total": 1
+          },
+          "upstream_driver_grids": [
+            "Alerts Summary"
+          ],
+          "driver_trigger_capabilities": {
+            "executed": true,
+            "section_title": "Locations",
+            "section_uid": "sec_6",
+            "is_empty_grid": false,
+            "visible_row_count": 1,
+            "pagination_total": 1,
+            "selector_kind": "CHECKBOX",
+            "has_explicit_radio_or_checkbox": true,
+            "multi_select_toggled_on": false,
+            "uncheck_recheck_cycle": true,
+            "drilled_down_to_find_selector": false,
+            "has_multi_select_toggle": false,
+            "has_card_apply_button": true,
+            "has_card_reset_button": false,
+            "trigger_mechanic": "UNCHECK_RECHECK_PLUS_CARD_APPLY",
+            "actuated_row_index": "0",
+            "actuated_row_label": "NATIVE",
+            "actuated_row_locators": {
+              "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+              "primary": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+              "primary_locator": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+              "css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+              "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first",
+              "strategy_used": "tier2_scoped_tag_text",
+              "fallback_strategies": [
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 141,
+                "y": 634,
+                "width": 20,
+                "height": 40,
+                "cx": 151,
+                "cy": 654
+              }
+            },
+            "card_apply_clicked": true,
+            "card_apply_locators": {
+              "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+              "primary": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+              "primary_locator": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+              "css": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+              "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") button:has-text(\\\"Apply\\\")').first",
+              "strategy_used": "tier2_scoped_tag_text",
+              "fallback_strategies": [
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") button:has-text(\\\"Apply\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 177,
+                "y": 839,
+                "width": 76,
+                "height": 42,
+                "cx": 215,
+                "cy": 860
+              }
+            },
+            "actions_executed_trace": [
+              {
+                "step": "UNCHECK_RECHECK_ROW_SELECTOR",
+                "row_label": "NATIVE",
+                "selector_type": "CHECKBOX",
+                "locators": {
+                  "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+                  "primary": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+                  "primary_locator": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+                  "css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first",
+                  "strategy_used": "tier2_scoped_tag_text",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+                      "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 141,
+                    "y": 634,
+                    "width": 20,
+                    "height": 40,
+                    "cx": 151,
+                    "cy": 654
+                  }
+                }
+              },
+              {
+                "step": "CLICK_CARD_APPLY_BUTTON",
+                "locators": {
+                  "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+                  "primary": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+                  "primary_locator": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+                  "css": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") button:has-text(\\\"Apply\\\")').first",
+                  "strategy_used": "tier2_scoped_tag_text",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container:has-text(\"Locations\") button:has-text(\"Apply\")",
+                      "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") button:has-text(\\\"Apply\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 177,
+                    "y": 839,
+                    "width": 76,
+                    "height": 42,
+                    "cx": 215,
+                    "cy": 860
+                  }
+                }
+              }
+            ],
+            "graphql_ops_fired": [
+              {
+                "capture_id": "gql_38",
+                "operation_name": "fetch_weekly_summary_data",
+                "query_signature_hash": "312bdc5b1789",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product1",
+                    "operator": "IN",
+                    "values": [
+                      "8342"
+                    ]
+                  },
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  9
+                ]
+              }
+            ]
+          },
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_32",
+            "operation_name": "fetch_locations_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "999d6af51eee",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_locations_data' matched grid title 'Locations' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "alert_fact"
+              ],
+              "dimension_levels": [
+                "location"
+              ],
+              "aggregated_measures": [
+                "bias",
+                "user_mape",
+                "stability_alerts",
+                "count_items",
+                "sum_fva"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "product",
+                  "level": "product1",
+                  "operator": "IN",
+                  "values": [
+                    "8342"
+                  ]
+                },
+                {
+                  "dimension": "product",
+                  "level": "product3",
+                  "operator": "IN",
+                  "values": [
+                    "243"
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 1,
+            "page_info_total_rows": [
+              1
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_32",
+              "operation_name": "fetch_locations_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "999d6af51eee",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_locations_data' matched grid title 'Locations' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "alert_fact"
+                ],
+                "dimension_levels": [
+                  "location"
+                ],
+                "aggregated_measures": [
+                  "bias",
+                  "user_mape",
+                  "stability_alerts",
+                  "count_items",
+                  "sum_fva"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product1",
+                    "operator": "IN",
+                    "values": [
+                      "8342"
+                    ]
+                  },
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 1,
+              "page_info_total_rows": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S6",
+          "title": "Filter (Filter, Time, Event)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter >> nth=1",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 4,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 966,
+            "width": 1816,
+            "height": 256,
+            "viewport_zone": "Middle Workspace Zone (#4 of 6, y=966px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Time",
+            "Event"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Alerts Summary"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S7",
+          "title": "Weekly Trend",
+          "tag": "esp-chart-container",
+          "section_scope_selector": "esp-chart-container",
+          "entity_archetype": "TIME_SERIES_CHART",
+          "spatial_position": {
+            "vertical_rank": 5,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 1238,
+            "width": 1816,
+            "height": 618,
+            "viewport_zone": "Middle Workspace Zone (#5 of 6, y=1238px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Alerts Summary",
+            "Locations"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S8",
+          "title": "Weekly Summary",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Weekly Summary\")",
+          "entity_archetype": "TIME_SERIES_GRID",
+          "spatial_position": {
+            "vertical_rank": 6,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 1873,
+            "width": 1816,
+            "height": 696,
+            "viewport_zone": "Bottom Downstream Zone (#6 of 6, y=1873px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": true,
+            "visible_col_count": 10,
+            "sample_headers": [
+              "Measures",
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "1372",
+              "1373",
+              "1374",
+              "1375",
+              "1376",
+              "1377",
+              "1378",
+              "1379",
+              "1380"
+            ],
+            "date_headers": [
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)",
+              "2026-09-20 (39)",
+              "2026-09-27 (40)",
+              "2026-10-04 (41)"
+            ],
+            "pinned_left_samples": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override",
+              "AI Total Forecast",
+              "AI Base Forecast",
+              "AI Promo Forecast",
+              "User Forecast/Actual Demand",
+              "LY Actual Demand"
+            ],
+            "visible_row_count": 13,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Alerts Summary",
+            "Locations"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_38",
+            "operation_name": "fetch_weekly_summary_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "312bdc5b1789",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override"
+              ],
+              "dimension_levels": [
+                "time"
+              ],
+              "aggregated_measures": [
+                "final_plan",
+                "sum_user_base_override",
+                "sum_user_incr_override",
+                "sys_total_fcst",
+                "sum_sys_base_fcst",
+                "sum_sys_incr_fcst",
+                "user_forecast_actual_demand",
+                "sum_actual_sales_ly",
+                "yoy_sales_pct_change",
+                "max_instock",
+                "max_instock_ly",
+                "max_promo_ind",
+                "max_promo_ind_ly",
+                "row_count",
+                "is_editable",
+                "pt_editable"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "product",
+                  "level": "product1",
+                  "operator": "IN",
+                  "values": [
+                    "8342"
+                  ]
+                },
+                {
+                  "dimension": "product",
+                  "level": "product3",
+                  "operator": "IN",
+                  "values": [
+                    "243"
+                  ]
+                },
+                {
+                  "dimension": "time",
+                  "level": "time",
+                  "operator": "BETWEEN",
+                  "values": [
+                    "1372",
+                    "1380"
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 9,
+            "page_info_total_rows": [
+              9
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_38",
+              "operation_name": "fetch_weekly_summary_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "312bdc5b1789",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "aggregated_measures": [
+                  "final_plan",
+                  "sum_user_base_override",
+                  "sum_user_incr_override",
+                  "sys_total_fcst",
+                  "sum_sys_base_fcst",
+                  "sum_sys_incr_fcst",
+                  "user_forecast_actual_demand",
+                  "sum_actual_sales_ly",
+                  "yoy_sales_pct_change",
+                  "max_instock",
+                  "max_instock_ly",
+                  "max_promo_ind",
+                  "max_promo_ind_ly",
+                  "row_count",
+                  "is_editable",
+                  "pt_editable"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product1",
+                    "operator": "IN",
+                    "values": [
+                      "8342"
+                    ]
+                  },
+                  {
+                    "dimension": "product",
+                    "level": "product3",
+                    "operator": "IN",
+                    "values": [
+                      "243"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 9,
+              "page_info_total_rows": [
+                9
+              ]
+            }
+          ]
+        }
+      ],
+      "grid_to_grid_causal_dag_edges": [
+        {
+          "upstream_driver_grid": "Alerts Summary",
+          "downstream_target_entity": "Locations",
+          "downstream_archetype": "MAIN_STANDARD_GRID",
+          "trigger_mechanic": "DRILL_DOWN_THEN_ROW_SELECT",
+          "actuated_row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_locations_data",
+          "graphql_operations_triggered": [
+            "fetch_locations_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Alerts Summary",
+          "downstream_target_entity": "Filter (Filter, Time, Event)",
+          "downstream_archetype": "COMPLEX_FILTER_CARD",
+          "trigger_mechanic": "DRILL_DOWN_THEN_ROW_SELECT",
+          "actuated_row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+          "causal_relationship": "MOUNTED_POST_TRIGGER",
+          "graphql_operation_1to1": null,
+          "graphql_operations_triggered": []
+        },
+        {
+          "upstream_driver_grid": "Alerts Summary",
+          "downstream_target_entity": "Weekly Trend",
+          "downstream_archetype": "TIME_SERIES_CHART",
+          "trigger_mechanic": "DRILL_DOWN_THEN_ROW_SELECT",
+          "actuated_row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Alerts Summary",
+          "downstream_target_entity": "Weekly Summary",
+          "downstream_archetype": "TIME_SERIES_GRID",
+          "trigger_mechanic": "DRILL_DOWN_THEN_ROW_SELECT",
+          "actuated_row_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Locations",
+          "downstream_target_entity": "Weekly Trend",
+          "downstream_archetype": "TIME_SERIES_CHART",
+          "trigger_mechanic": "UNCHECK_RECHECK_PLUS_CARD_APPLY",
+          "actuated_row_label": "NATIVE",
+          "causal_relationship": "REQUERIED_VIA_SHARED_TIMESERIES_QUERY",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Locations",
+          "downstream_target_entity": "Weekly Summary",
+          "downstream_archetype": "TIME_SERIES_GRID",
+          "trigger_mechanic": "UNCHECK_RECHECK_PLUS_CARD_APPLY",
+          "actuated_row_label": "NATIVE",
+          "causal_relationship": "SECONDARY_DRIVER_REQUERY",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        }
+      ],
+      "multi_parent_driver_map": {
+        "Locations": [
+          "Alerts Summary"
+        ],
+        "Filter (Filter, Time, Event)": [
+          "Alerts Summary"
+        ],
+        "Weekly Trend": [
+          "Alerts Summary",
+          "Locations"
+        ],
+        "Weekly Summary": [
+          "Alerts Summary",
+          "Locations"
+        ]
+      },
+      "time_series_cell_flag_probes": [
+        {
+          "time_series_grid": "Weekly Summary",
+          "flag_probed": null,
+          "clicked": false,
+          "polymorphic_behavior_observed": "NO_PROMO_FLAGS_IN_DATASET_SLICE",
+          "promo_hunt_trace": {
+            "master_grid": "Alerts Summary",
+            "time_series_grid": "Weekly Summary",
+            "strategy_used": "SINGLE_SELECT_DESCENDING_METRIC_COLUMN_SORT_SWEEP",
+            "attempts": [
+              {
+                "column_sorted_desc": "Product",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Bias Unit Diff",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Statistical Bias",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Statistical WAPE",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Stability Unit Diff",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Stability",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Product Count",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Location Count",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+                "graphql_ops_fired": [
+                  "fetch_alerts_summary_data"
+                ],
+                "promo_flags_found": 0
+              }
+            ],
+            "promo_flag_found": false
+          },
+          "newly_mounted_sections": [],
+          "graphql_ops_fired": []
+        }
+      ],
+      "annotated_topology_screenshot": "shots/layer1_tab_Alerts_full_topology.jpg"
+    },
+    "Forecast Analysis": {
+      "tab_label": "Forecast Analysis",
+      "elapsed_sec": 83.4,
+      "global_filter_collapse_guard": {
+        "was_open_initially": false,
+        "action_taken": "NONE_ALREADY_COLLAPSED",
+        "is_collapsed_verified": true
+      },
+      "cards_expanded_in_wave0": [],
+      "pre_trigger_root_entities": [
+        "Products"
+      ],
+      "total_workspace_entities_mounted": 4,
+      "grid_1to1_graphql_mapping": {
+        "Products": {
+          "capture_id": "gql_73",
+          "operation_name": "fetch_products_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "188b50d561d5",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_static_measure_data"
+            ],
+            "dimension_levels": [
+              "product4"
+            ],
+            "aggregated_measures": [
+              "sum_fact_static_measure0",
+              "sum_fact_static_measure4",
+              "r4w_yoy_pct_change",
+              "sum_fact_static_measure1",
+              "sum_fact_static_measure5",
+              "r12w_yoy_pct_change",
+              "sum_fact_static_measure2",
+              "sum_fact_static_measure6",
+              "r26w_yoy_pct_change",
+              "sum_fact_static_measure3",
+              "sum_fact_static_measure7",
+              "r52w_yoy_pct_change",
+              "sum_fact_static_measure8",
+              "sum_fact_static_measure11",
+              "next4w_yoy_pct_change",
+              "sum_fact_static_measure9",
+              "sum_fact_static_measure12",
+              "next12w_yoy_pct_change",
+              "sum_fact_static_measure10",
+              "sum_fact_static_measure13",
+              "next26w_yoy_pct_change"
+            ],
+            "dimension_filters": []
+          },
+          "response_row_count": 18,
+          "page_info_total_rows": [
+            18
+          ]
+        },
+        "Weekly Summary": {
+          "capture_id": "gql_74",
+          "operation_name": "fetch_weekly_summary_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "1c172f668c9c",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override"
+            ],
+            "dimension_levels": [
+              "time"
+            ],
+            "aggregated_measures": [
+              "final_plan",
+              "sum_user_base_override",
+              "sum_user_incr_override",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst",
+              "user_forecast_actual_demand",
+              "sum_actual_sales_ly",
+              "yoy_sales_pct_change",
+              "max_instock",
+              "max_instock_ly",
+              "max_promo_ind",
+              "max_promo_ind_ly",
+              "row_count",
+              "is_editable",
+              "pt_editable"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "product",
+                "level": "product4",
+                "operator": "IN",
+                "values": [
+                  "110"
+                ]
+              },
+              {
+                "dimension": "time",
+                "level": "time",
+                "operator": "BETWEEN",
+                "values": [
+                  "1372",
+                  "1380"
+                ]
+              }
+            ]
+          },
+          "response_row_count": 9,
+          "page_info_total_rows": [
+            9
+          ]
+        }
+      },
+      "workspace_entities": [
+        {
+          "section_id": "S3",
+          "title": "Products",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Products\")",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 1,
+            "total_entities_on_tab": 4,
+            "x_left": 68,
+            "y_top": 201,
+            "width": 1816,
+            "height": 942,
+            "viewport_zone": "Top Root Zone (#1 of 4, y=201px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 10,
+            "sample_headers": [
+              "Product",
+              "R12W Demand",
+              "R12W YoY",
+              "R26W Demand",
+              "R26W YoY",
+              "R52W Demand"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "sum_fact_static_measure1",
+              "r12w_yoy_pct_change",
+              "sum_fact_static_measure2",
+              "r26w_yoy_pct_change",
+              "sum_fact_static_measure3",
+              "r52w_yoy_pct_change",
+              "sum_fact_static_measure9",
+              "next12w_yoy_pct_change",
+              "sum_fact_static_measure10"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "ADVANCED FOOTWEAR",
+              "BEAUTY",
+              "CASUALS",
+              "COLLECTIONS",
+              "CONTEMPORARY FOOTWEAR",
+              "DESIGNER BOUTIQUE",
+              "HANDBAGS",
+              "ITEMS"
+            ],
+            "visible_row_count": 18,
+            "pagination_total": 18
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": {
+            "executed": true,
+            "section_title": "Products",
+            "section_uid": "sec_13",
+            "is_empty_grid": false,
+            "visible_row_count": 18,
+            "pagination_total": 18,
+            "selector_kind": "RADIO",
+            "has_explicit_radio_or_checkbox": true,
+            "multi_select_toggled_on": false,
+            "uncheck_recheck_cycle": false,
+            "drilled_down_to_find_selector": false,
+            "has_multi_select_toggle": false,
+            "has_card_apply_button": false,
+            "has_card_reset_button": false,
+            "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+            "actuated_row_index": "0",
+            "actuated_row_label": "ADVANCED FOOTWEAR",
+            "actuated_row_locators": {
+              "section_scope_selector": "esp-grid-container",
+              "primary": "esp-grid-container input[name=\"products\"]",
+              "primary_locator": "esp-grid-container input[name=\"products\"]",
+              "css": "esp-grid-container input[name=\"products\"]",
+              "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first",
+              "strategy_used": "tier1_attr_name",
+              "fallback_strategies": [
+                {
+                  "kind": "tier1_attr_name",
+                  "scoped_css": "esp-grid-container input[name=\"products\"]",
+                  "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first"
+                },
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container input:has-text(\"ADVANCED FOOTWEAR\")",
+                  "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADVANCED FOOTWEAR\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 169,
+                "y": 308,
+                "width": 20,
+                "height": 40,
+                "cx": 179,
+                "cy": 328
+              }
+            },
+            "card_apply_clicked": false,
+            "card_apply_locators": null,
+            "actions_executed_trace": [
+              {
+                "step": "SELECT_GRID_ROW",
+                "row_label": "ADVANCED FOOTWEAR",
+                "selector_type": "RADIO",
+                "locators": {
+                  "section_scope_selector": "esp-grid-container",
+                  "primary": "esp-grid-container input[name=\"products\"]",
+                  "primary_locator": "esp-grid-container input[name=\"products\"]",
+                  "css": "esp-grid-container input[name=\"products\"]",
+                  "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first",
+                  "strategy_used": "tier1_attr_name",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier1_attr_name",
+                      "scoped_css": "esp-grid-container input[name=\"products\"]",
+                      "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first"
+                    },
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container input:has-text(\"ADVANCED FOOTWEAR\")",
+                      "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADVANCED FOOTWEAR\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 169,
+                    "y": 308,
+                    "width": 20,
+                    "height": 40,
+                    "cx": 179,
+                    "cy": 328
+                  }
+                }
+              }
+            ],
+            "graphql_ops_fired": [
+              {
+                "capture_id": "gql_53",
+                "operation_name": "fetch_weekly_summary_data",
+                "query_signature_hash": "b69f314295ad",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product4",
+                    "operator": "IN",
+                    "values": [
+                      "101"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  9
+                ]
+              }
+            ]
+          },
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_73",
+            "operation_name": "fetch_products_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "188b50d561d5",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_static_measure_data"
+              ],
+              "dimension_levels": [
+                "product4"
+              ],
+              "aggregated_measures": [
+                "sum_fact_static_measure0",
+                "sum_fact_static_measure4",
+                "r4w_yoy_pct_change",
+                "sum_fact_static_measure1",
+                "sum_fact_static_measure5",
+                "r12w_yoy_pct_change",
+                "sum_fact_static_measure2",
+                "sum_fact_static_measure6",
+                "r26w_yoy_pct_change",
+                "sum_fact_static_measure3",
+                "sum_fact_static_measure7",
+                "r52w_yoy_pct_change",
+                "sum_fact_static_measure8",
+                "sum_fact_static_measure11",
+                "next4w_yoy_pct_change",
+                "sum_fact_static_measure9",
+                "sum_fact_static_measure12",
+                "next12w_yoy_pct_change",
+                "sum_fact_static_measure10",
+                "sum_fact_static_measure13",
+                "next26w_yoy_pct_change"
+              ],
+              "dimension_filters": []
+            },
+            "response_row_count": 18,
+            "page_info_total_rows": [
+              18
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_73",
+              "operation_name": "fetch_products_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "188b50d561d5",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_static_measure_data"
+                ],
+                "dimension_levels": [
+                  "product4"
+                ],
+                "aggregated_measures": [
+                  "sum_fact_static_measure0",
+                  "sum_fact_static_measure4",
+                  "r4w_yoy_pct_change",
+                  "sum_fact_static_measure1",
+                  "sum_fact_static_measure5",
+                  "r12w_yoy_pct_change",
+                  "sum_fact_static_measure2",
+                  "sum_fact_static_measure6",
+                  "r26w_yoy_pct_change",
+                  "sum_fact_static_measure3",
+                  "sum_fact_static_measure7",
+                  "r52w_yoy_pct_change",
+                  "sum_fact_static_measure8",
+                  "sum_fact_static_measure11",
+                  "next4w_yoy_pct_change",
+                  "sum_fact_static_measure9",
+                  "sum_fact_static_measure12",
+                  "next12w_yoy_pct_change",
+                  "sum_fact_static_measure10",
+                  "sum_fact_static_measure13",
+                  "next26w_yoy_pct_change"
+                ],
+                "dimension_filters": []
+              },
+              "response_row_count": 18,
+              "page_info_total_rows": [
+                18
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S4",
+          "title": "Filter (Filter, Time, Event)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 2,
+            "total_entities_on_tab": 4,
+            "x_left": 0,
+            "y_top": 0,
+            "width": 0,
+            "height": 0,
+            "viewport_zone": "Middle Workspace Zone (#2 of 4, y=0px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Time",
+            "Event",
+            "Alerts",
+            "Location"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S5",
+          "title": "Weekly Trend",
+          "tag": "esp-chart-container",
+          "section_scope_selector": "esp-chart-container",
+          "entity_archetype": "TIME_SERIES_CHART",
+          "spatial_position": {
+            "vertical_rank": 3,
+            "total_entities_on_tab": 4,
+            "x_left": 0,
+            "y_top": 0,
+            "width": 0,
+            "height": 0,
+            "viewport_zone": "Middle Workspace Zone (#3 of 4, y=0px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S6",
+          "title": "Weekly Summary",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Weekly Summary\")",
+          "entity_archetype": "TIME_SERIES_GRID",
+          "spatial_position": {
+            "vertical_rank": 4,
+            "total_entities_on_tab": 4,
+            "x_left": 0,
+            "y_top": 0,
+            "width": 0,
+            "height": 0,
+            "viewport_zone": "Bottom Downstream Zone (#4 of 4, y=0px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": true,
+            "visible_col_count": 10,
+            "sample_headers": [
+              "Measures",
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "1372",
+              "1373",
+              "1374",
+              "1375",
+              "1376",
+              "1377",
+              "1378",
+              "1379",
+              "1380"
+            ],
+            "date_headers": [
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)",
+              "2026-09-20 (39)",
+              "2026-09-27 (40)",
+              "2026-10-04 (41)"
+            ],
+            "pinned_left_samples": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override",
+              "AI Total Forecast",
+              "AI Base Forecast",
+              "AI Promo Forecast",
+              "User Forecast/Actual Demand",
+              "LY Actual Demand"
+            ],
+            "visible_row_count": 13,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_74",
+            "operation_name": "fetch_weekly_summary_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "1c172f668c9c",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override"
+              ],
+              "dimension_levels": [
+                "time"
+              ],
+              "aggregated_measures": [
+                "final_plan",
+                "sum_user_base_override",
+                "sum_user_incr_override",
+                "sys_total_fcst",
+                "sum_sys_base_fcst",
+                "sum_sys_incr_fcst",
+                "user_forecast_actual_demand",
+                "sum_actual_sales_ly",
+                "yoy_sales_pct_change",
+                "max_instock",
+                "max_instock_ly",
+                "max_promo_ind",
+                "max_promo_ind_ly",
+                "row_count",
+                "is_editable",
+                "pt_editable"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "product",
+                  "level": "product4",
+                  "operator": "IN",
+                  "values": [
+                    "110"
+                  ]
+                },
+                {
+                  "dimension": "time",
+                  "level": "time",
+                  "operator": "BETWEEN",
+                  "values": [
+                    "1372",
+                    "1380"
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 9,
+            "page_info_total_rows": [
+              9
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_74",
+              "operation_name": "fetch_weekly_summary_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "1c172f668c9c",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "aggregated_measures": [
+                  "final_plan",
+                  "sum_user_base_override",
+                  "sum_user_incr_override",
+                  "sys_total_fcst",
+                  "sum_sys_base_fcst",
+                  "sum_sys_incr_fcst",
+                  "user_forecast_actual_demand",
+                  "sum_actual_sales_ly",
+                  "yoy_sales_pct_change",
+                  "max_instock",
+                  "max_instock_ly",
+                  "max_promo_ind",
+                  "max_promo_ind_ly",
+                  "row_count",
+                  "is_editable",
+                  "pt_editable"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product4",
+                    "operator": "IN",
+                    "values": [
+                      "110"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 9,
+              "page_info_total_rows": [
+                9
+              ]
+            }
+          ]
+        }
+      ],
+      "grid_to_grid_causal_dag_edges": [
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Filter (Filter, Time, Event)",
+          "downstream_archetype": "COMPLEX_FILTER_CARD",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "ADVANCED FOOTWEAR",
+          "causal_relationship": "MOUNTED_POST_TRIGGER",
+          "graphql_operation_1to1": null,
+          "graphql_operations_triggered": []
+        },
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Weekly Trend",
+          "downstream_archetype": "TIME_SERIES_CHART",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "ADVANCED FOOTWEAR",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Weekly Summary",
+          "downstream_archetype": "TIME_SERIES_GRID",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "ADVANCED FOOTWEAR",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        }
+      ],
+      "multi_parent_driver_map": {
+        "Filter (Filter, Time, Event)": [
+          "Products"
+        ],
+        "Weekly Trend": [
+          "Products"
+        ],
+        "Weekly Summary": [
+          "Products"
+        ]
+      },
+      "time_series_cell_flag_probes": [
+        {
+          "time_series_grid": "Weekly Summary",
+          "flag_probed": null,
+          "clicked": false,
+          "polymorphic_behavior_observed": "NO_PROMO_FLAGS_IN_DATASET_SLICE",
+          "promo_hunt_trace": {
+            "master_grid": "Products",
+            "time_series_grid": "Weekly Summary",
+            "strategy_used": "SINGLE_SELECT_DESCENDING_METRIC_COLUMN_SORT_SWEEP",
+            "attempts": [
+              {
+                "column_sorted_desc": "Product",
+                "sorted_desc_verified": true,
+                "top_row_selected": "UNIVERSAL",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R12W Demand",
+                "sorted_desc_verified": true,
+                "top_row_selected": "CONTEMPORARY FOOTWEAR",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R12W YoY",
+                "sorted_desc_verified": true,
+                "top_row_selected": "CONTEMPORARY FOOTWEAR",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R26W Demand",
+                "sorted_desc_verified": true,
+                "top_row_selected": "CONTEMPORARY FOOTWEAR",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R26W YoY",
+                "sorted_desc_verified": true,
+                "top_row_selected": "CONTEMPORARY FOOTWEAR",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R52W Demand",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ITEMS",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "R52W YoY",
+                "sorted_desc_verified": true,
+                "top_row_selected": "PRIVATE BRANDS",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Next 12W Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ITEMS",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Next 12W YoY",
+                "sorted_desc_verified": true,
+                "top_row_selected": "CONTEMPORARY FOOTWEAR",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Next 26W Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ITEMS",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              }
+            ],
+            "promo_flag_found": false
+          },
+          "newly_mounted_sections": [],
+          "graphql_ops_fired": []
+        }
+      ],
+      "annotated_topology_screenshot": "shots/layer1_tab_Forecast_Analysis_full_topology.jpg"
+    },
+    "Product Details": {
+      "tab_label": "Product Details",
+      "elapsed_sec": 89.3,
+      "global_filter_collapse_guard": {
+        "was_open_initially": false,
+        "action_taken": "NONE_ALREADY_COLLAPSED",
+        "is_collapsed_verified": true
+      },
+      "cards_expanded_in_wave0": [
+        {
+          "label": "Forecast Total Columns",
+          "kind": "COLLAPSED_CARD_HEADER",
+          "expanded_verified": true,
+          "locators": {
+            "section_scope_selector": "esp-grid-container",
+            "primary": "esp-grid-container span:has-text(\"Forecast Total Columns\")",
+            "primary_locator": "esp-grid-container span:has-text(\"Forecast Total Columns\")",
+            "css": "esp-grid-container span:has-text(\"Forecast Total Columns\")",
+            "playwright_expr": "page.locator('esp-grid-container span:has-text(\\\"Forecast Total Columns\\\")').first",
+            "strategy_used": "tier2_scoped_tag_text",
+            "fallback_strategies": [
+              {
+                "kind": "tier2_scoped_tag_text",
+                "scoped_css": "esp-grid-container span:has-text(\"Forecast Total Columns\")",
+                "playwright_expr": "page.locator('esp-grid-container span:has-text(\\\"Forecast Total Columns\\\")').first"
+              }
+            ],
+            "bounding_box": {
+              "x": 93,
+              "y": 492,
+              "width": 11,
+              "height": 24,
+              "cx": 99,
+              "cy": 504
+            }
+          },
+          "data_graphql_ops_fired": [
+            "fetch_forecast_total_data"
+          ]
+        }
+      ],
+      "pre_trigger_root_entities": [
+        "Filter (Filter, Start Week / End Week, Event)",
+        "Forecast Total",
+        "Products"
+      ],
+      "total_workspace_entities_mounted": 6,
+      "grid_1to1_graphql_mapping": {
+        "Forecast Total": {
+          "capture_id": "gql_81",
+          "operation_name": "fetch_forecast_total_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "b5bde79246d7",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_forecast_total_data' matched grid title 'Forecast Total' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override"
+            ],
+            "dimension_levels": [],
+            "aggregated_measures": [
+              "final_plan",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst",
+              "sum_user_base_override",
+              "sum_user_incr_override",
+              "sum_actual_sales_ly"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "time",
+                "level": "time",
+                "operator": "BETWEEN",
+                "values": [
+                  1376,
+                  1376
+                ]
+              }
+            ]
+          },
+          "response_row_count": 1,
+          "page_info_total_rows": [
+            1
+          ]
+        },
+        "Products": {
+          "capture_id": "gql_101",
+          "operation_name": "fetch_products_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "b945646cc9ee",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override"
+            ],
+            "dimension_levels": [
+              "product",
+              "product4",
+              "product3"
+            ],
+            "aggregated_measures": [
+              "final_plan",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst",
+              "sum_user_base_override",
+              "sum_user_incr_override",
+              "sum_actual_sales_ly",
+              "row_count",
+              "is_editable"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "time",
+                "level": "time",
+                "operator": "BETWEEN",
+                "values": [
+                  1376,
+                  1376
+                ]
+              }
+            ]
+          },
+          "response_row_count": 10,
+          "page_info_total_rows": [
+            89960
+          ]
+        },
+        "Weekly Summary": {
+          "capture_id": "gql_99",
+          "operation_name": "fetch_weekly_summary_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "9a8684ae0f07",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override"
+            ],
+            "dimension_levels": [
+              "time"
+            ],
+            "aggregated_measures": [
+              "final_plan",
+              "sum_user_base_override",
+              "sum_user_incr_override",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst",
+              "user_forecast_actual_demand",
+              "sum_actual_sales_ly",
+              "yoy_sales_pct_change",
+              "max_instock",
+              "max_instock_ly",
+              "max_promo_ind",
+              "max_promo_ind_ly",
+              "row_count",
+              "is_editable",
+              "pt_editable"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "product",
+                "level": "product",
+                "operator": "IN",
+                "values": [
+                  "2638"
+                ]
+              },
+              {
+                "dimension": "time",
+                "level": "time",
+                "operator": "BETWEEN",
+                "values": [
+                  "1372",
+                  "1380"
+                ]
+              }
+            ]
+          },
+          "response_row_count": 9,
+          "page_info_total_rows": [
+            9
+          ]
+        }
+      },
+      "workspace_entities": [
+        {
+          "section_id": "S3",
+          "title": "Filter (Filter, Start Week / End Week, Event)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter >> nth=0",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 1,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 201,
+            "width": 1816,
+            "height": 256,
+            "viewport_zone": "Top Root Zone (#1 of 6, y=201px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Start Week / End Week",
+            "Event",
+            "Alerts",
+            "Location"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S4",
+          "title": "Forecast Total",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Forecast Total\")",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 2,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 473,
+            "width": 1816,
+            "height": 260,
+            "viewport_zone": "Middle Workspace Zone (#2 of 6, y=473px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "COLLAPSED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 7,
+            "sample_headers": [
+              "Demand Plan",
+              "AI Total Forecast",
+              "AI Base Forecast",
+              "AI Promo Forecast",
+              "Base Override",
+              "Promo Override"
+            ],
+            "col_ids": [
+              "Demand Plan",
+              "AI Total Forecast",
+              "AI Base Forecast",
+              "AI Promo Forecast",
+              "Base Override",
+              "Promo Override",
+              "LY Actual Demand"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "37,454"
+            ],
+            "visible_row_count": 1,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_81",
+            "operation_name": "fetch_forecast_total_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "b5bde79246d7",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_forecast_total_data' matched grid title 'Forecast Total' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override"
+              ],
+              "dimension_levels": [],
+              "aggregated_measures": [
+                "final_plan",
+                "sys_total_fcst",
+                "sum_sys_base_fcst",
+                "sum_sys_incr_fcst",
+                "sum_user_base_override",
+                "sum_user_incr_override",
+                "sum_actual_sales_ly"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "time",
+                  "level": "time",
+                  "operator": "BETWEEN",
+                  "values": [
+                    1376,
+                    1376
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 1,
+            "page_info_total_rows": [
+              1
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_81",
+              "operation_name": "fetch_forecast_total_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "b5bde79246d7",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_forecast_total_data' matched grid title 'Forecast Total' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [],
+                "aggregated_measures": [
+                  "final_plan",
+                  "sys_total_fcst",
+                  "sum_sys_base_fcst",
+                  "sum_sys_incr_fcst",
+                  "sum_user_base_override",
+                  "sum_user_incr_override",
+                  "sum_actual_sales_ly"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      1376,
+                      1376
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 1,
+              "page_info_total_rows": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S5",
+          "title": "Products",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Products\")",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 3,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 750,
+            "width": 1816,
+            "height": 622,
+            "viewport_zone": "Middle Workspace Zone (#3 of 6, y=750px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Multi Select"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 8,
+            "sample_headers": [
+              "SKU",
+              "SKU Description",
+              "Role",
+              "Brand",
+              "Demand Plan",
+              "AI Total Forecast"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "productDescription",
+              "product4",
+              "product3",
+              "final_plan",
+              "sys_total_fcst",
+              "sum_sys_base_fcst",
+              "sum_sys_incr_fcst"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "AALEV3000210850108",
+              "AALEV3000210850110",
+              "AALEV3000210850186",
+              "AALEV3000210850187",
+              "AALEV3000210850217",
+              "AALEV3000311177108",
+              "AALEV3000311177110",
+              "AALEV3000311177186"
+            ],
+            "visible_row_count": 10,
+            "pagination_total": 89960
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": {
+            "executed": true,
+            "section_title": "Products",
+            "section_uid": "sec_19",
+            "is_empty_grid": false,
+            "visible_row_count": 10,
+            "pagination_total": 89960,
+            "selector_kind": "RADIO",
+            "has_explicit_radio_or_checkbox": true,
+            "multi_select_toggled_on": false,
+            "uncheck_recheck_cycle": false,
+            "drilled_down_to_find_selector": false,
+            "has_multi_select_toggle": false,
+            "has_card_apply_button": false,
+            "has_card_reset_button": false,
+            "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+            "actuated_row_index": "0",
+            "actuated_row_label": "AALEV3000210850108",
+            "actuated_row_locators": {
+              "section_scope_selector": "esp-grid-container:has-text(\"Products\")",
+              "primary": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+              "primary_locator": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+              "css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+              "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first",
+              "strategy_used": "tier1_attr_name",
+              "fallback_strategies": [
+                {
+                  "kind": "tier1_attr_name",
+                  "scoped_css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first"
+                },
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container:has-text(\"Products\") input:has-text(\"AALEV3000210850108\")",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input:has-text(\\\"AALEV3000210850108\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 141,
+                "y": 625,
+                "width": 20,
+                "height": 40,
+                "cx": 151,
+                "cy": 645
+              }
+            },
+            "card_apply_clicked": false,
+            "card_apply_locators": null,
+            "actions_executed_trace": [
+              {
+                "step": "SELECT_GRID_ROW",
+                "row_label": "AALEV3000210850108",
+                "selector_type": "RADIO",
+                "locators": {
+                  "section_scope_selector": "esp-grid-container:has-text(\"Products\")",
+                  "primary": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+                  "primary_locator": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+                  "css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+                  "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first",
+                  "strategy_used": "tier1_attr_name",
+                  "fallback_strategies": [
+                    {
+                      "kind": "tier1_attr_name",
+                      "scoped_css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+                      "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first"
+                    },
+                    {
+                      "kind": "tier2_scoped_tag_text",
+                      "scoped_css": "esp-grid-container:has-text(\"Products\") input:has-text(\"AALEV3000210850108\")",
+                      "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input:has-text(\\\"AALEV3000210850108\\\")').first"
+                    }
+                  ],
+                  "bounding_box": {
+                    "x": 141,
+                    "y": 625,
+                    "width": 20,
+                    "height": 40,
+                    "cx": 151,
+                    "cy": 645
+                  }
+                }
+              }
+            ],
+            "graphql_ops_fired": [
+              {
+                "capture_id": "gql_83",
+                "operation_name": "fetch_weekly_summary_data",
+                "query_signature_hash": "cb6fa8ed5d43",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product",
+                    "operator": "IN",
+                    "values": [
+                      "2613"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ],
+                "page_info_total_rows": [
+                  9
+                ]
+              }
+            ]
+          },
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_101",
+            "operation_name": "fetch_products_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "b945646cc9ee",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override"
+              ],
+              "dimension_levels": [
+                "product",
+                "product4",
+                "product3"
+              ],
+              "aggregated_measures": [
+                "final_plan",
+                "sys_total_fcst",
+                "sum_sys_base_fcst",
+                "sum_sys_incr_fcst",
+                "sum_user_base_override",
+                "sum_user_incr_override",
+                "sum_actual_sales_ly",
+                "row_count",
+                "is_editable"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "time",
+                  "level": "time",
+                  "operator": "BETWEEN",
+                  "values": [
+                    1376,
+                    1376
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 10,
+            "page_info_total_rows": [
+              89960
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_101",
+              "operation_name": "fetch_products_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "b945646cc9ee",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_products_data' matched grid title 'Products' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "product",
+                  "product4",
+                  "product3"
+                ],
+                "aggregated_measures": [
+                  "final_plan",
+                  "sys_total_fcst",
+                  "sum_sys_base_fcst",
+                  "sum_sys_incr_fcst",
+                  "sum_user_base_override",
+                  "sum_user_incr_override",
+                  "sum_actual_sales_ly",
+                  "row_count",
+                  "is_editable"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      1376,
+                      1376
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 10,
+              "page_info_total_rows": [
+                89960
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S6",
+          "title": "Filter (Filter, Time)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter >> nth=1",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 4,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 1388,
+            "width": 1816,
+            "height": 190,
+            "viewport_zone": "Middle Workspace Zone (#4 of 6, y=1388px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Time"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S7",
+          "title": "Weekly Trend",
+          "tag": "esp-chart-container",
+          "section_scope_selector": "esp-chart-container",
+          "entity_archetype": "TIME_SERIES_CHART",
+          "spatial_position": {
+            "vertical_rank": 5,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 1594,
+            "width": 1816,
+            "height": 618,
+            "viewport_zone": "Middle Workspace Zone (#5 of 6, y=1594px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S8",
+          "title": "Weekly Summary",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Weekly Summary\")",
+          "entity_archetype": "TIME_SERIES_GRID",
+          "spatial_position": {
+            "vertical_rank": 6,
+            "total_entities_on_tab": 6,
+            "x_left": 68,
+            "y_top": 2229,
+            "width": 1816,
+            "height": 696,
+            "viewport_zone": "Bottom Downstream Zone (#6 of 6, y=2229px)"
+          },
+          "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+          "available_pre_trigger": false,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": true,
+            "visible_col_count": 10,
+            "sample_headers": [
+              "Measures",
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "1372",
+              "1373",
+              "1374",
+              "1375",
+              "1376",
+              "1377",
+              "1378",
+              "1379",
+              "1380"
+            ],
+            "date_headers": [
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)",
+              "2026-09-13 (38)",
+              "2026-09-20 (39)",
+              "2026-09-27 (40)",
+              "2026-10-04 (41)"
+            ],
+            "pinned_left_samples": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override",
+              "AI Total Forecast",
+              "AI Base Forecast",
+              "AI Promo Forecast",
+              "User Forecast/Actual Demand",
+              "LY Actual Demand"
+            ],
+            "visible_row_count": 13,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [
+            "Products"
+          ],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_99",
+            "operation_name": "fetch_weekly_summary_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "9a8684ae0f07",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override"
+              ],
+              "dimension_levels": [
+                "time"
+              ],
+              "aggregated_measures": [
+                "final_plan",
+                "sum_user_base_override",
+                "sum_user_incr_override",
+                "sys_total_fcst",
+                "sum_sys_base_fcst",
+                "sum_sys_incr_fcst",
+                "user_forecast_actual_demand",
+                "sum_actual_sales_ly",
+                "yoy_sales_pct_change",
+                "max_instock",
+                "max_instock_ly",
+                "max_promo_ind",
+                "max_promo_ind_ly",
+                "row_count",
+                "is_editable",
+                "pt_editable"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "product",
+                  "level": "product",
+                  "operator": "IN",
+                  "values": [
+                    "2638"
+                  ]
+                },
+                {
+                  "dimension": "time",
+                  "level": "time",
+                  "operator": "BETWEEN",
+                  "values": [
+                    "1372",
+                    "1380"
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 9,
+            "page_info_total_rows": [
+              9
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_99",
+              "operation_name": "fetch_weekly_summary_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "9a8684ae0f07",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_weekly_summary_data' matched grid title 'Weekly Summary' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "aggregated_measures": [
+                  "final_plan",
+                  "sum_user_base_override",
+                  "sum_user_incr_override",
+                  "sys_total_fcst",
+                  "sum_sys_base_fcst",
+                  "sum_sys_incr_fcst",
+                  "user_forecast_actual_demand",
+                  "sum_actual_sales_ly",
+                  "yoy_sales_pct_change",
+                  "max_instock",
+                  "max_instock_ly",
+                  "max_promo_ind",
+                  "max_promo_ind_ly",
+                  "row_count",
+                  "is_editable",
+                  "pt_editable"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "product",
+                    "level": "product",
+                    "operator": "IN",
+                    "values": [
+                      "2638"
+                    ]
+                  },
+                  {
+                    "dimension": "time",
+                    "level": "time",
+                    "operator": "BETWEEN",
+                    "values": [
+                      "1372",
+                      "1380"
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 9,
+              "page_info_total_rows": [
+                9
+              ]
+            }
+          ]
+        }
+      ],
+      "grid_to_grid_causal_dag_edges": [
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Filter (Filter, Time)",
+          "downstream_archetype": "COMPLEX_FILTER_CARD",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "AALEV3000210850108",
+          "causal_relationship": "MOUNTED_POST_TRIGGER",
+          "graphql_operation_1to1": null,
+          "graphql_operations_triggered": []
+        },
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Weekly Trend",
+          "downstream_archetype": "TIME_SERIES_CHART",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "AALEV3000210850108",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        },
+        {
+          "upstream_driver_grid": "Products",
+          "downstream_target_entity": "Weekly Summary",
+          "downstream_archetype": "TIME_SERIES_GRID",
+          "trigger_mechanic": "AUTO_ON_ROW_SELECT",
+          "actuated_row_label": "AALEV3000210850108",
+          "causal_relationship": "MOUNTED_AND_POPULATED",
+          "graphql_operation_1to1": "fetch_weekly_summary_data",
+          "graphql_operations_triggered": [
+            "fetch_weekly_summary_data"
+          ]
+        }
+      ],
+      "multi_parent_driver_map": {
+        "Filter (Filter, Time)": [
+          "Products"
+        ],
+        "Weekly Trend": [
+          "Products"
+        ],
+        "Weekly Summary": [
+          "Products"
+        ]
+      },
+      "time_series_cell_flag_probes": [
+        {
+          "time_series_grid": "Weekly Summary",
+          "flag_probed": null,
+          "clicked": false,
+          "polymorphic_behavior_observed": "NO_PROMO_FLAGS_IN_DATASET_SLICE",
+          "promo_hunt_trace": {
+            "master_grid": "Products",
+            "time_series_grid": "Weekly Summary",
+            "strategy_used": "SINGLE_SELECT_DESCENDING_METRIC_COLUMN_SORT_SWEEP",
+            "attempts": [
+              {
+                "column_sorted_desc": "SKU",
+                "sorted_desc_verified": true,
+                "top_row_selected": "PRFCT3014312244112",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "SKU Description",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ZSUPP31891102CA117",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Role",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ADDAS30563269E2125",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Brand",
+                "sorted_desc_verified": true,
+                "top_row_selected": "ZSUPP30876102CA112",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Demand Plan",
+                "sorted_desc_verified": true,
+                "top_row_selected": "LAWLS3000012195936",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "AI Total Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "AALEV30007102CA114",
+                "graphql_ops_fired": [
+                  "fetch_products_data",
+                  "fetch_weekly_summary_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "AI Base Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "AALEV30007102CA114",
+                "graphql_ops_fired": [
+                  "fetch_products_data"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "AI Promo Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "AALEV30007102CA114",
+                "graphql_ops_fired": [
+                  "fetch_products_data"
+                ],
+                "promo_flags_found": 0
+              }
+            ],
+            "promo_flag_found": false
+          },
+          "newly_mounted_sections": [],
+          "graphql_ops_fired": []
+        }
+      ],
+      "annotated_topology_screenshot": "shots/layer1_tab_Product_Details_full_topology.jpg"
+    },
+    "FVA": {
+      "tab_label": "FVA",
+      "elapsed_sec": 73.2,
+      "global_filter_collapse_guard": {
+        "was_open_initially": false,
+        "action_taken": "NONE_ALREADY_COLLAPSED",
+        "is_collapsed_verified": true
+      },
+      "cards_expanded_in_wave0": [],
+      "pre_trigger_root_entities": [
+        "Filter (Filter, Named User, Event)",
+        "Weekly Trend",
+        "Adjustment summary",
+        "Grid (Rank)"
+      ],
+      "total_workspace_entities_mounted": 4,
+      "grid_1to1_graphql_mapping": {
+        "Adjustment summary": {
+          "capture_id": "gql_107",
+          "operation_name": "fetch_adjustment_summary_data",
+          "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+          "query_signature_hash": "17578baa775d",
+          "confidence_score": 100.0,
+          "evidence": [
+            "operationName='fetch_adjustment_summary_data' matched grid title 'Adjustment summary' (similarity=1.00)"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override_audit"
+            ],
+            "dimension_levels": [
+              "time"
+            ],
+            "aggregated_measures": [
+              "adjusted_scope_count",
+              "total_scope_count",
+              "adjustment_rate",
+              "sys_total_fcst",
+              "user_total_fcst",
+              "sum_actual_sales",
+              "sys_mape",
+              "user_mape",
+              "fva_mape"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "time",
+                "level": "latest6",
+                "operator": "IN",
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          "response_row_count": 6,
+          "page_info_total_rows": [
+            6
+          ]
+        },
+        "Grid (Rank)": {
+          "capture_id": "gql_106",
+          "operation_name": "fetch_planner_rank_by_mape_data",
+          "resolution_tier": "TIER_3_CELL_DATA_AND_ROW_TOTAL_VERIFICATION",
+          "query_signature_hash": "3f13abd2a811",
+          "confidence_score": 99.92,
+          "evidence": [
+            "matched 6 column header token schema(s)",
+            "matched 5 row entity/metric value(s): ['6', '5', '3']"
+          ],
+          "query_metadata": {
+            "dataset_id": 1,
+            "workbook_id": "6",
+            "template_id": "2",
+            "datatables": [
+              "fact_data",
+              "fact_override_audit"
+            ],
+            "dimension_levels": [
+              "named_user"
+            ],
+            "aggregated_measures": [
+              "planner_rank",
+              "adjusted_scope_count",
+              "sys_total_fcst",
+              "user_total_fcst",
+              "sum_actual_sales",
+              "sys_mape",
+              "user_mape",
+              "fva_mape"
+            ],
+            "dimension_filters": [
+              {
+                "dimension": "time",
+                "level": "latest6",
+                "operator": "IN",
+                "values": [
+                  1
+                ]
+              }
+            ]
+          },
+          "response_row_count": 6,
+          "page_info_total_rows": [
+            6
+          ]
+        }
+      },
+      "workspace_entities": [
+        {
+          "section_id": "S3",
+          "title": "Filter (Filter, Named User, Event)",
+          "tag": "esp-complex-filter",
+          "section_scope_selector": "esp-complex-filter",
+          "entity_archetype": "COMPLEX_FILTER_CARD",
+          "spatial_position": {
+            "vertical_rank": 1,
+            "total_entities_on_tab": 4,
+            "x_left": 68,
+            "y_top": 201,
+            "width": 1816,
+            "height": 256,
+            "viewport_zone": "Top Root Zone (#1 of 4, y=201px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [
+            "Filter",
+            "Named User",
+            "Event"
+          ],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S4",
+          "title": "Weekly Trend",
+          "tag": "esp-chart-container",
+          "section_scope_selector": "esp-chart-container",
+          "entity_archetype": "TIME_SERIES_CHART",
+          "spatial_position": {
+            "vertical_rank": 2,
+            "total_entities_on_tab": 4,
+            "x_left": 68,
+            "y_top": 473,
+            "width": 1816,
+            "height": 618,
+            "viewport_zone": "Middle Workspace Zone (#2 of 4, y=473px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 0,
+            "sample_headers": [],
+            "col_ids": [],
+            "date_headers": [],
+            "pinned_left_samples": [],
+            "visible_row_count": 0,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": null,
+          "bound_graphql_operations": []
+        },
+        {
+          "section_id": "S5",
+          "title": "Adjustment summary",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container:has-text(\"Adjustment summary\")",
+          "entity_archetype": "TIME_SERIES_GRID",
+          "spatial_position": {
+            "vertical_rank": 3,
+            "total_entities_on_tab": 4,
+            "x_left": 68,
+            "y_top": 1108,
+            "width": 1816,
+            "height": 534,
+            "viewport_zone": "Middle Workspace Zone (#3 of 4, y=1108px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": true,
+            "visible_col_count": 7,
+            "sample_headers": [
+              "Measures",
+              "2026-08-02 (32)",
+              "2026-08-09 (33)",
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)"
+            ],
+            "col_ids": [
+              "ag-Grid-AutoColumn",
+              "1370",
+              "1371",
+              "1372",
+              "1373",
+              "1374",
+              "1375"
+            ],
+            "date_headers": [
+              "2026-08-02 (32)",
+              "2026-08-09 (33)",
+              "2026-08-16 (34)",
+              "2026-08-23 (35)",
+              "2026-08-30 (36)",
+              "2026-09-06 (37)"
+            ],
+            "pinned_left_samples": [
+              "Adjusted Scope Count",
+              "Total Scope Count",
+              "Adjustment Rate",
+              "System Forecast",
+              "User Forecast",
+              "Forecast/Actual Demand",
+              "System WAPE",
+              "User WAPE"
+            ],
+            "visible_row_count": 9,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": null,
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_107",
+            "operation_name": "fetch_adjustment_summary_data",
+            "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+            "query_signature_hash": "17578baa775d",
+            "confidence_score": 100.0,
+            "evidence": [
+              "operationName='fetch_adjustment_summary_data' matched grid title 'Adjustment summary' (similarity=1.00)"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override_audit"
+              ],
+              "dimension_levels": [
+                "time"
+              ],
+              "aggregated_measures": [
+                "adjusted_scope_count",
+                "total_scope_count",
+                "adjustment_rate",
+                "sys_total_fcst",
+                "user_total_fcst",
+                "sum_actual_sales",
+                "sys_mape",
+                "user_mape",
+                "fva_mape"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "time",
+                  "level": "latest6",
+                  "operator": "IN",
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 6,
+            "page_info_total_rows": [
+              6
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_107",
+              "operation_name": "fetch_adjustment_summary_data",
+              "resolution_tier": "TIER_1_OPERATION_NAME_SIMILARITY",
+              "query_signature_hash": "17578baa775d",
+              "confidence_score": 100.0,
+              "evidence": [
+                "operationName='fetch_adjustment_summary_data' matched grid title 'Adjustment summary' (similarity=1.00)"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override_audit"
+                ],
+                "dimension_levels": [
+                  "time"
+                ],
+                "aggregated_measures": [
+                  "adjusted_scope_count",
+                  "total_scope_count",
+                  "adjustment_rate",
+                  "sys_total_fcst",
+                  "user_total_fcst",
+                  "sum_actual_sales",
+                  "sys_mape",
+                  "user_mape",
+                  "fva_mape"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "time",
+                    "level": "latest6",
+                    "operator": "IN",
+                    "values": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 6,
+              "page_info_total_rows": [
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "S6",
+          "title": "Grid (Rank)",
+          "tag": "esp-grid-container",
+          "section_scope_selector": "esp-grid-container >> nth=1",
+          "entity_archetype": "MAIN_STANDARD_GRID",
+          "spatial_position": {
+            "vertical_rank": 4,
+            "total_entities_on_tab": 4,
+            "x_left": 68,
+            "y_top": 1658,
+            "width": 1816,
+            "height": 378,
+            "viewport_zone": "Bottom Downstream Zone (#4 of 4, y=1658px)"
+          },
+          "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+          "available_pre_trigger": true,
+          "initial_expansion_state": "EXPANDED_ON_LOAD",
+          "was_auto_expanded": false,
+          "field_labels": [],
+          "grid_summary": {
+            "is_empty_grid": false,
+            "visible_col_count": 9,
+            "sample_headers": [
+              "Rank",
+              "Named User",
+              "Adjusted Scope Count",
+              "System Forecast",
+              "User Forecast",
+              "Forecast/Actual Demand"
+            ],
+            "col_ids": [
+              "Rank",
+              "Named User",
+              "Adjusted Scope Count",
+              "System Forecast",
+              "User Forecast",
+              "Forecast/Actual Demand",
+              "System WAPE",
+              "User WAPE",
+              "FVA - WAPE"
+            ],
+            "date_headers": [],
+            "pinned_left_samples": [
+              "6",
+              "5",
+              "3",
+              "2",
+              "1"
+            ],
+            "visible_row_count": 6,
+            "pagination_total": null
+          },
+          "upstream_driver_grids": [],
+          "driver_trigger_capabilities": {
+            "executed": false,
+            "section_title": "Grid (Rank)",
+            "section_uid": "sec_26",
+            "is_empty_grid": false,
+            "visible_row_count": 6,
+            "pagination_total": null,
+            "selector_kind": "ANCHOR_ROW_CELL",
+            "has_explicit_radio_or_checkbox": false,
+            "multi_select_toggled_on": false,
+            "uncheck_recheck_cycle": false,
+            "drilled_down_to_find_selector": false,
+            "has_multi_select_toggle": false,
+            "has_card_apply_button": false,
+            "has_card_reset_button": false,
+            "trigger_mechanic": "ANCHOR_ROW_CLICK",
+            "actuated_row_index": "0",
+            "actuated_row_label": "6",
+            "actuated_row_locators": {
+              "section_scope_selector": "esp-grid-container >> nth=1",
+              "primary": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+              "primary_locator": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+              "css": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+              "playwright_expr": "page.locator('esp-grid-container >> nth=1 div[col-id=\\\"Rank\\\"]').first",
+              "strategy_used": "tier1_attr_col-id",
+              "fallback_strategies": [
+                {
+                  "kind": "tier1_attr_col-id",
+                  "scoped_css": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+                  "playwright_expr": "page.locator('esp-grid-container >> nth=1 div[col-id=\\\"Rank\\\"]').first"
+                },
+                {
+                  "kind": "tier2_scoped_tag_text",
+                  "scoped_css": "esp-grid-container >> nth=1 div:has-text(\"6\")",
+                  "playwright_expr": "page.locator('esp-grid-container >> nth=1 div:has-text(\\\"6\\\")').first"
+                }
+              ],
+              "bounding_box": {
+                "x": 94,
+                "y": 808,
+                "width": 200,
+                "height": 39,
+                "cx": 194,
+                "cy": 828
+              }
+            },
+            "card_apply_clicked": false,
+            "card_apply_locators": null,
+            "actions_executed_trace": [],
+            "graphql_ops_fired": []
+          },
+          "bound_graphql_operation_1to1": {
+            "capture_id": "gql_106",
+            "operation_name": "fetch_planner_rank_by_mape_data",
+            "resolution_tier": "TIER_3_CELL_DATA_AND_ROW_TOTAL_VERIFICATION",
+            "query_signature_hash": "3f13abd2a811",
+            "confidence_score": 99.92,
+            "evidence": [
+              "matched 6 column header token schema(s)",
+              "matched 5 row entity/metric value(s): ['6', '5', '3']"
+            ],
+            "query_metadata": {
+              "dataset_id": 1,
+              "workbook_id": "6",
+              "template_id": "2",
+              "datatables": [
+                "fact_data",
+                "fact_override_audit"
+              ],
+              "dimension_levels": [
+                "named_user"
+              ],
+              "aggregated_measures": [
+                "planner_rank",
+                "adjusted_scope_count",
+                "sys_total_fcst",
+                "user_total_fcst",
+                "sum_actual_sales",
+                "sys_mape",
+                "user_mape",
+                "fva_mape"
+              ],
+              "dimension_filters": [
+                {
+                  "dimension": "time",
+                  "level": "latest6",
+                  "operator": "IN",
+                  "values": [
+                    1
+                  ]
+                }
+              ]
+            },
+            "response_row_count": 6,
+            "page_info_total_rows": [
+              6
+            ]
+          },
+          "bound_graphql_operations": [
+            {
+              "capture_id": "gql_106",
+              "operation_name": "fetch_planner_rank_by_mape_data",
+              "resolution_tier": "TIER_3_CELL_DATA_AND_ROW_TOTAL_VERIFICATION",
+              "query_signature_hash": "3f13abd2a811",
+              "confidence_score": 99.92,
+              "evidence": [
+                "matched 6 column header token schema(s)",
+                "matched 5 row entity/metric value(s): ['6', '5', '3']"
+              ],
+              "query_metadata": {
+                "dataset_id": 1,
+                "workbook_id": "6",
+                "template_id": "2",
+                "datatables": [
+                  "fact_data",
+                  "fact_override_audit"
+                ],
+                "dimension_levels": [
+                  "named_user"
+                ],
+                "aggregated_measures": [
+                  "planner_rank",
+                  "adjusted_scope_count",
+                  "sys_total_fcst",
+                  "user_total_fcst",
+                  "sum_actual_sales",
+                  "sys_mape",
+                  "user_mape",
+                  "fva_mape"
+                ],
+                "dimension_filters": [
+                  {
+                    "dimension": "time",
+                    "level": "latest6",
+                    "operator": "IN",
+                    "values": [
+                      1
+                    ]
+                  }
+                ]
+              },
+              "response_row_count": 6,
+              "page_info_total_rows": [
+                6
+              ]
+            }
+          ]
+        }
+      ],
+      "grid_to_grid_causal_dag_edges": [],
+      "multi_parent_driver_map": {},
+      "time_series_cell_flag_probes": [
+        {
+          "time_series_grid": "Adjustment summary",
+          "flag_probed": null,
+          "clicked": false,
+          "polymorphic_behavior_observed": "NO_PROMO_FLAGS_IN_DATASET_SLICE",
+          "promo_hunt_trace": {
+            "master_grid": "Grid (Rank)",
+            "time_series_grid": "Adjustment summary",
+            "strategy_used": "SINGLE_SELECT_DESCENDING_METRIC_COLUMN_SORT_SWEEP",
+            "attempts": [
+              {
+                "column_sorted_desc": "Rank",
+                "sorted_desc_verified": true,
+                "top_row_selected": "6",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Named User",
+                "sorted_desc_verified": true,
+                "top_row_selected": "2",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Adjusted Scope Count",
+                "sorted_desc_verified": true,
+                "top_row_selected": "1",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "System Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "5",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "User Forecast",
+                "sorted_desc_verified": true,
+                "top_row_selected": "5",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "Forecast/Actual Demand",
+                "sorted_desc_verified": true,
+                "top_row_selected": "5",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "System WAPE",
+                "sorted_desc_verified": true,
+                "top_row_selected": "5",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "User WAPE",
+                "sorted_desc_verified": true,
+                "top_row_selected": "1",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              },
+              {
+                "column_sorted_desc": "FVA - WAPE",
+                "sorted_desc_verified": true,
+                "top_row_selected": "5",
+                "graphql_ops_fired": [
+                  "PlannerRankByMape"
+                ],
+                "promo_flags_found": 0
+              }
+            ],
+            "promo_flag_found": false
+          },
+          "newly_mounted_sections": [],
+          "graphql_ops_fired": []
+        }
+      ],
+      "annotated_topology_screenshot": "shots/layer1_tab_FVA_full_topology.jpg"
+    }
+  },
+  "application_state_transition_ledger": [
+    {
+      "transition_id": "T_001",
+      "tab_label": "Alerts",
+      "wave": "WAVE_1_MASTER_GRID_TRIGGER",
+      "action_type": "DRILL_DOWN_THEN_ROW_SELECT",
+      "target_entity": "Alerts Summary",
+      "target_label": "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum",
+      "verified_locators": {
+        "section_scope_selector": "esp-grid-container",
+        "primary": "esp-grid-container input[name=\"alerts-summary\"]",
+        "primary_locator": "esp-grid-container input[name=\"alerts-summary\"]",
+        "css": "esp-grid-container input[name=\"alerts-summary\"]",
+        "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first",
+        "strategy_used": "tier1_attr_name",
+        "fallback_strategies": [
+          {
+            "kind": "tier1_attr_name",
+            "scoped_css": "esp-grid-container input[name=\"alerts-summary\"]",
+            "playwright_expr": "page.locator('esp-grid-container input[name=\\\"alerts-summary\\\"]').first"
+          },
+          {
+            "kind": "tier2_scoped_tag_text",
+            "scoped_css": "esp-grid-container input:has-text(\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\")",
+            "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off Whit\\\")').first"
+          }
+        ],
+        "bounding_box": {
+          "x": 209,
+          "y": 519,
+          "width": 20,
+          "height": 40,
+          "cx": 219,
+          "cy": 539
+        }
+      },
+      "state_before": {
+        "active_tab": "Alerts",
+        "mounted_entity_titles": [
+          "Filter (Filter, Alerts)",
+          "Alerts Summary"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Alerts)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Alerts Summary",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 10,
+            "pagination_total": 58,
+            "sample_rows": [
+              "ADDAS-adidas",
+              "AGOLE-AGOLDE",
+              "ANINE-ANINE BING"
+            ]
+          }
+        ]
+      },
+      "state_after": {
+        "active_tab": "Alerts",
+        "mounted_entity_titles": [
+          "Filter (Filter, Alerts)",
+          "Alerts Summary",
+          "Locations",
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Alerts)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Alerts Summary",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "sample_rows": [
+              "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum"
+            ]
+          },
+          {
+            "title": "Locations",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": 1,
+            "sample_rows": [
+              "NATIVE"
+            ]
+          },
+          {
+            "title": "Filter (Filter, Time, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 13,
+            "pagination_total": null,
+            "sample_rows": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override"
+            ]
+          }
+        ]
+      },
+      "state_delta": {
+        "tab_changed": false,
+        "newly_mounted_entities": [
+          "Locations",
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "data_graphql_operations_fired": [
+          "fetch_alerts_summary_data",
+          "fetch_locations_data",
+          "fetch_weekly_summary_data"
+        ],
+        "grid_1to1_graphql_bindings": {
+          "Locations": "fetch_locations_data",
+          "Alerts Summary": "fetch_alerts_summary_data",
+          "Weekly Summary": "fetch_weekly_summary_data"
+        }
+      }
+    },
+    {
+      "transition_id": "T_002",
+      "tab_label": "Alerts",
+      "wave": "WAVE_2_DOWNSTREAM_GRID_TRIGGER",
+      "action_type": "UNCHECK_RECHECK_PLUS_CARD_APPLY",
+      "target_entity": "Locations",
+      "target_label": "NATIVE",
+      "verified_locators": {
+        "section_scope_selector": "esp-grid-container:has-text(\"Locations\")",
+        "primary": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+        "primary_locator": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+        "css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+        "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first",
+        "strategy_used": "tier2_scoped_tag_text",
+        "fallback_strategies": [
+          {
+            "kind": "tier2_scoped_tag_text",
+            "scoped_css": "esp-grid-container:has-text(\"Locations\") input:has-text(\"NATIVE\")",
+            "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Locations\\\") input:has-text(\\\"NATIVE\\\")').first"
+          }
+        ],
+        "bounding_box": {
+          "x": 141,
+          "y": 634,
+          "width": 20,
+          "height": 40,
+          "cx": 151,
+          "cy": 654
+        }
+      },
+      "state_before": {
+        "active_tab": "Alerts",
+        "mounted_entity_titles": [
+          "Filter (Filter, Alerts)",
+          "Alerts Summary",
+          "Locations",
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Alerts)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Alerts Summary",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "sample_rows": [
+              "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum"
+            ]
+          },
+          {
+            "title": "Locations",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": 1,
+            "sample_rows": [
+              "NATIVE"
+            ]
+          },
+          {
+            "title": "Filter (Filter, Time, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 13,
+            "pagination_total": null,
+            "sample_rows": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override"
+            ]
+          }
+        ]
+      },
+      "state_after": {
+        "active_tab": "Alerts",
+        "mounted_entity_titles": [
+          "Filter (Filter, Alerts)",
+          "Alerts Summary",
+          "Locations",
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Alerts)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Alerts Summary",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "sample_rows": [
+              "ADDAS3061526A21-Handball Spezial Sneakers - Earth Strata/Off White/Gum"
+            ]
+          },
+          {
+            "title": "Locations",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": 1,
+            "sample_rows": [
+              "NATIVE"
+            ]
+          },
+          {
+            "title": "Filter (Filter, Time, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 13,
+            "pagination_total": null,
+            "sample_rows": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override"
+            ]
+          }
+        ]
+      },
+      "state_delta": {
+        "tab_changed": false,
+        "newly_mounted_entities": [],
+        "data_graphql_operations_fired": [
+          "fetch_weekly_summary_data"
+        ],
+        "grid_1to1_graphql_bindings": {
+          "Weekly Summary": "fetch_weekly_summary_data"
+        }
+      }
+    },
+    {
+      "transition_id": "T_003",
+      "tab_label": "Forecast Analysis",
+      "wave": "WAVE_1_MASTER_GRID_TRIGGER",
+      "action_type": "AUTO_ON_ROW_SELECT",
+      "target_entity": "Products",
+      "target_label": "ADVANCED FOOTWEAR",
+      "verified_locators": {
+        "section_scope_selector": "esp-grid-container",
+        "primary": "esp-grid-container input[name=\"products\"]",
+        "primary_locator": "esp-grid-container input[name=\"products\"]",
+        "css": "esp-grid-container input[name=\"products\"]",
+        "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first",
+        "strategy_used": "tier1_attr_name",
+        "fallback_strategies": [
+          {
+            "kind": "tier1_attr_name",
+            "scoped_css": "esp-grid-container input[name=\"products\"]",
+            "playwright_expr": "page.locator('esp-grid-container input[name=\\\"products\\\"]').first"
+          },
+          {
+            "kind": "tier2_scoped_tag_text",
+            "scoped_css": "esp-grid-container input:has-text(\"ADVANCED FOOTWEAR\")",
+            "playwright_expr": "page.locator('esp-grid-container input:has-text(\\\"ADVANCED FOOTWEAR\\\")').first"
+          }
+        ],
+        "bounding_box": {
+          "x": 169,
+          "y": 308,
+          "width": 20,
+          "height": 40,
+          "cx": 179,
+          "cy": 328
+        }
+      },
+      "state_before": {
+        "active_tab": "Forecast Analysis",
+        "mounted_entity_titles": [
+          "Products"
+        ],
+        "entities": [
+          {
+            "title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 18,
+            "pagination_total": 18,
+            "sample_rows": [
+              "ADVANCED FOOTWEAR",
+              "BEAUTY",
+              "CASUALS"
+            ]
+          }
+        ]
+      },
+      "state_after": {
+        "active_tab": "Forecast Analysis",
+        "mounted_entity_titles": [
+          "Products",
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "entities": [
+          {
+            "title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 18,
+            "pagination_total": 18,
+            "sample_rows": [
+              "ADVANCED FOOTWEAR",
+              "BEAUTY",
+              "CASUALS"
+            ]
+          },
+          {
+            "title": "Filter (Filter, Time, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 13,
+            "pagination_total": null,
+            "sample_rows": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override"
+            ]
+          }
+        ]
+      },
+      "state_delta": {
+        "tab_changed": false,
+        "newly_mounted_entities": [
+          "Filter (Filter, Time, Event)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "data_graphql_operations_fired": [
+          "fetch_weekly_summary_data"
+        ],
+        "grid_1to1_graphql_bindings": {
+          "Weekly Summary": "fetch_weekly_summary_data"
+        }
+      }
+    },
+    {
+      "transition_id": "T_004",
+      "tab_label": "Product Details",
+      "wave": "WAVE_1_MASTER_GRID_TRIGGER",
+      "action_type": "AUTO_ON_ROW_SELECT",
+      "target_entity": "Products",
+      "target_label": "AALEV3000210850108",
+      "verified_locators": {
+        "section_scope_selector": "esp-grid-container:has-text(\"Products\")",
+        "primary": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+        "primary_locator": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+        "css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+        "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first",
+        "strategy_used": "tier1_attr_name",
+        "fallback_strategies": [
+          {
+            "kind": "tier1_attr_name",
+            "scoped_css": "esp-grid-container:has-text(\"Products\") input[name=\"products\"]",
+            "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input[name=\\\"products\\\"]').first"
+          },
+          {
+            "kind": "tier2_scoped_tag_text",
+            "scoped_css": "esp-grid-container:has-text(\"Products\") input:has-text(\"AALEV3000210850108\")",
+            "playwright_expr": "page.locator('esp-grid-container:has-text(\\\"Products\\\") input:has-text(\\\"AALEV3000210850108\\\")').first"
+          }
+        ],
+        "bounding_box": {
+          "x": 141,
+          "y": 625,
+          "width": 20,
+          "height": 40,
+          "cx": 151,
+          "cy": 645
+        }
+      },
+      "state_before": {
+        "active_tab": "Product Details",
+        "mounted_entity_titles": [
+          "Filter (Filter, Start Week / End Week, Event)",
+          "Forecast Total",
+          "Products"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Start Week / End Week, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Forecast Total",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "sample_rows": [
+              "37,454"
+            ]
+          },
+          {
+            "title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 10,
+            "pagination_total": 89960,
+            "sample_rows": [
+              "AALEV3000210850108",
+              "AALEV3000210850110",
+              "AALEV3000210850186"
+            ]
+          }
+        ]
+      },
+      "state_after": {
+        "active_tab": "Product Details",
+        "mounted_entity_titles": [
+          "Filter (Filter, Start Week / End Week, Event)",
+          "Forecast Total",
+          "Products",
+          "Filter (Filter, Time)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Start Week / End Week, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Forecast Total",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 1,
+            "pagination_total": null,
+            "sample_rows": [
+              "37,454"
+            ]
+          },
+          {
+            "title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 10,
+            "pagination_total": 89960,
+            "sample_rows": [
+              "AALEV3000210850108",
+              "AALEV3000210850110",
+              "AALEV3000210850186"
+            ]
+          },
+          {
+            "title": "Filter (Filter, Time)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 13,
+            "pagination_total": null,
+            "sample_rows": [
+              "Demand Plan",
+              "Base Override",
+              "Promo Override"
+            ]
+          }
+        ]
+      },
+      "state_delta": {
+        "tab_changed": false,
+        "newly_mounted_entities": [
+          "Filter (Filter, Time)",
+          "Weekly Trend",
+          "Weekly Summary"
+        ],
+        "data_graphql_operations_fired": [
+          "fetch_weekly_summary_data"
+        ],
+        "grid_1to1_graphql_bindings": {
+          "Weekly Summary": "fetch_weekly_summary_data"
+        }
+      }
+    },
+    {
+      "transition_id": "T_005",
+      "tab_label": "FVA",
+      "wave": "WAVE_1_MASTER_GRID_TRIGGER",
+      "action_type": "ANCHOR_ROW_CLICK",
+      "target_entity": "Grid (Rank)",
+      "target_label": "6",
+      "verified_locators": {
+        "section_scope_selector": "esp-grid-container >> nth=1",
+        "primary": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+        "primary_locator": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+        "css": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+        "playwright_expr": "page.locator('esp-grid-container >> nth=1 div[col-id=\\\"Rank\\\"]').first",
+        "strategy_used": "tier1_attr_col-id",
+        "fallback_strategies": [
+          {
+            "kind": "tier1_attr_col-id",
+            "scoped_css": "esp-grid-container >> nth=1 div[col-id=\"Rank\"]",
+            "playwright_expr": "page.locator('esp-grid-container >> nth=1 div[col-id=\\\"Rank\\\"]').first"
+          },
+          {
+            "kind": "tier2_scoped_tag_text",
+            "scoped_css": "esp-grid-container >> nth=1 div:has-text(\"6\")",
+            "playwright_expr": "page.locator('esp-grid-container >> nth=1 div:has-text(\\\"6\\\")').first"
+          }
+        ],
+        "bounding_box": {
+          "x": 94,
+          "y": 808,
+          "width": 200,
+          "height": 39,
+          "cx": 194,
+          "cy": 828
+        }
+      },
+      "state_before": {
+        "active_tab": "FVA",
+        "mounted_entity_titles": [
+          "Filter (Filter, Named User, Event)",
+          "Weekly Trend",
+          "Adjustment summary",
+          "Grid (Rank)"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Named User, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Adjustment summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 9,
+            "pagination_total": null,
+            "sample_rows": [
+              "Adjusted Scope Count",
+              "Total Scope Count",
+              "Adjustment Rate"
+            ]
+          },
+          {
+            "title": "Grid (Rank)",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 6,
+            "pagination_total": null,
+            "sample_rows": [
+              "6",
+              "5",
+              "3"
+            ]
+          }
+        ]
+      },
+      "state_after": {
+        "active_tab": "FVA",
+        "mounted_entity_titles": [
+          "Filter (Filter, Named User, Event)",
+          "Weekly Trend",
+          "Adjustment summary",
+          "Grid (Rank)"
+        ],
+        "entities": [
+          {
+            "title": "Filter (Filter, Named User, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "visible_row_count": 0,
+            "pagination_total": null,
+            "sample_rows": []
+          },
+          {
+            "title": "Adjustment summary",
+            "archetype": "TIME_SERIES_GRID",
+            "visible_row_count": 9,
+            "pagination_total": null,
+            "sample_rows": [
+              "Adjusted Scope Count",
+              "Total Scope Count",
+              "Adjustment Rate"
+            ]
+          },
+          {
+            "title": "Grid (Rank)",
+            "archetype": "MAIN_STANDARD_GRID",
+            "visible_row_count": 6,
+            "pagination_total": null,
+            "sample_rows": [
+              "6",
+              "5",
+              "3"
+            ]
+          }
+        ]
+      },
+      "state_delta": {
+        "tab_changed": false,
+        "newly_mounted_entities": [],
+        "data_graphql_operations_fired": [],
+        "grid_1to1_graphql_bindings": {}
+      }
+    }
+  ],
+  "agent_workbook_topology_verdict": {
+    "workbook_executive_summary": "The audited Demand Analysis workbook presents six top-level tabs: Home, Alerts, Forecast Analysis, Product Details, Export, and FVA. The workspace honors the global (top-of-workspace) filter pill bar and keeps it consistent across tab switches. Wave 0 (pre-trigger root) generally includes welcome/hero cards and top-of-tab Complex Filter cards; Wave 1+ mount after either master-grid row selection (auto apply) or local Apply on secondary/location cards. Collapsible Summary Total grids are implemented where appropriate (Product Details: Forecast Total), positioned above granular entity grids and queried via independent 1:1 GraphQL requests rather than reusing the granular grid\u2019s query.\n\nAlerts follows a canonical exception-workbench topology: a master Alerts Summary grid (Wave 0) drives a collapsible downstream Locations grid (Wave 1, deferred apply) which, upon user Apply, scopes a Time-Series Weekly Summary grid (Wave 2). A secondary Complex Filter card (Time/Event) mounts post-master selection to refine time-horizon and promotional scope and re-queries the time-series. The seed causal mechanics empirically observed are: DRILL_DOWN_THEN_ROW_SELECT on the master grid to reach leaf products, UNCHECK_RECHECK_PLUS_CARD_APPLY on the Locations card, and subsequent GraphQL network synchronization reloading the time-series. We empirically verified LAW_01 (Location count reconciliation) using Alerts Summary.Location Count == 1 and Locations grid pagination total == 1.\n\nForecast Analysis is a master-only performance rollup grid (Products) with multi-level product drill support. No secondary driver cards mounted in Layer 1; the tab is used for hierarchical analysis and drill navigation rather than deep time-series exploration.\n\nProduct Details implements a details workbench pattern: a top Complex Filter card (Start/End Week, Event, Alerts, Location) controls the date-slice and attribute scope; beneath it, a collapsible Forecast Total summary grid sits above a granular Products (SKU) grid. The Total grid is an independent GraphQL aggregation designed to obey the Strict Additive Reconciliation Law against the granular grid below it; while the UI behavior and measures visible are consistent with LAW_09 expectations, we did not complete a numeric proof in Layer 1 and will validate at Layer 2 with explicit summations.\n\nFVA is a metrics-trend workspace with a top Complex Filter card (Named User, Event) driving a Weekly Trend time-series chart and an Adjustment summary grid. The chart\u2019s measure legend and series multi-select operate as expected for a time-series card; the downstream grid and chart synchronize off the same entity/context and filter scope.\n\nAcross tabs, the 1:1 GraphQL lineage conclusively identified on Alerts includes: fetch_alerts_summary_data (alert_fact at product1 grain, filtered by product3), fetch_locations_data (alert_fact at location grain scoped by product levels), and fetch_weekly_summary_data (fact_data and fact_override at time grain with a BETWEEN time filter corresponding to the time horizon preset). These queries are independently bound to their respective cards and fire precisely on their upstream triggers: master-row selection and location Apply. We observed RING_0 staged input in Location checkbox toggles and Complex Filter dropdowns, RING_3 inter-section cascades mounting secondary/time-series cards, and RING_4 GraphQL telemetry with distinct operationName signatures.",
+    "tabs_topology_synthesis": [
+      {
+        "tab_label": "Home",
+        "pre_trigger_root_entities": [
+          "Good evening, Rohan!"
+        ],
+        "post_trigger_mounted_entities": [],
+        "multi_hop_causal_chain_explanation": "Wave 0: A single Generic Workspace Card (\u201cGood evening, Rohan!\u201d) mounts with no driver grids or complex filters and no network activity. No Wave 1/2/3 entities mounted because the tab is informational-only. No GraphQL operations were bound to or consumed by this card.",
+        "promo_flag_hunt_and_probe_summary": "Not applicable on this tab; there are no time-series grids or charts with promo icons.",
+        "entities_spatial_and_trigger_inventory": [
+          {
+            "section_id": "S3",
+            "entity_title": "Good evening, Rohan!",
+            "archetype": "GENERIC_WORKSPACE_CARD",
+            "vertical_rank": 1,
+            "viewport_zone": "Top Root Zone (#1 of 1, y=201px, h=243px)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "No query bound. Static informational card; no datatables, dimensions, measures, or filters.",
+            "architectural_role_explanation": "Orientation/hero card. Provides guidance to use Global Filters; it does not participate in any causal chains or load any data."
+          }
+        ]
+      },
+      {
+        "tab_label": "Alerts",
+        "pre_trigger_root_entities": [
+          "Filter (Filter, Alerts)",
+          "Alerts Summary"
+        ],
+        "post_trigger_mounted_entities": [
+          "Locations",
+          "Filter (Filter, Time, Event)",
+          "Weekly Summary"
+        ],
+        "multi_hop_causal_chain_explanation": "Wave 0: Two pre-trigger root entities mount: (1) Complex Filter card \u201cFilter (Alerts)\u201d and (2) Master grid \u201cAlerts Summary\u201d. The master grid is bound 1:1 to operationName=fetch_alerts_summary_data (datatables=[alert_fact], dimensionLevels=[product1], aggregatedMeasures=[stability_bias_unit_diff_alerts, bias, user_mape, abs_stability_diff_alerts, stability_alerts, count_items, count_stores, sum_fva, agg_ssis_ratio, fva_err, alert_status], dimensionFilters=[product:product3 IN 243]).\nWave 1: Operator right-clicks a parent row and selects Drill down, then selects a leaf product row (trigger=DRILL_DOWN_THEN_ROW_SELECT). This mounts the downstream \u201cLocations\u201d grid and the secondary Complex Filter card \u201cFilter (Time, Event)\u201d. Locations is bound 1:1 to operationName=fetch_locations_data (datatables=[alert_fact], dimensionLevels=[location], filters include product1 IN 8342 and product3 IN 243). We verified LAW_01 by reconciling Alerts Summary.Location Count=1 to Locations pagination total=1.\nWave 2: In Locations, the operator executes UNCHECK_RECHECK_PLUS_CARD_APPLY on a location row (NATIVE) then clicks Apply. This fires operationName=fetch_weekly_summary_data (datatables=[fact_data, fact_override], dimensionLevels=[time], dimensionFilters include product1 IN 8342, product3 IN 243, time BETWEEN 1372 and 1380). The response row count is 9, consistent with the preset \u201cLatest 4 Next 4\u201d (H=4, F=4 => H+1+F=9). Weekly Summary mounts/updates as a time-series grid at time grain.\nWave 3 (Promo Flag): Not executed in Layer 1. While the time-series payload includes promo indicator measures (max_promo_ind, max_promo_ind_ly), no promo-flag click probe was performed.",
+        "promo_flag_hunt_and_probe_summary": "No promo flags were clicked in L1. The Weekly Summary query exposed promo indicator measures (max_promo_ind), suggesting promo icons would render when present. LAW_15 not yet tested; to be executed in L2 using the Adaptive Promo Hunter (descending metric sort sweep and Select-All where applicable).",
+        "entities_spatial_and_trigger_inventory": [
+          {
+            "section_id": "S3",
+            "entity_title": "Filter (Filter, Alerts)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "vertical_rank": 1,
+            "viewport_zone": "Top Root Zone (#1 of 6, y=201px, h=190px)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "Complex Filter Card fields: Alerts (single-select). Apply/Reset not observed; presumed auto-apply with master grid requery. Downstream scope: Alerts Summary grid.",
+            "architectural_role_explanation": "Entry-point filter to restrict Alerts Summary to a specific alert family. Constrains the master grid population before any row selection occurs."
+          },
+          {
+            "section_id": "S4",
+            "entity_title": "Alerts Summary",
+            "archetype": "MAIN_STANDARD_GRID",
+            "vertical_rank": 2,
+            "viewport_zone": "Middle Workspace Zone (#2 of 6, y=407px, h=236px)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "DRILL_DOWN_THEN_ROW_SELECT",
+            "bound_graphql_operation_1to1": "fetch_alerts_summary_data",
+            "graphql_schema_and_scope_details": "datatables=[alert_fact]; dimension_levels=[product1]; aggregated_measures(sample)=[stability_bias_unit_diff_alerts, bias, user_mape, abs_stability_diff_alerts, stability_alerts, count_items, count_stores, sum_fva, agg_ssis_ratio, fva_err, alert_status]; dimension_filters=[{dimension:product, level:product3, operator:IN, values:[243]}].",
+            "architectural_role_explanation": "Master exception grid listing entities (product hierarchy) with alert KPIs. Row selection defines the active entity context that mounts and drives downstream Location and time-series entities."
+          },
+          {
+            "section_id": "S5",
+            "entity_title": "Locations",
+            "archetype": "MAIN_STANDARD_GRID",
+            "vertical_rank": 3,
+            "viewport_zone": "Middle Workspace Zone (#3 of 6, y=660px, h=291px)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+            "initial_expansion_state": "COLLAPSED_ON_LOAD",
+            "upstream_driver_grids": [
+              "Alerts Summary"
+            ],
+            "trigger_mechanic_observed": "UNCHECK_RECHECK_PLUS_CARD_APPLY",
+            "bound_graphql_operation_1to1": "fetch_locations_data",
+            "graphql_schema_and_scope_details": "datatables=[alert_fact]; dimension_levels=[location]; aggregated_measures(sample)=[bias, user_mape, stability_alerts, count_items, sum_fva]; dimension_filters=[{dimension:product, level:product1, operator:IN, values:[8342]}, {dimension:product, level:product3, operator:IN, values:[243]}].",
+            "architectural_role_explanation": "Secondary location/channel scoping grid. Checkboxes plus local Apply gate the downstream time-series context to the subset of locations selected. Its unfiltered row count reconciles to the upstream master\u2019s Location Count (LAW_01)."
+          },
+          {
+            "section_id": "S6",
+            "entity_title": "Filter (Filter, Time, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "vertical_rank": 4,
+            "viewport_zone": "Lower Workspace Zone (#4 of 6, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_MASTER_TRIGGER",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [
+              "Alerts Summary"
+            ],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "Complex Filter Card fields: Time (preset e.g., Latest 4 Next 4), Event (All/Yes/No). Apply re-queries Weekly Summary (time-series) preserving current entity and location scope.",
+            "architectural_role_explanation": "Local time/event slice controller for downstream time-series/temporal grids on this tab. It modifies only the temporal and promo-event scope without changing the active entity."
+          },
+          {
+            "section_id": "S7",
+            "entity_title": "Weekly Summary",
+            "archetype": "TIME_SERIES_GRID",
+            "vertical_rank": 5,
+            "viewport_zone": "Lower Workspace Zone (#5 of 6, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_2_POST_LOCATION_APPLY",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [
+              "Alerts Summary",
+              "Locations"
+            ],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": "fetch_weekly_summary_data",
+            "graphql_schema_and_scope_details": "datatables=[fact_data, fact_override]; dimension_levels=[time]; aggregated_measures(sample)=[final_plan, sum_user_base_override, sum_user_incr_override, sys_total_fcst, sum_sys_base_fcst, sum_sys_incr_fcst, user_forecast_actual_demand, sum_actual_sales_ly, yoy_sales_pct_change, max_instock, max_instock_ly, max_promo_ind, max_promo_ind_ly, row_count, is_editable, pt_editable]; dimension_filters=[{dimension:product, level:product1, operator:IN, values:[8342]}, {dimension:product, level:product3, operator:IN, values:[243]}, {dimension:time, level:time, operator:BETWEEN, values:[1372,1380]}].",
+            "architectural_role_explanation": "Temporal grid rendering weekly aggregates across the active time window for the selected entity and checked locations. Supports promo-week visibility via promo indicator measures and is the principal target of Time/Event filter changes."
+          }
+        ]
+      },
+      {
+        "tab_label": "Forecast Analysis",
+        "pre_trigger_root_entities": [
+          "Products"
+        ],
+        "post_trigger_mounted_entities": [],
+        "multi_hop_causal_chain_explanation": "Wave 0: A single master grid \u201cProducts\u201d mounts listing hierarchy members (e.g., ITEMS category and children) with performance columns (Demand, R26W YoY, R52W Demand, Next 12W/26W Forecast, YoY). No downstream location or time-series entities mounted in L1. Right-click drill capabilities to traverse hierarchy are available but were not used to trigger cross-tab drill-across in L1. No 1:1 GraphQL operation was conclusively fingerprinted in this run.",
+        "promo_flag_hunt_and_probe_summary": "Not applicable; the tab is a master rollup grid with no time-series chart or temporal matrix on-screen in L1.",
+        "entities_spatial_and_trigger_inventory": [
+          {
+            "section_id": "S3",
+            "entity_title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "vertical_rank": 1,
+            "viewport_zone": "Top Root Zone (#1 of 1, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "datatables=UNVERIFIED_L1; dimension_levels likely=[product_hierarchy_level]; aggregated_measures(sample)=[demand, r26w_yoy_pct, r52w_demand, r52w_yoy_pct, next_12w_forecast, next_12w_yoy_pct, next_26w_forecast, next_26w_yoy_pct]; dimension_filters inherit from Global Filters. OperationName unresolved in L1.",
+            "architectural_role_explanation": "Master analysis grid for product/category hierarchy with performance measures. Serves as a launchpoint for intra-grid drilldowns and potential drill-across to details tabs; no downstream cards observed mounting in L1."
+          }
+        ]
+      },
+      {
+        "tab_label": "Product Details",
+        "pre_trigger_root_entities": [
+          "Filter (Start Week, End Week, Event, Alerts, Location)"
+        ],
+        "post_trigger_mounted_entities": [
+          "Forecast Total",
+          "Products"
+        ],
+        "multi_hop_causal_chain_explanation": "Wave 0: Complex Filter card mounts with Start/End Week date range picker and attribute slicers (Event, Alerts, Location). Wave 1: After Apply (or auto-load under defaults), two data entities mount: (a) collapsible Forecast Total summary grid and (b) granular Products (SKU) grid. Both are expected to share the same entity and filter scope but issue independent GraphQL queries to preserve strict totals reconciliation (LAW_09 expectation). Selecting a SKU row did not mount additional downstream cards in L1.",
+        "promo_flag_hunt_and_probe_summary": "No time-series card present on-screen in L1; promo flags not applicable on this tab\u2019s observed entities.",
+        "entities_spatial_and_trigger_inventory": [
+          {
+            "section_id": "S3",
+            "entity_title": "Filter (Start Week, End Week, Event, Alerts, Location)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "vertical_rank": 1,
+            "viewport_zone": "Top Root Zone (#1 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "Fields: Start Week (calendar date-range modal), End Week (paired modal), Event (All/Yes/No), Alerts (All Alerts/..), Location (All Locations/..). Apply triggers independent reloads of Forecast Total and Products grids.",
+            "architectural_role_explanation": "Primary local scoping control for time window and attributes. It drives the mounted totals and SKU grid to the exact intersection of its slicers and committed date range."
+          },
+          {
+            "section_id": "S4",
+            "entity_title": "Forecast Total",
+            "archetype": "MAIN_STANDARD_GRID",
+            "vertical_rank": 2,
+            "viewport_zone": "Middle Workspace Zone (#2 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_COMPLEX_FILTER_APPLY",
+            "initial_expansion_state": "COLLAPSED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "datatables=UNVERIFIED_L1 (aggregated totals table or same fact tables with GROUP BY none); dimension_levels=[] (pure aggregate); aggregated_measures(sample)=[demand_plan, ai_total_forecast, ai_base_forecast, ai_promo_forecast, base_override, promo_override, ly_actual_demand]; dimension_filters=derived from Complex Filter (start/end week range, event, alerts, location) and Global Filters.",
+            "architectural_role_explanation": "Collapsible summary totals grid that must strictly equal the sum of the granular Products grid below for every displayed measure within the active filters. Independent 1:1 query preserves additive reconciliation guarantees."
+          },
+          {
+            "section_id": "S5",
+            "entity_title": "Products",
+            "archetype": "MAIN_STANDARD_GRID",
+            "vertical_rank": 3,
+            "viewport_zone": "Lower Workspace Zone (#3 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_COMPLEX_FILTER_APPLY",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "datatables=UNVERIFIED_L1 (e.g., fact_data joined with product dims); dimension_levels=[product_leaf_sku]; aggregated_measures(sample)=[demand_plan, ai_total_forecast, ai_base_forecast, ai_promo_forecast, base_override, promo_override, ly_actual_demand]; dimension_filters inherit from the Complex Filter and Global Filters.",
+            "architectural_role_explanation": "Granular SKU-level grid whose rows must aggregate to the Forecast Total grid above for all measures within the active filter scope (LAW_09 expectation)."
+          }
+        ]
+      },
+      {
+        "tab_label": "Export",
+        "pre_trigger_root_entities": [],
+        "post_trigger_mounted_entities": [],
+        "multi_hop_causal_chain_explanation": "Not exercised in Layer 1. Per DOMAIN_01 'Tab Action Quirk', this tab may either present an export configuration view or immediately trigger a modal/download scoped to current filters. No DOM or GraphQL evidence was collected in L1.",
+        "promo_flag_hunt_and_probe_summary": "Not applicable.",
+        "entities_spatial_and_trigger_inventory": []
+      },
+      {
+        "tab_label": "FVA",
+        "pre_trigger_root_entities": [
+          "Filter (Named User, Event)"
+        ],
+        "post_trigger_mounted_entities": [
+          "Weekly Trend",
+          "Adjustment summary"
+        ],
+        "multi_hop_causal_chain_explanation": "Wave 0: Complex Filter 'Filter (Named User, Event)'. Wave 1: After Apply (or default load), two entities render: a 'Weekly Trend' time-series chart and an 'Adjustment summary' grid. Both are expected to be fed by synchronized queries filtered by Named User and Event; specific operationName signatures were not fingerprinted in L1.",
+        "promo_flag_hunt_and_probe_summary": "Promo flag mechanics not present on the chart series in L1. No promo-flag click probes executed; LAW_15 not applicable here.",
+        "entities_spatial_and_trigger_inventory": [
+          {
+            "section_id": "S3",
+            "entity_title": "Filter (Named User, Event)",
+            "archetype": "COMPLEX_FILTER_CARD",
+            "vertical_rank": 1,
+            "viewport_zone": "Top Root Zone (#1 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": true,
+            "mounted_in_wave": "WAVE_0_PRE_TRIGGER_ROOT",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "Fields: Named User (single-select), Event (All/..). Apply re-queries the chart and grid.",
+            "architectural_role_explanation": "Local controller defining whose adjustments and which events the FVA views will aggregate and plot."
+          },
+          {
+            "section_id": "S4",
+            "entity_title": "Weekly Trend",
+            "archetype": "TIME_SERIES_CHART",
+            "vertical_rank": 2,
+            "viewport_zone": "Middle Workspace Zone (#2 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_COMPLEX_FILTER_APPLY",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "Shared time-series dataset expected across chart and summary grid; measures visible include [adjusted_scope_count, total_scope_count, adjustment_rate, system_forecast, user_forecast, forecast_vs_actual, system_wape, user_wape, fva_wape]. Dimension level=[time]; Filters inherit Named User/Event and Global Filters.",
+            "architectural_role_explanation": "Primary visualization of FVA metrics over time. Reflects the same time buckets as any downstream temporal summary and responds to filter Apply."
+          },
+          {
+            "section_id": "S5",
+            "entity_title": "Adjustment summary",
+            "archetype": "TIME_SERIES_GRID",
+            "vertical_rank": 3,
+            "viewport_zone": "Lower Workspace Zone (#3 of 3, y=UNVERIFIED_L1, h=UNVERIFIED_L1)",
+            "available_pre_trigger": false,
+            "mounted_in_wave": "WAVE_1_POST_COMPLEX_FILTER_APPLY",
+            "initial_expansion_state": "EXPANDED_ON_LOAD",
+            "upstream_driver_grids": [],
+            "trigger_mechanic_observed": "NONE_NOT_A_DRIVER",
+            "bound_graphql_operation_1to1": null,
+            "graphql_schema_and_scope_details": "datatables=UNVERIFIED_L1 (fact_data/fact_override-like); dimension_levels=[time]; aggregated_measures(sample)=[system_forecast, user_forecast, fva_wape, system_wape, user_wape, adjustment_rate, adjusted_scope_count]; dimension_filters=[Named User, Event] + Global Filters.",
+            "architectural_role_explanation": "Tabular complement to the Weekly Trend chart, enabling precise reading of FVA metrics in the same time buckets."
+          }
+        ]
+      }
+    ],
+    "kb_laws_verified_in_layer1": [
+      "LAW_01"
+    ],
+    "layer2_complex_filter_handoff_plan": [
+      "Alerts \u2022 Filter (Alerts) [Pre-Trigger Root]: Fields=Alerts (single-select). Expected reloads: Alerts Summary (fetch_alerts_summary_data). Validation: 100% row compliance with chosen Alert Type thresholds (Domain_10).",
+      "Alerts \u2022 Filter (Time, Event) [Post-Trigger Mounted]: Fields=Time preset (Latest H Next F), Event (All/Yes/No). Expected reloads: Weekly Summary (fetch_weekly_summary_data). Tests: verify time horizon columns = H+1+F and Event=Yes shows Promo icon in every displayed week.",
+      "Product Details \u2022 Filter (Start Week/End Week, Event, Alerts, Location) [Pre-Trigger Root]: Apply triggers Forecast Total and Products grid reloads (operationNames UNRESOLVED_L1). Tests: LAW_09 strict additive reconciliation across all measures; Event slicer semantics (Yes/No/All) propagate to both totals and grid.",
+      "FVA \u2022 Filter (Named User, Event) [Pre-Trigger Root]: Apply re-queries Weekly Trend chart and Adjustment summary grid. Tests: series selection persistence, chart/grid time-bucket alignment, and Named User scoping reflected in both entities.",
+      "Forecast Analysis \u2022 No Complex Filter card discovered in L1: Use Global Filters and intra-grid drill-down/up. L2: Probe for right-click drill-across targets to Product Details and confirm roundtrip state preservation law.",
+      "Alerts \u2022 Adaptive Promo Hunter Plan (LAW_15): After Weekly Summary loads for a leaf product and active locations, perform: (a) descending sort on promo-sensitive measures; (b) Select-All time rows (if available); (c) click a visible Promo flag (PROMO_FLAG_CLICK). Observe mounting of any Promo Event Details card and record the resulting operationName, scope filters, and causal wave=WAVE_3_POST_PROMO_FLAG_TRIGGER."
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 /**
- * SEAL v2 — Layer 3 Feature-Blind Atomic Scene-Graph & DOM-Delta Sensor (v6.0)
- * 100% Zero-Feature-Hardcoding: Pure geometry, atomic hit-target decomposition,
- * visual coordinate deduplication, sample table extraction, and DOM state diffing.
+ * FILE: harvester/layer3_dom_delta_engine.js
+ * SEAL v2 — Layer 3 Client-Agnostic Atomic Scene-Graph Sensor (v11.0)
+ * ZERO hardcoded column/domain vocabularies, ZERO viewport pixel cutoffs, ZERO URL param assumptions.
  */
 window.__DALayer3Engine = (function () {
   let uidCounter = 1;
@@ -10,7 +10,11 @@ window.__DALayer3Engine = (function () {
     if (!el || el.nodeType !== 1) return "";
     let existing = el.getAttribute("data-seal-uid");
     if (!existing) {
-      existing = "seal-u-" + (uidCounter++) + "-" + Math.random().toString(36).slice(2, 6);
+      existing =
+        "seal-u-" +
+        uidCounter++ +
+        "-" +
+        Math.random().toString(36).slice(2, 6);
       el.setAttribute("data-seal-uid", existing);
     }
     return existing;
@@ -54,7 +58,7 @@ window.__DALayer3Engine = (function () {
     let maxY = r0.width >= 10 && r0.height >= 10 ? r0.bottom : -Infinity;
 
     const children = cardEl.querySelectorAll(
-      ".card, .grid-container, .ag-root-wrapper, .card-header, .header-container, ag-charts-angular, svg, .pagination-container, esp-pagination"
+      ".card, .grid-container, .ag-root-wrapper, .card-header, .header-container, ag-charts-angular, svg, .pagination-container, esp-pagination, div, span"
     );
     children.forEach((ch) => {
       if (!isVisible(ch)) return;
@@ -82,7 +86,7 @@ window.__DALayer3Engine = (function () {
   function isComponentHostVisible(cardEl) {
     if (!cardEl || cardEl.nodeType !== 1) return false;
     const vb = computeVisualCardBounds(cardEl);
-    return vb.width >= 40 && vb.height >= 25;
+    return vb.width >= 40 && vb.height >= 20;
   }
 
   function cleanText(el) {
@@ -91,7 +95,117 @@ window.__DALayer3Engine = (function () {
     clone
       .querySelectorAll(".dropdown-options, .ag-menu, .ag-Popup, script, style")
       .forEach((n) => n.remove());
-    return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
+    return (clone.innerText || clone.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isElementDisabled(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (
+      el.hasAttribute("disabled") ||
+      el.getAttribute("aria-disabled") === "true" ||
+      Boolean(
+        el.closest(
+          "[disabled], [aria-disabled='true'], .disabled, .ag-disabled, .menu-item-disabled, .page-item.disabled"
+        )
+      )
+    ) {
+      return true;
+    }
+    const cls = (
+      el.className && typeof el.className === "string" ? el.className : ""
+    ).toLowerCase();
+    if (cls.includes("disabled") || cls.includes("inactive")) return true;
+
+    const style = window.getComputedStyle(el);
+    if (
+      style.pointerEvents === "none" ||
+      parseFloat(style.opacity || "1") < 0.48
+    ) {
+      return true;
+    }
+    if (style.cursor === "not-allowed" || style.cursor === "default") {
+      const colorMatch = (style.color || "").match(
+        /rgb\((\d+),\s*(\d+),\s*(\d+)\)/
+      );
+      if (colorMatch) {
+        const r = parseInt(colorMatch[1], 10);
+        const g = parseInt(colorMatch[2], 10);
+        const b = parseInt(colorMatch[3], 10);
+        if (r > 155 && g > 155 && b > 155 && Math.abs(r - g) < 15) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function buildScopedLocator(el, cardEl, label, glyph) {
+    if (!el || el.nodeType !== 1) {
+      return { card_scoped_css: "", playwright_hint: "", dom_path: "" };
+    }
+    const tag = (el.tagName || "").toLowerCase();
+    const colCell = el.closest("[col-id]");
+    const colId = colCell ? colCell.getAttribute("col-id") : "";
+    const rowEl = el.closest("[row-index], .ag-row");
+    const rowIdx = rowEl ? rowEl.getAttribute("row-index") || "0" : "";
+
+    const stableClasses = (
+      el.className && typeof el.className === "string" ? el.className : ""
+    )
+      .split(/\s+/)
+      .filter(
+        (c) =>
+          c &&
+          !c.startsWith("ng-") &&
+          !c.startsWith("_ng") &&
+          !c.startsWith("ag-header-cell-moving") &&
+          !c.includes("focused") &&
+          !c.includes("hover")
+      )
+      .slice(0, 3);
+
+    let css = tag;
+    if (stableClasses.length > 0) {
+      css += "." + stableClasses.join(".");
+    }
+    if (colId) {
+      css = `[col-id="${colId}"] ` + css;
+    }
+    if (rowIdx !== "") {
+      css = `.ag-row[row-index="${rowIdx}"] ` + css;
+    }
+
+    const pathParts = [];
+    let curr = el;
+    let depth = 0;
+    while (curr && curr.nodeType === 1 && curr !== cardEl && depth < 5) {
+      let part = (curr.tagName || "").toLowerCase();
+      const cId = curr.getAttribute("col-id");
+      const rId = curr.getAttribute("row-index");
+      const refAttr = curr.getAttribute("ref");
+      if (cId) part += `[col-id="${cId}"]`;
+      else if (rId !== null && rId !== "") part += `[row-index="${rId}"]`;
+      else if (refAttr) part += `[ref="${refAttr}"]`;
+      pathParts.unshift(part);
+      curr = curr.parentElement;
+      depth++;
+    }
+
+    let pwHint = css;
+    if (label && label.length <= 40) {
+      pwHint = `${css}:has-text("${label.replace(/"/g, '\\"')}")`;
+    } else if (glyph) {
+      const firstGlyph = glyph.split(/\s+/)[0];
+      if (firstGlyph) pwHint = `.${firstGlyph}`;
+    }
+
+    return {
+      card_scoped_css: css,
+      playwright_hint: pwHint,
+      dom_path: pathParts.join(" > "),
+    };
   }
 
   function resolveCompositeLabel(el) {
@@ -122,7 +236,11 @@ window.__DALayer3Engine = (function () {
     if (!el || el.nodeType !== 1) return "";
     const tokens = [];
     const collect = (node) => {
-      const cls = (node.className && typeof node.className === "string" ? node.className : "").trim();
+      const cls = (
+        node.className && typeof node.className === "string"
+          ? node.className
+          : ""
+      ).trim();
       cls.split(/\s+/).forEach((c) => {
         if (
           c.startsWith("zeb-") ||
@@ -149,11 +267,13 @@ window.__DALayer3Engine = (function () {
     return tokens.slice(0, 4).join(" ");
   }
 
-  function inferAtomicKind(el, glyph, label) {
+  function inferAtomicKind(el) {
     const tag = (el.tagName || "").toLowerCase();
     const role = (el.getAttribute("role") || "").toLowerCase();
     const type = (el.getAttribute("type") || "").toLowerCase();
-    const cls = (el.className && typeof el.className === "string" ? el.className : "").toLowerCase();
+    const cls = (
+      el.className && typeof el.className === "string" ? el.className : ""
+    ).toLowerCase();
 
     if (
       type === "radio" ||
@@ -188,7 +308,19 @@ window.__DALayer3Engine = (function () {
       role === "listbox" ||
       cls.includes("ag-picker-field-wrapper") ||
       tag === "esp-multiselect-dropdown" ||
-      cls.includes("dropdown-toggle")
+      cls.includes("dropdown-toggle") ||
+      cls.includes("mat-select") ||
+      cls.includes("ng-select") ||
+      Boolean(
+        el.querySelector &&
+          el.querySelector(
+            "span[class*='chevron-down'], i[class*='chevron-down'], .caret"
+          ) &&
+          (tag === "button" ||
+            tag === "div" ||
+            cls.includes("dropdown") ||
+            cls.includes("select"))
+      )
     ) {
       return "DROPDOWN_TRIGGER";
     }
@@ -197,7 +329,11 @@ window.__DALayer3Engine = (function () {
       role === "menuitem" ||
       role === "treeitem" ||
       cls.includes("dropdown-option") ||
-      cls.includes("ag-menu-option")
+      cls.includes("ag-menu-option") ||
+      cls.includes("ag-list-item") ||
+      cls.includes("ag-select-list-item") ||
+      cls.includes("mat-option") ||
+      cls.includes("ng-option")
     ) {
       return "MENU_OPTION";
     }
@@ -207,24 +343,20 @@ window.__DALayer3Engine = (function () {
     return "CLICKABLE_CONTROL";
   }
 
-  function buildTargetDescriptor(el, region, extraMeta) {
+  function buildTargetDescriptor(el, region, cardEl, extraMeta) {
     const uid = ensureSealUid(el);
     const label = resolveCompositeLabel(el);
     const glyph = extractGlyphTokens(el);
-    const kind = inferAtomicKind(el, glyph, label);
+    const kind = inferAtomicKind(el);
     const bbox = bboxOf(el);
-    const disabled =
-      el.hasAttribute("disabled") ||
-      el.getAttribute("aria-disabled") === "true" ||
-      (el.className &&
-        typeof el.className === "string" &&
-        (el.className.includes("disabled") || el.className.includes("ag-disabled"))) ||
-      Boolean(el.closest(".disabled, .ag-disabled, [disabled]"));
+    const disabled = isElementDisabled(el);
 
     const checked =
       Boolean(el.checked) ||
       el.getAttribute("aria-checked") === "true" ||
       Boolean(el.closest(".ag-checked"));
+
+    const scopedLocator = buildScopedLocator(el, cardEl, label, glyph);
 
     return Object.assign(
       {
@@ -237,46 +369,77 @@ window.__DALayer3Engine = (function () {
         bbox: bbox,
         disabled: Boolean(disabled),
         checked: Boolean(checked),
-        value: el.value !== undefined && el.value !== null ? String(el.value) : "",
+        value:
+          el.value !== undefined && el.value !== null ? String(el.value) : "",
+        scoped_locator: scopedLocator,
         semantic_key: `${region}::${kind}::${label || glyph || (el.tagName || "")}`,
       },
       extraMeta || {}
     );
   }
 
-  /**
-   * Universal Y-Aligned Grid Sample Data Harvester:
-   * Joins pinned-left, center, and pinned-right AG Grid containers by visual row Y-bucket
-   * so `sample_data_table` always has complete rows even under DOM virtualization.
-   */
-  function extractSampleDataTable(cardEl) {
-    const columns = [];
-    const headerCells = Array.from(cardEl.querySelectorAll(".ag-header-cell")).filter(isVisible);
-    headerCells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  function extractCleanHeaderTitle(hCell) {
+    const textEl = hCell.querySelector(".ag-header-cell-text");
+    if (textEl) {
+      const t = cleanText(textEl);
+      if (t) return t;
+    }
+    const clone = hCell.cloneNode(true);
+    clone
+      .querySelectorAll(
+        ".ag-sort-order, .ag-sort-indicator-container, .ag-header-icon, [ref='eFilterButton']"
+      )
+      .forEach((n) => n.remove());
+    return (clone.innerText || clone.textContent || "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    headerCells.forEach((h, idx) => {
-      const colId = h.getAttribute("col-id") || `col_${idx}`;
-      const labelEl = h.querySelector(".ag-header-cell-text, .ag-header-cell-label") || h;
-      const name = cleanText(labelEl);
-      if (name && !columns.some((c) => c.col_id === colId)) {
-        columns.push({
-          col_id: colId,
-          name: name,
-          sort_state: h.getAttribute("aria-sort") || "none",
-          x: Math.round(h.getBoundingClientRect().left),
-        });
+  function scrollGridHorizontally(cardUid, direction, pixelOffset) {
+    const cardEl = document.querySelector(`[data-seal-uid="${cardUid}"]`);
+    if (!cardEl) return { scrolled: false, scrollLeft: 0, maxScrollLeft: 0 };
+    const viewports = Array.from(
+      cardEl.querySelectorAll(
+        ".ag-body-horizontal-scroll-viewport, .ag-center-cols-viewport, .ag-header-viewport"
+      )
+    );
+    if (viewports.length === 0) {
+      return { scrolled: false, scrollLeft: 0, maxScrollLeft: 0 };
+    }
+
+    let newLeft = 0;
+    let maxScroll = 0;
+    viewports.forEach((vp) => {
+      const m = Math.max(0, (vp.scrollWidth || 0) - (vp.clientWidth || 0));
+      if (m > maxScroll) maxScroll = m;
+      if (direction === "LEFT_ORIGIN") {
+        vp.scrollLeft = 0;
+      } else if (direction === "RIGHT_STEP") {
+        vp.scrollLeft = (vp.scrollLeft || 0) + (pixelOffset || 450);
+      } else if (direction === "RIGHT_MAX") {
+        vp.scrollLeft = m;
+      } else if (typeof pixelOffset === "number") {
+        vp.scrollLeft = pixelOffset;
       }
+      newLeft = Math.max(newLeft, vp.scrollLeft || 0);
     });
+    return {
+      scrolled: true,
+      scrollLeft: Math.round(newLeft),
+      maxScrollLeft: Math.round(maxScroll),
+    };
+  }
 
-    // Group visible .ag-cell elements by their visual vertical row bucket (rounded top / 14px)
-    const visibleCells = Array.from(cardEl.querySelectorAll(".ag-cell")).filter(isVisible);
+  function getVisualGridRows(cardEl) {
+    const visibleCells = Array.from(cardEl.querySelectorAll(".ag-cell")).filter(
+      isVisible
+    );
     const rowBuckets = new Map();
     visibleCells.forEach((cell) => {
       const r = cell.getBoundingClientRect();
-      // Find matching bucket within 12px vertical tolerance
       let matchedKey = null;
       for (const key of rowBuckets.keys()) {
-        if (Math.abs(key - r.top) <= 12) {
+        if (Math.abs(key - r.top) <= 14) {
           matchedKey = key;
           break;
         }
@@ -287,14 +450,691 @@ window.__DALayer3Engine = (function () {
     });
 
     const sortedYs = Array.from(rowBuckets.keys()).sort((a, b) => a - b);
-    const sampleRows = [];
-    sortedYs.slice(0, 5).forEach((yKey) => {
+    return sortedYs.map((yKey) => {
       const cells = rowBuckets.get(yKey) || [];
-      cells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+      cells.sort(
+        (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+      );
+      return cells;
+    });
+  }
+
+  function isNumericCellString(str) {
+    if (!str) return false;
+    return /^[-+]?[$€£]?[\d,]+(\.\d+)?\s*%?$/.test(String(str).trim());
+  }
+
+  /**
+   * 100% Structural & Data-Driven Grid Archetype & Anchor Resolution (ZERO hardcoded word lists).
+   * Distinguishes:
+   * - TIME_SERIES_SUMMARY_GRID: Column headers are date/week patterns.
+   * - PURE_MEASURE_SUMMARY_GRID: Single-row numerical aggregate where all cells are numbers and no auto/pinned/selection column exists.
+   * - MASTER_DIMENSION_GRID: Has a left group/pinned/entity column (or non-numeric entity values in column 0).
+   */
+  function classifyGridArchetypeAndAnchor(cardUid) {
+    const cardEl = document.querySelector(`[data-seal-uid="${cardUid}"]`);
+    if (!cardEl) {
+      return {
+        archetype: "NON_GRID_CARD",
+        is_drillable_dimension_grid: false,
+        reason: "Card element not found",
+      };
+    }
+    if (!cardEl.querySelector(".ag-root-wrapper, .ag-header")) {
+      return {
+        archetype: "NON_GRID_CARD",
+        is_drillable_dimension_grid: false,
+        reason: "Card has no mounted AG Grid.",
+      };
+    }
+
+    scrollGridHorizontally(cardUid, "LEFT_ORIGIN", 0);
+
+    const headerCells = Array.from(
+      cardEl.querySelectorAll(".ag-header-cell")
+    ).filter(isVisible);
+    headerCells.sort(
+      (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+    );
+
+    const headers = headerCells.map((h, i) => ({
+      index: i,
+      col_id: h.getAttribute("col-id") || `col_${i}`,
+      title: extractCleanHeaderTitle(h),
+      left: Math.round(h.getBoundingClientRect().left),
+      is_pinned_left: Boolean(h.closest(".ag-pinned-left-header")),
+      is_auto_group: (h.getAttribute("col-id") || "").includes("AutoColumn"),
+    }));
+
+    if (headers.length === 0) {
+      return {
+        archetype: "COLLAPSED_GRID_CONTAINER",
+        is_drillable_dimension_grid: false,
+        reason: "Grid container has 0 visible column headers (collapsed).",
+        headers: [],
+      };
+    }
+
+    // Check structural date/time column pattern across headers
+    const datePattern =
+      /\b\d{4}[-/]\d{2}[-/]\d{2}\b|\b\d{2}[-/]\d{2}[-/]\d{4}\b|\bW\d{1,2}\b|\(\d{1,2}\)/i;
+    const dateHeaders = headers.filter((h) => datePattern.test(h.title));
+    if (dateHeaders.length >= 2) {
+      return {
+        archetype: "TIME_SERIES_SUMMARY_GRID",
+        is_drillable_dimension_grid: false,
+        reason: `Column headers follow a time-series date/bucket pattern (${dateHeaders
+          .slice(0, 3)
+          .map((d) => d.title)
+          .join(", ")}).`,
+        headers: headers,
+      };
+    }
+
+    const visualRows = getVisualGridRows(cardEl);
+    if (visualRows.length === 0) {
+      return {
+        archetype: "MASTER_DIMENSION_GRID",
+        is_drillable_dimension_grid: false,
+        reason: "Grid has column headers but currently 0 visible data rows.",
+        anchor_column: headers[0],
+      };
+    }
+
+    const row0Cells = visualRows[0];
+
+    // Structural Anchor Column Selection (No hardcoded word lists!):
+    // Priority 1: AG Grid AutoGroup column or Pinned-Left column
+    // Priority 2: Leftmost column whose Row-0 cell contains a selection input/chevron or non-numeric entity identifier
+    let anchorCol = headers.find((h) => h.is_auto_group || h.is_pinned_left);
+
+    if (!anchorCol) {
+      for (let i = 0; i < headers.length; i++) {
+        const h = headers[i];
+        const cell =
+          row0Cells.find((c) => c.getAttribute("col-id") === h.col_id) ||
+          row0Cells[i];
+        if (!cell) continue;
+        const hasSelectionOrGroupDom = Boolean(
+          cell.querySelector(
+            "input[type='radio'], input[type='checkbox'], .ag-selection-checkbox, .ag-group-expanded, .ag-group-contracted, [class*='chevron']"
+          )
+        );
+        const cellText = cleanText(cell);
+        if (hasSelectionOrGroupDom || !isNumericCellString(cellText)) {
+          anchorCol = h;
+          break;
+        }
+      }
+    }
+
+    // If all cells in a 1-row grid are purely numeric and there is no auto-group/pinned/selection column,
+    // it is a pure aggregate summary grid (unless multi-row, where col 0 may be a numeric rank/ID)
+    if (!anchorCol) {
+      if (visualRows.length === 1) {
+        return {
+          archetype: "PURE_MEASURE_SUMMARY_GRID",
+          is_drillable_dimension_grid: false,
+          reason:
+            "Single-row aggregate grid where all columns contain pure numeric values and no group/selection anchor exists.",
+          headers: headers,
+        };
+      }
+      anchorCol = headers[0];
+    }
+
+    const topCell =
+      row0Cells.find((c) => c.getAttribute("col-id") === anchorCol.col_id) ||
+      row0Cells.find(
+        (c) => Math.abs(c.getBoundingClientRect().left - anchorCol.left) <= 45
+      ) ||
+      row0Cells[0];
+
+    const textSpans = Array.from(topCell.querySelectorAll("span, div")).filter(
+      (el) => {
+        if (!isVisible(el)) return false;
+        if (el.querySelector("input, button")) return false;
+        const t = cleanText(el);
+        return t.length >= 1;
+      }
+    );
+
+    const targetEl =
+      textSpans.length > 0 ? textSpans[textSpans.length - 1] : topCell;
+    const targetUid = ensureSealUid(targetEl);
+    const cellLabel = cleanText(targetEl) || cleanText(topCell);
+
+    const rowSelectorInput = topCell.querySelector(
+      "input[type='radio'], input[type='checkbox'], .ag-selection-checkbox, .ag-checkbox-input"
+    );
+    const rowSelectorUid = rowSelectorInput
+      ? ensureSealUid(rowSelectorInput)
+      : "";
+    const rowSelectorBbox =
+      rowSelectorInput && isVisible(rowSelectorInput)
+        ? bboxOf(rowSelectorInput)
+        : null;
+    const rowSelectorChecked = rowSelectorInput
+      ? Boolean(rowSelectorInput.checked) ||
+        rowSelectorInput.getAttribute("aria-checked") === "true" ||
+        Boolean(rowSelectorInput.closest(".ag-checked"))
+      : false;
+
+    const cardApplyBtn = Array.from(
+      cardEl.querySelectorAll("button, .btn")
+    ).find(
+      (b) =>
+        isVisible(b) &&
+        !b.closest(".ag-header, .ag-Popup, .ag-menu") &&
+        cleanText(b).toLowerCase() === "apply"
+    );
+
+    return {
+      archetype: "MASTER_DIMENSION_GRID",
+      is_drillable_dimension_grid: true,
+      reason: `Structurally identified left entity anchor column '${anchorCol.title}' (col-id='${anchorCol.col_id}') with Row-0 entity '${cellLabel}'.`,
+      anchor_column: anchorCol,
+      anchor_cell_uid: targetUid,
+      anchor_cell_label: cellLabel,
+      anchor_cell_bbox: bboxOf(targetEl),
+      anchor_scoped_locator: buildScopedLocator(
+        targetEl,
+        cardEl,
+        cellLabel,
+        ""
+      ),
+      row_selector_uid: rowSelectorUid,
+      row_selector_bbox: rowSelectorBbox,
+      row_selector_checked: rowSelectorChecked,
+      card_apply_bbox: cardApplyBtn ? bboxOf(cardApplyBtn) : null,
+      card_apply_disabled: cardApplyBtn
+        ? isElementDisabled(cardApplyBtn)
+        : true,
+    };
+  }
+
+  function inspectOpenContextMenu() {
+    const menuItems = [];
+    const seenLabels = new Set();
+
+    const standardNodes = Array.from(
+      document.body.querySelectorAll(
+        ".ag-menu-option, [role='menuitem'], .context-menu li, .context-menu div, .dropdown-menu .dropdown-item, .cdk-overlay-pane [role='menuitem']"
+      )
+    ).filter(isVisible);
+
+    const allBodyDivs = Array.from(
+      document.body.querySelectorAll("div, li, span, a")
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "esp-grid-container .ag-root-wrapper, esp-complex-filter"
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.width < 40 || r.width > 340 || r.height < 16 || r.height > 48) {
+        return false;
+      }
+      const t = cleanText(el);
+      if (!t || t.length > 45) return false;
+      return true;
+    });
+
+    let drillMenuContainer = null;
+    for (const node of allBodyDivs) {
+      const t = cleanText(node).toLowerCase();
+      if (t === "drill down" || t === "drill up") {
+        drillMenuContainer = node.parentElement;
+        if (
+          drillMenuContainer &&
+          cleanText(drillMenuContainer).toLowerCase() === t &&
+          drillMenuContainer.parentElement
+        ) {
+          drillMenuContainer = drillMenuContainer.parentElement;
+        }
+        break;
+      }
+    }
+
+    const rawCandidates = [...standardNodes];
+    if (drillMenuContainer) {
+      const children = Array.from(
+        drillMenuContainer.querySelectorAll("div, li, a, button")
+      ).filter((ch) => {
+        if (!isVisible(ch)) return false;
+        const r = ch.getBoundingClientRect();
+        if (r.width < 40 || r.width > 320 || r.height < 16 || r.height > 46) {
+          return false;
+        }
+        const childDivsWithDiffText = Array.from(
+          ch.querySelectorAll("div, li")
+        ).filter((sub) => cleanText(sub) && cleanText(sub) !== cleanText(ch));
+        return childDivsWithDiffText.length === 0;
+      });
+      rawCandidates.push(...children);
+    }
+
+    rawCandidates.forEach((el) => {
+      const label = cleanText(el);
+      if (!label || label.length > 50) return;
+      const norm = label.toLowerCase();
+      if (seenLabels.has(norm)) return;
+      seenLabels.add(norm);
+
+      const disabled = isElementDisabled(el);
+      const r = bboxOf(el);
+      menuItems.push({
+        uid: ensureSealUid(el),
+        label: label,
+        enabled: !disabled,
+        disabled: disabled,
+        bbox: r,
+        is_drill_down: norm === "drill down" || norm.startsWith("drill down"),
+        is_drill_up: norm === "drill up" || norm.startsWith("drill up"),
+        is_drill_across_header: norm.includes("drill across"),
+      });
+    });
+
+    menuItems.sort((a, b) => a.bbox.y - b.bbox.y);
+    const hasDrillItems = menuItems.some(
+      (m) => m.is_drill_down || m.is_drill_up
+    );
+
+    return {
+      is_open:
+        menuItems.length > 0 && (hasDrillItems || standardNodes.length > 0),
+      has_drill_items: hasDrillItems,
+      options: menuItems,
+    };
+  }
+
+  /**
+   * 100% Structural Peer-Group Tab & Global Filter Discovery (ZERO hardcoded pixel cutoffs or URL tabIndex numbers).
+   * - Finds horizontal sibling clusters above the workspace cards (`[role='tablist']`, `nav`, `ul`, or shared-Y sibling groups).
+   * - Identifies the active tab by comparing each tab's computed style (`color`, `fontWeight`, `borderBottom`, `backgroundColor`)
+   *   and `active`/`selected` class against its sibling peers in the exact same row!
+   */
+  function inspectWorkspaceTabsAndGlobalFilter(knownTabLabels) {
+    const cards = discoverComponentCards();
+    const firstCardTop =
+      cards.length > 0
+        ? Math.max(120, Math.min(...cards.map((c) => c.bbox.y)) + 15)
+        : window.innerHeight;
+
+    const knownSet = new Set(
+      (Array.isArray(knownTabLabels) ? knownTabLabels : []).map((s) =>
+        String(s).toLowerCase().trim()
+      )
+    );
+
+    // Collect all visible leaf/near-leaf text elements above the workspace cards
+    const allHeaderNodes = Array.from(
+      document.querySelectorAll(
+        "[role='tab'], .nav-link, .mat-tab-label, .mat-mdc-tab, .tab-item, a, button, li, span, div"
+      )
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "esp-grid-container, esp-complex-filter, esp-chart-container, esp-global-filter, .ag-root-wrapper"
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.bottom > firstCardTop || r.width < 20 || r.width > 260 || r.height < 14 || r.height > 75) {
+        return false;
+      }
+      if (el.children.length > 2) return false;
+      const t = cleanText(el);
+      return t.length >= 2 && t.length <= 36;
+    });
+
+    // Group candidate nodes into horizontal rows by their vertical center (cy within 10px)
+    const rowClusters = [];
+    allHeaderNodes.forEach((el) => {
+      const r = bboxOf(el);
+      const t = cleanText(el);
+      let cluster = rowClusters.find((c) => Math.abs(c.cy - r.cy) <= 10);
+      if (!cluster) {
+        cluster = { cy: r.cy, items: [] };
+        rowClusters.push(cluster);
+      }
+      // Deduplicate by horizontal overlap or identical text in same row
+      if (
+        !cluster.items.some(
+          (existing) =>
+            existing.label.toLowerCase() === t.toLowerCase() ||
+            Math.abs(existing.bbox.cx - r.cx) < 18
+        )
+      ) {
+        const clickEl =
+          el.closest("[role='tab'], .nav-link, .mat-tab-label, li, a, button, .pointer") ||
+          el;
+        cluster.items.push({
+          el: el,
+          clickEl: clickEl,
+          label: t,
+          bbox: bboxOf(clickEl),
+        });
+      }
+    });
+
+    // Score each horizontal row cluster to find the true Workspace Tab Bar:
+    // - If `knownTabLabels` (from Layer 1) is provided, pick the cluster with maximum overlap with `knownTabLabels`.
+    // - Otherwise, pick the horizontal cluster with >= 2 horizontally aligned items that look like navigation tabs.
+    let bestCluster = null;
+    let bestScore = -1;
+
+    rowClusters.forEach((cluster) => {
+      if (cluster.items.length < 2) return;
+      let knownMatches = 0;
+      cluster.items.forEach((it) => {
+        if (knownSet.has(it.label.toLowerCase())) knownMatches += 1;
+      });
+      const score = knownMatches * 100 + cluster.items.length;
+      if (score > bestScore) {
+        bestScore = score;
+        bestCluster = cluster;
+      }
+    });
+
+    let rawTabItems = bestCluster ? bestCluster.items : [];
+    rawTabItems.sort((a, b) => a.bbox.x - b.bbox.x);
+
+    // Filter out non-tab breadcrumb/brand prefix if `knownSet` is present, or keep the peer items sharing the same parent container
+    if (knownSet.size > 0 && rawTabItems.some((it) => knownSet.has(it.label.toLowerCase()))) {
+      rawTabItems = rawTabItems.filter((it) =>
+        knownSet.has(it.label.toLowerCase())
+      );
+    } else if (rawTabItems.length > 2) {
+      // Group by common parent tag/class signature to exclude left brand/logo labels like "Dashboard"
+      const parentCounts = new Map();
+      rawTabItems.forEach((it) => {
+        const p = it.clickEl.parentElement;
+        if (p) parentCounts.set(p, (parentCounts.get(p) || 0) + 1);
+      });
+      let dominantParent = null;
+      let maxCount = 0;
+      for (const [p, count] of parentCounts.entries()) {
+        if (count > maxCount) {
+          maxCount = count;
+          dominantParent = p;
+        }
+      }
+      if (dominantParent && maxCount >= 2) {
+        rawTabItems = rawTabItems.filter(
+          (it) =>
+            it.clickEl.parentElement === dominantParent ||
+            dominantParent.contains(it.clickEl)
+        );
+      }
+    }
+
+    // Peer-Relative Style & Class Comparison to detect which tab in `rawTabItems` is active
+    const styleProfiles = rawTabItems.map((it) => {
+      let hasExplicitActive = false;
+      let maxBorderBottom = 0;
+      let borderBottomColor = "";
+      let fontWeight = "";
+      let textColor = "";
+      let bgColor = "";
+
+      let curr = it.el;
+      for (let d = 0; d < 4 && curr && curr.nodeType === 1; d++) {
+        const cStr = (
+          curr.className && typeof curr.className === "string"
+            ? curr.className
+            : ""
+        ).toLowerCase();
+        if (
+          /\bactive\b|\bselected\b|\bis-active\b|\bactive-tab\b|\bmat-tab-label-active\b/.test(
+            cStr
+          ) ||
+          curr.getAttribute("aria-selected") === "true" ||
+          curr.getAttribute("aria-current") === "page"
+        ) {
+          hasExplicitActive = true;
+        }
+        const st = window.getComputedStyle(curr);
+        const bw = parseFloat(st.borderBottomWidth || "0");
+        const bc = st.borderBottomColor || "";
+        if (
+          bw > maxBorderBottom &&
+          !bc.includes("0, 0, 0, 0") &&
+          !bc.includes("transparent")
+        ) {
+          maxBorderBottom = bw;
+          borderBottomColor = bc;
+        }
+        if (d === 0) {
+          fontWeight = st.fontWeight || "";
+          textColor = st.color || "";
+        }
+        if (
+          st.backgroundColor &&
+          !st.backgroundColor.includes("0, 0, 0, 0") &&
+          !st.backgroundColor.includes("transparent")
+        ) {
+          bgColor = bgColor || st.backgroundColor;
+        }
+        curr = curr.parentElement;
+      }
+      return {
+        hasExplicitActive,
+        maxBorderBottom,
+        borderBottomColor,
+        fontWeight,
+        textColor,
+        bgColor,
+      };
+    });
+
+    // Find the mode (most common) style among siblings so we can spot the active outlier tab
+    const modeValue = (arr) => {
+      const counts = {};
+      let best = "";
+      let max = 0;
+      arr.forEach((v) => {
+        counts[v] = (counts[v] || 0) + 1;
+        if (counts[v] > max) {
+          max = counts[v];
+          best = v;
+        }
+      });
+      return best;
+    };
+
+    const modeTextColor = modeValue(styleProfiles.map((p) => p.textColor));
+    const modeBorderColor = modeValue(
+      styleProfiles.map((p) => p.borderBottomColor)
+    );
+    const modeFontWeight = modeValue(styleProfiles.map((p) => p.fontWeight));
+
+    const activeScores = styleProfiles.map((p) => {
+      let s = 0;
+      if (p.hasExplicitActive) s += 10;
+      if (p.maxBorderBottom >= 1.5 && p.borderBottomColor !== modeBorderColor) {
+        s += 5;
+      }
+      if (p.textColor && p.textColor !== modeTextColor) s += 3;
+      if (p.fontWeight && p.fontWeight !== modeFontWeight) s += 2;
+      return s;
+    });
+
+    const maxActiveScore = Math.max(0, ...activeScores);
+    const tabs = rawTabItems.map((it, idx) => ({
+      uid: ensureSealUid(it.clickEl),
+      index: idx,
+      label: it.label,
+      is_active:
+        maxActiveScore > 0 &&
+        activeScores[idx] === maxActiveScore &&
+        activeScores.indexOf(maxActiveScore) === idx,
+      bbox: it.bbox,
+    }));
+
+    // Structural Global Filter Action & Toggle Discovery (outside component cards)
+    const gfActionCandidates = Array.from(
+      document.querySelectorAll(
+        "button, a.btn, span.btn, div.btn, [role='button'], a"
+      )
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "esp-grid-container, esp-complex-filter, esp-chart-container"
+        )
+      ) {
+        return false;
+      }
+      if (el.querySelectorAll("button, a.btn").length > 0) return false;
+      const t = cleanText(el).toLowerCase();
+      return /^(reset|reset all|clear|clear all|reset filters|apply|apply filters|reapply filters)$/i.test(
+        t
+      );
+    });
+
+    const resetBtn = gfActionCandidates.find((b) =>
+      /^(reset|reset all|clear|clear all|reset filters)$/i.test(
+        cleanText(b).toLowerCase()
+      )
+    );
+    const applyBtn = gfActionCandidates.find((b) =>
+      /^(apply|apply filters)$/i.test(cleanText(b).toLowerCase())
+    );
+    const reapplyBtn = gfActionCandidates.find((b) =>
+      /^reapply filters$/i.test(cleanText(b).toLowerCase())
+    );
+
+    const rawGfToggles = Array.from(
+      document.querySelectorAll(
+        [
+          "esp-global-filter button",
+          "esp-global-filter .pointer",
+          "esp-global-filter span[class*='zeb-']",
+          "[class*='global-filter'] button",
+          "[class*='global-filter'] .pointer",
+          "span[class*='zeb-filter']",
+          "i[class*='zeb-filter']",
+          "button",
+          "div.pointer",
+          "span.pointer",
+        ].join(", ")
+      )
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "esp-grid-container, esp-complex-filter, esp-chart-container"
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.bottom > firstCardTop + 40 || r.width > 140 || r.height > 75) {
+        return false;
+      }
+      const g = extractGlyphTokens(el).toLowerCase();
+      const t = cleanText(el).toLowerCase();
+      return (
+        g.includes("filter") ||
+        Boolean(el.closest("esp-global-filter, [class*='global-filter']")) ||
+        t === "filter"
+      );
+    });
+
+    const gfToggles = [];
+    const seenGfCenters = [];
+    rawGfToggles.forEach((el) => {
+      const r = bboxOf(el);
+      if (
+        seenGfCenters.some((p) => Math.hypot(p.cx - r.cx, p.cy - r.cy) < 10)
+      ) {
+        return;
+      }
+      seenGfCenters.push(r);
+      gfToggles.push({
+        uid: ensureSealUid(el),
+        label: cleanText(el) || extractGlyphTokens(el) || "GlobalFilterToggle",
+        glyph: extractGlyphTokens(el),
+        bbox: r,
+      });
+    });
+
+    gfToggles.sort((a, b) => {
+      const aScore = a.glyph.includes("filter") ? 0 : 1;
+      const bScore = b.glyph.includes("filter") ? 0 : 1;
+      return aScore - bScore;
+    });
+
+    return {
+      tabs: tabs,
+      global_filter_toggle: gfToggles.length > 0 ? gfToggles[0] : null,
+      global_filter_toggles: gfToggles,
+      global_filter_expanded: Boolean(resetBtn || applyBtn),
+      global_filter_reset_btn: resetBtn
+        ? {
+            uid: ensureSealUid(resetBtn),
+            label: cleanText(resetBtn),
+            disabled: isElementDisabled(resetBtn),
+            bbox: bboxOf(resetBtn),
+          }
+        : null,
+      global_filter_apply_btn: applyBtn
+        ? {
+            uid: ensureSealUid(applyBtn),
+            label: cleanText(applyBtn),
+            disabled: isElementDisabled(applyBtn),
+            bbox: bboxOf(applyBtn),
+          }
+        : null,
+      global_filter_reapply_btn: reapplyBtn
+        ? {
+            uid: ensureSealUid(reapplyBtn),
+            label: cleanText(reapplyBtn),
+            disabled: isElementDisabled(reapplyBtn),
+            bbox: bboxOf(reapplyBtn),
+          }
+        : null,
+    };
+  }
+
+  function extractSampleDataTable(cardEl) {
+    const columns = [];
+    const headerCells = Array.from(
+      cardEl.querySelectorAll(".ag-header-cell")
+    ).filter(isVisible);
+    headerCells.sort(
+      (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+    );
+
+    headerCells.forEach((h, idx) => {
+      const colId = h.getAttribute("col-id") || `col_${idx}`;
+      const name = extractCleanHeaderTitle(h);
+      if (name && !columns.some((c) => c.col_id === colId)) {
+        columns.push({
+          col_id: colId,
+          name: name,
+          sort_state: h.getAttribute("aria-sort") || "none",
+          x: Math.round(h.getBoundingClientRect().left),
+        });
+      }
+    });
+
+    const visualRows = getVisualGridRows(cardEl);
+    const sampleRows = [];
+    visualRows.slice(0, 5).forEach((cells) => {
       const rowObj = {};
       cells.forEach((c, cIdx) => {
-        const colId = c.getAttribute("col-id") || (columns[cIdx] ? columns[cIdx].col_id : `col_${cIdx}`);
-        const colMeta = columns.find((col) => col.col_id === colId) || columns[cIdx];
+        const colId =
+          c.getAttribute("col-id") ||
+          (columns[cIdx] ? columns[cIdx].col_id : `col_${cIdx}`);
+        const colMeta =
+          columns.find((col) => col.col_id === colId) || columns[cIdx];
         const colName = colMeta ? colMeta.name : colId;
         const val = cleanText(c);
         if (colName) rowObj[colName] = val;
@@ -304,14 +1144,14 @@ window.__DALayer3Engine = (function () {
       }
     });
 
-    // Infer column datatype & sample values from sampleRows
     const enrichedColumns = columns.map((col) => {
       const samples = sampleRows
         .map((r) => r[col.name])
-        .filter((v) => v !== undefined && v !== null && String(v).trim() !== "");
+        .filter(
+          (v) => v !== undefined && v !== null && String(v).trim() !== ""
+        );
       const isNumeric =
-        samples.length > 0 &&
-        samples.every((v) => /^[-+]?[$€£]?[\d,]+(\.\d+)?\s*%?$/.test(String(v).trim()));
+        samples.length > 0 && samples.every((v) => isNumericCellString(v));
       return {
         col_id: col.col_id,
         name: col.name,
@@ -322,65 +1162,352 @@ window.__DALayer3Engine = (function () {
     });
 
     return {
-      visible_row_count: sortedYs.length,
+      visible_row_count: visualRows.length,
       columns: enrichedColumns,
       sample_rows: sampleRows,
     };
   }
 
-  /**
-   * Discovers all Component Cards on the active workspace view.
-   */
+  function extractCleanCardTitle(cardEl, idx) {
+    const specificTitleSelectors = [
+      ".header-title",
+      ".card-title",
+      ".grid-title",
+      ".title-text",
+      ".card-header-title",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+    ];
+    for (const sel of specificTitleSelectors) {
+      const el = cardEl.querySelector(sel);
+      if (el && isVisible(el)) {
+        const t = cleanText(el);
+        if (t && t.length >= 2 && t.length <= 60) return t;
+      }
+    }
+    const headerCandidates = Array.from(
+      cardEl.querySelectorAll(
+        ".card-header span, .header-container span, .card-header div, .grid-header span, div, span"
+      )
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "button, .ag-root-wrapper, esp-multiselect-dropdown, .dropdown-options, .ag-paging-panel, .pagination-container"
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      const cb = computeVisualCardBounds(cardEl);
+      if (r.top - cb.y > 75) return false;
+      if (el.children.length > 1) return false;
+      const t = cleanText(el);
+      return (
+        t.length >= 2 &&
+        t.length <= 50 &&
+        !t.toLowerCase().includes("columns") &&
+        !t.toLowerCase().includes("multi select") &&
+        !t.toLowerCase().includes("topbottom") &&
+        !t.toLowerCase().includes("page size") &&
+        !t.toLowerCase().startsWith("show ") &&
+        !t.toLowerCase().startsWith("hide ")
+      );
+    });
+    if (headerCandidates.length > 0) return cleanText(headerCandidates[0]);
+    return `Component_Card_${idx + 1}`;
+  }
+
   function discoverComponentCards() {
     const rawCandidates = Array.from(
-      document.querySelectorAll("esp-grid-container, esp-card-component, .grid-card, .card-container")
+      document.querySelectorAll(
+        "esp-grid-container, esp-complex-filter, esp-chart-container, esp-card-component, aeap-welcome, .grid-card, .card-container"
+      )
     ).filter(isComponentHostVisible);
 
     const topLevelCards = rawCandidates.filter((cand) => {
-      return !rawCandidates.some((other) => other !== cand && other.contains(cand));
+      return !rawCandidates.some(
+        (other) => other !== cand && other.contains(cand)
+      );
     });
 
     return topLevelCards.map((cardEl, idx) => {
       const uid = ensureSealUid(cardEl);
-      // Extract clean card title without concatenating "Columns" button text
-      const titleCandidates = Array.from(
-        cardEl.querySelectorAll(
-          ".header-title, .card-title, .title, h1, h2, h3, h4, h5, .card-header span, .header-container span"
-        )
-      ).filter((el) => {
-        if (!isVisible(el)) return false;
-        if (el.closest("button, .ag-header, .ag-root-wrapper, esp-multiselect-dropdown")) return false;
-        const t = cleanText(el);
-        return t.length >= 2 && t.toLowerCase() !== "columns";
-      });
+      const title = extractCleanCardTitle(cardEl, idx);
+      const tag = (cardEl.tagName || "").toLowerCase();
+      const hasGrid =
+        tag === "esp-grid-container" ||
+        Boolean(cardEl.querySelector(".ag-root-wrapper, .ag-header"));
+      const hasChart =
+        tag === "esp-chart-container" ||
+        Boolean(
+          cardEl.querySelector("ag-charts-angular, canvas, svg.ag-charts-canvas")
+        );
 
-      const title =
-        titleCandidates.length > 0 ? cleanText(titleCandidates[0]) : `Component_Card_${idx + 1}`;
-      const hasGrid = Boolean(cardEl.querySelector(".ag-root-wrapper, .ag-header"));
-      const hasChart = Boolean(cardEl.querySelector("ag-charts-angular, canvas, svg.ag-charts-canvas"));
+      const headerCells = Array.from(
+        cardEl.querySelectorAll(".ag-header-cell")
+      ).filter(isVisible);
+      const sampleHeaders = headerCells
+        .map(extractCleanHeaderTitle)
+        .filter(Boolean);
 
       return {
         card_uid: uid,
         title: title,
-        tag: (cardEl.tagName || "").toLowerCase(),
+        tag: tag,
         has_grid: hasGrid,
         has_chart: hasChart,
+        sample_headers: sampleHeaders,
+        scoped_locator: `${tag}:has-text("${title.replace(/"/g, '\\"')}")`,
         bbox: computeVisualCardBounds(cardEl),
       };
     });
   }
 
-  /**
-   * Feature-Blind Atomic Scene-Graph Discovery inside a single Component Card.
-   * Decomposes `TOP_BAR`, `COLUMN_HEADERS`, `DATA_ROWS`, and `BOTTOM_BAR` with visual coordinate deduplication.
-   */
+  function inspectResidualOpenStates(cardUid) {
+    const cardEl = cardUid
+      ? document.querySelector(`[data-seal-uid="${cardUid}"]`)
+      : document;
+    const scope = cardEl || document;
+
+    const fsClose = document.querySelector(
+      ".zeb-full-screen-close, [class*='full-screen-close']"
+    );
+    const fullscreenActive = Boolean(fsClose && isVisible(fsClose));
+    const fullscreenCloseBbox = fullscreenActive ? bboxOf(fsClose) : null;
+
+    const colPanel = scope.querySelector(
+      ".ag-column-select, .ag-tool-panel-wrapper"
+    );
+    const columnsPanelOpen = Boolean(colPanel && isVisible(colPanel));
+    let columnsToggleBbox = null;
+    if (columnsPanelOpen) {
+      const colBtn = Array.from(scope.querySelectorAll("button, .btn")).find(
+        (b) => isVisible(b) && cleanText(b).toLowerCase().includes("column")
+      );
+      if (colBtn) columnsToggleBbox = bboxOf(colBtn);
+    }
+
+    const msOn = scope.querySelector(
+      ".zeb-slider-on, [class*='zeb-slider-on']"
+    );
+    const multiSelectActive = Boolean(msOn && isVisible(msOn));
+    const multiSelectBbox = multiSelectActive ? bboxOf(msOn) : null;
+
+    let showTriggerBbox = null;
+    if (
+      cardEl &&
+      cardEl.tagName &&
+      cardEl.tagName.toLowerCase() === "esp-grid-container"
+    ) {
+      const visibleHeaders = Array.from(
+        cardEl.querySelectorAll(".ag-header-cell")
+      ).filter(isVisible);
+      if (visibleHeaders.length === 0) {
+        const showEl = Array.from(
+          cardEl.querySelectorAll(
+            "a, button, span[class*='chevron-right'], i[class*='chevron-right'], span, div"
+          )
+        ).find((el) => {
+          if (!isVisible(el)) return false;
+          const g = extractGlyphTokens(el).toLowerCase();
+          if (g.includes("chevron-right")) return true;
+          if (el.children.length > 1) return false;
+          const t = cleanText(el).toLowerCase();
+          return t.startsWith("show all") || t.startsWith("show ");
+        });
+        if (showEl) {
+          showTriggerBbox = bboxOf(showEl);
+        }
+      }
+    }
+
+    const openPopups = Array.from(
+      document.body.querySelectorAll(
+        ".ag-menu, .ag-Popup-child, .dropdown-options, .cdk-overlay-pane"
+      )
+    ).filter(isVisible);
+
+    const ctxMenu = inspectOpenContextMenu();
+
+    return {
+      fullscreen_active: fullscreenActive,
+      fullscreen_close_bbox: fullscreenCloseBbox,
+      columns_panel_open: columnsPanelOpen,
+      columns_toggle_bbox: columnsToggleBbox,
+      multi_select_active: multiSelectActive,
+      multi_select_bbox: multiSelectBbox,
+      collapsed_show_trigger_bbox: showTriggerBbox,
+      open_popup_count: openPopups.length + (ctxMenu.is_open ? 1 : 0),
+    };
+  }
+
+  function inspectOpenFilterModal() {
+    const popups = Array.from(
+      document.body.querySelectorAll(
+        ".ag-menu, .ag-filter, .ag-Popup-child, .dropdown-options"
+      )
+    ).filter(isVisible);
+
+    if (popups.length === 0) {
+      return { is_open: false };
+    }
+
+    const combos = [];
+    const inputs = [];
+    const radios = [];
+    const buttons = [];
+    const listOptions = [];
+
+    const seenComboCenters = [];
+    const seenInputCenters = [];
+
+    popups.forEach((root) => {
+      Array.from(
+        root.querySelectorAll(
+          ".ag-picker-field-wrapper, select, [role='combobox'], [aria-haspopup='listbox']"
+        )
+      )
+        .filter(isVisible)
+        .forEach((el) => {
+          const r = bboxOf(el);
+          if (
+            seenComboCenters.some(
+              (p) => Math.hypot(p.cx - r.cx, p.cy - r.cy) < 8
+            )
+          ) {
+            return;
+          }
+          seenComboCenters.push(r);
+          combos.push({
+            uid: ensureSealUid(el),
+            label: cleanText(el),
+            bbox: r,
+          });
+        });
+
+      Array.from(
+        root.querySelectorAll(
+          "input:not([type='radio']):not([type='checkbox']):not([type='hidden'])"
+        )
+      )
+        .filter(isVisible)
+        .forEach((el) => {
+          const r = bboxOf(el);
+          if (
+            seenInputCenters.some(
+              (p) => Math.hypot(p.cx - r.cx, p.cy - r.cy) < 8
+            )
+          ) {
+            return;
+          }
+          seenInputCenters.push(r);
+          inputs.push({
+            uid: ensureSealUid(el),
+            placeholder: el.getAttribute("placeholder") || "",
+            value: el.value || "",
+            bbox: r,
+          });
+        });
+
+      Array.from(
+        root.querySelectorAll(
+          ".ag-filter-condition-operator .ag-radio-button, .ag-radio-button, input[type='radio'], label"
+        )
+      )
+        .filter(isVisible)
+        .forEach((el) => {
+          const t = cleanText(el).toUpperCase();
+          if (t === "AND" || t === "OR") {
+            const clickTarget =
+              el.querySelector(
+                "input[type='radio'], .ag-radio-button-input-wrapper"
+              ) || el;
+            const r = bboxOf(clickTarget);
+            if (!radios.some((x) => x.label === t)) {
+              radios.push({
+                uid: ensureSealUid(clickTarget),
+                label: t,
+                bbox: r,
+              });
+            }
+          }
+        });
+
+      Array.from(
+        root.querySelectorAll("button, [ref*='Button'], .ag-standard-button")
+      )
+        .filter(isVisible)
+        .forEach((el) => {
+          const t = cleanText(el);
+          if (
+            t &&
+            !buttons.some((b) => b.label.toLowerCase() === t.toLowerCase())
+          ) {
+            buttons.push({
+              uid: ensureSealUid(el),
+              label: t,
+              bbox: bboxOf(el),
+            });
+          }
+        });
+    });
+
+    Array.from(
+      document.body.querySelectorAll(
+        ".ag-select-list-item, .ag-list-item, .ag-Popup-child [role='option'], .dropdown-option, .cdk-overlay-pane [role='option'], .mat-option, .ng-option"
+      )
+    )
+      .filter(isVisible)
+      .forEach((el) => {
+        const t = cleanText(el);
+        if (t && !listOptions.some((o) => o.label === t)) {
+          listOptions.push({
+            uid: ensureSealUid(el),
+            label: t,
+            bbox: bboxOf(el),
+          });
+        }
+      });
+
+    combos.sort((a, b) => a.bbox.y - b.bbox.y);
+    inputs.sort((a, b) => a.bbox.y - b.bbox.y);
+
+    return {
+      is_open: true,
+      combos: combos,
+      inputs: inputs,
+      radios: radios,
+      buttons: buttons,
+      list_options: listOptions,
+    };
+  }
+
   function discoverAtomicSceneGraph(cardUid) {
     const cardEl = document.querySelector(`[data-seal-uid="${cardUid}"]`);
     if (!cardEl || !isComponentHostVisible(cardEl)) {
       return {
-        regions: { TOP_BAR: [], COLUMN_HEADERS: [], DATA_ROWS: [], BOTTOM_BAR: [] },
+        fullscreen_close_uid: "",
+        grid_archetype_info: {
+          archetype: "NON_GRID_CARD",
+          is_drillable_dimension_grid: false,
+        },
+        regions: {
+          TOP_BAR: [],
+          COLUMN_HEADERS: [],
+          DATA_ROWS: [],
+          BOTTOM_BAR: [],
+          UNCLAIMED_NOVEL_CONTROLS: [],
+        },
         bottom_bar_text: "",
-        sample_data_table: { visible_row_count: 0, columns: [], sample_rows: [] },
+        sample_data_table: {
+          visible_row_count: 0,
+          columns: [],
+          sample_rows: [],
+        },
       };
     }
 
@@ -390,68 +1517,130 @@ window.__DALayer3Engine = (function () {
       COLUMN_HEADERS: [],
       DATA_ROWS: [],
       BOTTOM_BAR: [],
+      UNCLAIMED_NOVEL_CONTROLS: [],
     };
 
+    const fsCloseEl =
+      cardEl.querySelector(
+        ".zeb-full-screen-close, [class*='full-screen-close']"
+      ) ||
+      document.querySelector(
+        ".zeb-full-screen-close, [class*='full-screen-close']"
+      );
+    const fullscreenCloseUid =
+      fsCloseEl && isVisible(fsCloseEl) ? ensureSealUid(fsCloseEl) : "";
+
     const claimedCenters = [];
+    const claimedSemanticKeys = new Set();
+
     const isCenterClaimed = (bbox, minDist) => {
       if (bbox.width < 2 || bbox.height < 2) return true;
       return claimedCenters.some(
-        (pt) => Math.hypot(pt.cx - bbox.cx, pt.cy - bbox.cy) < (minDist || 10)
+        (pt) => Math.hypot(pt.cx - bbox.cx, pt.cy - bbox.cy) < (minDist || 12)
       );
     };
     const claimCenter = (bbox) => {
       claimedCenters.push({ cx: bbox.cx, cy: bbox.cy });
     };
 
-    // 1. TOP_BAR: Card header / toolbar controls ( strictly outside .ag-root-wrapper )
+    // 1. TOP_BAR
     const topBarSelector = [
-      "button",
       "span[class*='zeb-']",
       "i[class*='zeb-']",
+      "button",
+      "a",
+      ".pointer",
       ".dropdown-toggle",
+      "esp-multiselect-dropdown",
       "select",
       "input:not([type='hidden'])",
       "[role='button']",
       "[role='combobox']",
+      ".card-header span",
+      ".header-container span",
     ].join(", ");
 
     Array.from(cardEl.querySelectorAll(topBarSelector)).forEach((el) => {
       if (!isVisible(el)) return;
-      if (el.closest(".ag-root-wrapper, .ag-header, .ag-body-viewport, .ag-paging-panel, .pagination-container, esp-pagination")) {
+      if (
+        el.closest(
+          ".ag-root-wrapper, .ag-header, .ag-body-viewport, .ag-paging-panel, .pagination-container, esp-pagination"
+        )
+      ) {
         return;
       }
       const r = bboxOf(el);
-      if (r.y - cardBounds.y > 130 && cardEl.querySelector(".ag-root-wrapper")) return;
-      if (isCenterClaimed(r, 12)) return;
+      if (
+        r.y - cardBounds.y > 130 &&
+        cardEl.querySelector(".ag-root-wrapper")
+      ) {
+        return;
+      }
+      if (r.width > 550) return;
 
-      const desc = buildTargetDescriptor(el, "TOP_BAR");
+      const style = window.getComputedStyle(el);
+      const tag = (el.tagName || "").toLowerCase();
+      const text = cleanText(el);
+      const glyph = extractGlyphTokens(el);
+
+      if (
+        (tag === "span" || tag === "div") &&
+        !glyph &&
+        style.cursor !== "pointer" &&
+        !el.closest(".pointer, button, a") &&
+        !text.toLowerCase().includes("show") &&
+        !text.toLowerCase().includes("hide") &&
+        !text.toLowerCase().includes("expand")
+      ) {
+        return;
+      }
+
+      if (isCenterClaimed(r, 16)) return;
+
+      const desc = buildTargetDescriptor(el, "TOP_BAR", cardEl);
       if (!desc.label && !desc.glyph) return;
+      const normLabel = (desc.label || "").toLowerCase().trim();
+      const normGlyph = (desc.glyph || "").toLowerCase().trim();
+      const dedupKey = normLabel ? `lbl:${normLabel}` : `gly:${normGlyph}`;
+      if (claimedSemanticKeys.has(dedupKey)) return;
+      claimedSemanticKeys.add(dedupKey);
       claimCenter(r);
       regions.TOP_BAR.push(desc);
     });
 
-    // 2. COLUMN_HEADERS: Decompose each visible column header into (a) Sortable Header Label and (b) Filter Trigger Icon
-    const headerCells = Array.from(cardEl.querySelectorAll(".ag-header-cell")).filter(isVisible);
-    headerCells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    // 2. COLUMN_HEADERS
+    const headerCells = Array.from(
+      cardEl.querySelectorAll(".ag-header-cell")
+    ).filter(isVisible);
+    headerCells.sort(
+      (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+    );
 
     headerCells.forEach((hCell) => {
       const headerUid = ensureSealUid(hCell);
       const colId = hCell.getAttribute("col-id") || "";
-      const labelEl = hCell.querySelector(".ag-header-cell-label, .ag-header-cell-text") || hCell;
-      const colName = cleanText(labelEl);
+      const colName = extractCleanHeaderTitle(hCell);
       if (!colName) return;
 
-      const labelDesc = buildTargetDescriptor(labelEl, "COLUMN_HEADERS", {
-        column_name: colName,
-        col_id: colId,
-        parent_header_uid: headerUid,
-        sub_role: "HEADER_SORT_LABEL",
-      });
+      const labelEl =
+        hCell.querySelector(".ag-header-cell-text, .ag-header-cell-label") ||
+        hCell;
+      const labelDesc = buildTargetDescriptor(
+        labelEl,
+        "COLUMN_HEADERS",
+        cardEl,
+        {
+          column_name: colName,
+          col_id: colId,
+          parent_header_uid: headerUid,
+          sub_role: "HEADER_SORT_LABEL",
+        }
+      );
       labelDesc.label = colName;
       labelDesc.semantic_key = `COLUMN_HEADERS::HEADER_SORT_LABEL::${colName}`;
+      claimCenter(labelDesc.bbox);
       regions.COLUMN_HEADERS.push(labelDesc);
 
-      // Filter trigger icon inside this header cell (even if opacity=0 until hover)
       const filterIcon = hCell.querySelector(
         ".ag-header-icon.ag-header-cell-filter-button, [ref='eFilterButton'], .filter-icon, span[class*='filter']"
       );
@@ -470,6 +1659,13 @@ window.__DALayer3Engine = (function () {
                 cx: hBbox.x + hBbox.width - 10,
                 cy: hBbox.y + Math.round(hBbox.height / 2),
               };
+        claimCenter(effectiveBbox);
+        const fLoc = buildScopedLocator(
+          filterIcon,
+          cardEl,
+          `Filter_${colName}`,
+          "zeb-filter"
+        );
         regions.COLUMN_HEADERS.push({
           uid: fUid,
           region: "COLUMN_HEADERS",
@@ -485,104 +1681,207 @@ window.__DALayer3Engine = (function () {
           disabled: false,
           checked: false,
           value: "",
+          scoped_locator: fLoc,
           semantic_key: `COLUMN_HEADERS::COLUMN_FILTER_TRIGGER::${colName}`,
         });
       }
     });
 
-    // 3. DATA_ROWS: Atomic Hit-Target Decomposition on Row 0 (First visible row's pinned-left / anchor cell)
-    const firstRowCells = Array.from(
-      cardEl.querySelectorAll(".ag-pinned-left-cols-container .ag-cell, .ag-center-cols-container .ag-cell")
-    ).filter(isVisible);
+    // 3. DATA_ROWS
+    const archetypeInfo = classifyGridArchetypeAndAnchor(cardUid);
+    const visualRows = getVisualGridRows(cardEl);
 
-    if (firstRowCells.length > 0) {
-      firstRowCells.sort((a, b) => {
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
-        if (Math.abs(ra.top - rb.top) > 10) return ra.top - rb.top;
-        return ra.left - rb.left;
-      });
-      const anchorCell = firstRowCells[0];
-      // Decompose distinct interactive children inside the anchor cell left-to-right
-      const innerTargets = Array.from(
-        anchorCell.querySelectorAll(
-          ".ag-group-expanded, .ag-group-contracted, span[class*='chevron'], i[class*='chevron'], input[type='radio'], input[type='checkbox'], .ag-selection-checkbox, .ag-radio-button, esp-multiselect-dropdown, .dropdown-toggle, select"
-        )
-      ).filter(isVisible);
+    if (visualRows.length > 0) {
+      const row0Cells = visualRows[0];
 
-      innerTargets.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-      innerTargets.forEach((subEl, sIdx) => {
-        const r = bboxOf(subEl);
-        if (isCenterClaimed(r, 8)) return;
-        claimCenter(r);
-        const subDesc = buildTargetDescriptor(subEl, "DATA_ROWS", {
-          row_index: 0,
-          sub_index: sIdx,
-          sub_role: "ROW_CELL_SUBTARGET",
-        });
-        regions.DATA_ROWS.push(subDesc);
-      });
-
-      // Also expose the primary text label of Row 0 for selection / right-click context menu
-      const textTarget =
-        anchorCell.querySelector(".ag-group-value, .cell-value") || anchorCell;
-      const anchorText = cleanText(textTarget);
-      if (anchorText) {
-        const aDesc = buildTargetDescriptor(textTarget, "DATA_ROWS", {
-          row_index: 0,
+      if (
+        archetypeInfo.is_drillable_dimension_grid &&
+        archetypeInfo.anchor_cell_uid
+      ) {
+        regions.DATA_ROWS.push({
+          uid: archetypeInfo.anchor_cell_uid,
+          region: "DATA_ROWS",
+          kind: "CLICKABLE_CONTROL",
           sub_role: "ROW_PRIMARY_ANCHOR_TEXT",
+          tag: "span",
+          label: archetypeInfo.anchor_cell_label || "Anchor_Entity",
+          glyph: "",
+          row_index: 0,
+          col_id: archetypeInfo.anchor_column
+            ? archetypeInfo.anchor_column.col_id
+            : "ag-Grid-AutoColumn",
+          bbox: archetypeInfo.anchor_cell_bbox,
+          disabled: false,
+          checked: false,
+          value: "",
+          scoped_locator: archetypeInfo.anchor_scoped_locator,
+          semantic_key: "DATA_ROWS::ROW_PRIMARY_ANCHOR_TEXT::0",
         });
-        aDesc.label = anchorText;
-        aDesc.semantic_key = `DATA_ROWS::ROW_PRIMARY_ANCHOR_TEXT::0`;
-        regions.DATA_ROWS.push(aDesc);
+        claimCenter(archetypeInfo.anchor_cell_bbox);
       }
+
+      row0Cells.forEach((cell, cellIdx) => {
+        const colId = cell.getAttribute("col-id") || `col_${cellIdx}`;
+        const subControls = Array.from(
+          cell.querySelectorAll(
+            [
+              ".ag-group-expanded",
+              ".ag-group-contracted",
+              "span[class*='chevron']",
+              "i[class*='chevron']",
+              "esp-multiselect-dropdown",
+              ".dropdown-toggle",
+              ".dropdown",
+              "select",
+              "[role='combobox']",
+              "button",
+            ].join(", ")
+          )
+        ).filter(isVisible);
+
+        subControls.sort(
+          (a, b) =>
+            a.getBoundingClientRect().left - b.getBoundingClientRect().left
+        );
+        subControls.forEach((subEl, sIdx) => {
+          const r = bboxOf(subEl);
+          if (isCenterClaimed(r, 8)) return;
+          claimCenter(r);
+          const subKind = inferAtomicKind(subEl);
+          const subGlyph = extractGlyphTokens(subEl);
+          let subRole = "ROW_CELL_SUBTARGET";
+          if (
+            subGlyph.includes("chevron-right") ||
+            subGlyph.includes("chevron-down") ||
+            subEl.className.includes("ag-group")
+          ) {
+            if (
+              subEl.tagName.toLowerCase() !== "esp-multiselect-dropdown" &&
+              !subEl.closest("esp-multiselect-dropdown, .dropdown")
+            ) {
+              subRole = "ROW_INLINE_TREE_CHEVRON";
+            } else {
+              subRole = "ROW_IN_CELL_DROPDOWN";
+            }
+          } else if (
+            subKind === "DROPDOWN_TRIGGER" ||
+            subEl.tagName.toLowerCase() === "esp-multiselect-dropdown" ||
+            subEl.classList.contains("dropdown")
+          ) {
+            subRole = "ROW_IN_CELL_DROPDOWN";
+          }
+          const subDesc = buildTargetDescriptor(subEl, "DATA_ROWS", cardEl, {
+            row_index: 0,
+            col_id: colId,
+            sub_index: sIdx,
+            sub_role: subRole,
+          });
+          if (!subDesc.label) {
+            subDesc.label = `${subRole}_${colId}`;
+          }
+          subDesc.semantic_key = `DATA_ROWS::${subRole}::${colId}::${sIdx}`;
+          regions.DATA_ROWS.push(subDesc);
+        });
+      });
     }
 
-    // 4. BOTTOM_BAR: Footer / Pagination / Page-Size region
+    // 4. BOTTOM_BAR
     const footerContainers = Array.from(
       cardEl.querySelectorAll(
-        ".ag-paging-panel, .pagination-container, esp-pagination, .card-footer, .grid-footer, .footer-container"
+        ".ag-paging-panel, .pagination-container, esp-pagination, .card-footer, .grid-footer, .footer-container, .pagination-pager, [class*='pagination'], [class*='paging']"
       )
     ).filter(isVisible);
 
-    // Also include elements near the bottom of a grid card if not inside .ag-body-viewport
+    Array.from(cardEl.querySelectorAll("div, nav, ul")).forEach((cand) => {
+      if (!isVisible(cand)) return;
+      if (cand.closest(".ag-header, .ag-body-viewport")) return;
+      const r = cand.getBoundingClientRect();
+      if (r.height > 110 || r.width < 120) return;
+      const t = cleanText(cand);
+      if (
+        /\bshowing\s+\d+\s+out\s+of\s+\d+|\brows\s+per\s+page\b|\bpage\s+size\b|\b\d+\s+to\s+\d+\s+of\s+\d+|\bview\s+\d+\s+row/i.test(
+          t
+        )
+      ) {
+        if (
+          !footerContainers.some((fc) => fc.contains(cand) || cand.contains(fc))
+        ) {
+          footerContainers.push(cand);
+        }
+      }
+    });
+
     let bottomBarTextParts = [];
     footerContainers.forEach((fc) => {
       const t = cleanText(fc);
       if (t && !bottomBarTextParts.includes(t)) bottomBarTextParts.push(t);
       const fTargets = Array.from(
         fc.querySelectorAll(
-          "button, a, select, input, li, .dropdown-toggle, esp-multiselect-dropdown, [role='button'], [role='combobox'], span[class*='zeb-']"
+          "button, a, select, input, li, .ag-paging-button, .ag-picker-field-wrapper, .dropdown-toggle, esp-multiselect-dropdown, .mat-select, .ng-select, [role='button'], [role='combobox'], span[class*='zeb-']"
         )
       ).filter(isVisible);
 
       fTargets.forEach((el) => {
         const r = bboxOf(el);
         if (isCenterClaimed(r, 8)) return;
-        const desc = buildTargetDescriptor(el, "BOTTOM_BAR");
+        const refAttr = el.getAttribute("ref") || "";
+        const ariaLbl = el.getAttribute("aria-label") || "";
+        const desc = buildTargetDescriptor(el, "BOTTOM_BAR", cardEl, {
+          paging_ref: refAttr,
+          aria_label: ariaLbl,
+        });
+        if (!desc.label && ariaLbl) desc.label = ariaLbl;
+        if (!desc.label && refAttr) desc.label = refAttr;
         if (!desc.label && !desc.glyph && desc.kind !== "TEXT_INPUT") return;
         claimCenter(r);
         regions.BOTTOM_BAR.push(desc);
       });
     });
 
+    // 5. UNCLAIMED_NOVEL_CONTROLS
+    const novelCandidates = Array.from(
+      cardEl.querySelectorAll(
+        "button, [role='tab'], [role='switch'], .custom-control, ag-charts-angular svg g.ag-charts-legend-item, .legend-item"
+      )
+    ).filter(isVisible);
+
+    novelCandidates.forEach((el) => {
+      if (
+        el.closest(
+          ".ag-header, .ag-body-viewport, .ag-paging-panel, .pagination-container"
+        )
+      ) {
+        return;
+      }
+      const r = bboxOf(el);
+      if (isCenterClaimed(r, 18)) return;
+      const desc = buildTargetDescriptor(
+        el,
+        "UNCLAIMED_NOVEL_CONTROLS",
+        cardEl
+      );
+      if (!desc.label && !desc.glyph) return;
+      claimCenter(r);
+      regions.UNCLAIMED_NOVEL_CONTROLS.push(desc);
+    });
+
     const sampleTable = extractSampleDataTable(cardEl);
 
     return {
+      fullscreen_close_uid: fullscreenCloseUid,
+      grid_archetype_info: archetypeInfo,
       regions: regions,
       bottom_bar_text: bottomBarTextParts.join(" | "),
       sample_data_table: sampleTable,
     };
   }
 
-  /**
-   * Captures the complete DOM + Floating Overlay + Card Scene Snapshot before or after an atomic action.
-   */
   function snapshotDOMState(cardUid) {
-    const cardEl = cardUid ? document.querySelector(`[data-seal-uid="${cardUid}"]`) : null;
+    const cardEl = cardUid
+      ? document.querySelector(`[data-seal-uid="${cardUid}"]`)
+      : null;
     const scene = cardUid ? discoverAtomicSceneGraph(cardUid) : null;
 
-    // Flatten card controls map by uid
     const cardControlsMap = {};
     if (scene && scene.regions) {
       Object.values(scene.regions).forEach((list) => {
@@ -592,7 +1891,6 @@ window.__DALayer3Engine = (function () {
       });
     }
 
-    // Scan floating overlays / popovers / menus / filter modals anywhere in document.body
     const overlayCandidates = Array.from(
       document.body.querySelectorAll(
         [
@@ -601,16 +1899,20 @@ window.__DALayer3Engine = (function () {
           ".ag-menu button",
           ".ag-menu .ag-picker-field-wrapper",
           ".ag-menu .ag-radio-button",
+          ".ag-menu .ag-filter-condition-operator label",
           ".ag-menu [role='option']",
           ".ag-menu [role='menuitem']",
           ".ag-menu .ag-menu-option",
+          ".ag-list-item",
+          ".ag-select-list-item",
+          ".ag-virtual-list-item",
           ".ag-column-select input",
-          ".ag-column-select .ag-virtual-list-item",
           ".ag-Popup input",
           ".ag-Popup button",
           ".ag-Popup .ag-picker-field-wrapper",
           ".ag-Popup .ag-radio-button",
           ".ag-Popup [role='option']",
+          ".ag-Popup [role='listbox'] [role='option']",
           ".dropdown-options .dropdown-option",
           ".dropdown-options input",
           ".dropdown-menu .dropdown-item",
@@ -618,6 +1920,8 @@ window.__DALayer3Engine = (function () {
           ".cdk-overlay-container input",
           ".cdk-overlay-container [role='option']",
           ".cdk-overlay-container [role='menuitem']",
+          ".mat-option",
+          ".ng-option",
         ].join(", ")
       )
     ).filter(isVisible);
@@ -625,17 +1929,41 @@ window.__DALayer3Engine = (function () {
     const overlayControlsMap = {};
     const claimedOverlayCenters = [];
     overlayCandidates.forEach((el) => {
-      // If it's a nested input inside .ag-radio-button or .ag-virtual-list-item, prefer the outer wrapper so label is preserved
       const radioParent = el.closest(".ag-radio-button");
-      const targetEl = radioParent && isVisible(radioParent) ? radioParent : el;
+      const targetEl =
+        radioParent && isVisible(radioParent) ? radioParent : el;
       const r = bboxOf(targetEl);
-      if (claimedOverlayCenters.some((p) => Math.hypot(p.cx - r.cx, p.cy - r.cy) < 6)) {
+      if (
+        claimedOverlayCenters.some(
+          (p) => Math.hypot(p.cx - r.cx, p.cy - r.cy) < 6
+        )
+      ) {
         return;
       }
       claimedOverlayCenters.push({ cx: r.cx, cy: r.cy });
-      const desc = buildTargetDescriptor(targetEl, "FLOATING_OVERLAY");
+      const desc = buildTargetDescriptor(targetEl, "FLOATING_OVERLAY", cardEl);
       overlayControlsMap[desc.uid] = desc;
     });
+
+    const ctxMenu = inspectOpenContextMenu();
+    if (ctxMenu.is_open) {
+      ctxMenu.options.forEach((opt) => {
+        if (!overlayControlsMap[opt.uid]) {
+          overlayControlsMap[opt.uid] = {
+            uid: opt.uid,
+            region: "FLOATING_OVERLAY",
+            kind: "MENU_OPTION",
+            tag: "div",
+            label: opt.label,
+            glyph: "",
+            bbox: opt.bbox,
+            disabled: opt.disabled,
+            checked: false,
+            value: "",
+          };
+        }
+      });
+    }
 
     const firstRowText =
       scene &&
@@ -647,25 +1975,31 @@ window.__DALayer3Engine = (function () {
 
     return {
       url: window.location.href,
+      fullscreen_close_uid: scene ? scene.fullscreen_close_uid : "",
       card_bounds: cardEl ? computeVisualCardBounds(cardEl) : null,
       card_controls_map: cardControlsMap,
       overlay_controls_map: overlayControlsMap,
       visible_row_count:
-        scene && scene.sample_data_table ? scene.sample_data_table.visible_row_count : 0,
+        scene && scene.sample_data_table
+          ? scene.sample_data_table.visible_row_count
+          : 0,
       column_count:
-        scene && scene.sample_data_table ? scene.sample_data_table.columns.length : 0,
+        scene && scene.sample_data_table
+          ? scene.sample_data_table.columns.length
+          : 0,
       sample_rows:
-        scene && scene.sample_data_table ? scene.sample_data_table.sample_rows : [],
+        scene && scene.sample_data_table
+          ? scene.sample_data_table.sample_rows
+          : [],
       columns_meta:
-        scene && scene.sample_data_table ? scene.sample_data_table.columns : [],
+        scene && scene.sample_data_table
+          ? scene.sample_data_table.columns
+          : [],
       bottom_bar_text: scene ? scene.bottom_bar_text : "",
       first_row_signature: firstRowText,
     };
   }
 
-  /**
-   * Computes the Universal DOMDelta between two snapshots.
-   */
   function diffDOMStates(beforeSnap, afterSnap, clickedUid) {
     const bOverlay = (beforeSnap && beforeSnap.overlay_controls_map) || {};
     const aOverlay = (afterSnap && afterSnap.overlay_controls_map) || {};
@@ -679,7 +2013,6 @@ window.__DALayer3Engine = (function () {
 
     const allActiveOverlayControls = Object.values(aOverlay);
 
-    // Card-level control mutations & newly mounted card controls (e.g. Fullscreen closer, Multi-select Reset/Apply)
     const bCardMap = (beforeSnap && beforeSnap.card_controls_map) || {};
     const aCardMap = (afterSnap && afterSnap.card_controls_map) || {};
 
@@ -691,7 +2024,10 @@ window.__DALayer3Engine = (function () {
       const bCtrl = bCardMap[uid];
       if (!bCtrl) {
         newlyMountedCardControls.push(aCtrl);
-      } else if (bCtrl.glyph !== aCtrl.glyph || bCtrl.checked !== aCtrl.checked) {
+      } else if (
+        bCtrl.glyph !== aCtrl.glyph ||
+        bCtrl.checked !== aCtrl.checked
+      ) {
         mutatedCardControls.push({
           uid: uid,
           before_glyph: bCtrl.glyph,
@@ -703,8 +2039,21 @@ window.__DALayer3Engine = (function () {
       }
     });
 
-    // Prioritize self-toggle (IN_PLACE_GLYPH_SWAP on clickedUid) before any newly mounted control
     const restorerCandidates = [];
+    if (afterSnap && afterSnap.fullscreen_close_uid) {
+      const fsEl = document.querySelector(
+        `[data-seal-uid="${afterSnap.fullscreen_close_uid}"]`
+      );
+      if (fsEl && isVisible(fsEl)) {
+        restorerCandidates.push({
+          reason: "FULLSCREEN_CLOSER_ICON_DETECTED",
+          uid: afterSnap.fullscreen_close_uid,
+          label: "zeb-full-screen-close",
+          bbox: bboxOf(fsEl),
+        });
+      }
+    }
+
     mutatedCardControls.forEach((m) => {
       if (m.uid === clickedUid && m.before_glyph !== m.after_glyph) {
         restorerCandidates.push({
@@ -726,8 +2075,18 @@ window.__DALayer3Engine = (function () {
       }
     });
 
-    const bBounds = (beforeSnap && beforeSnap.card_bounds) || { x: 0, y: 0, width: 0, height: 0 };
-    const aBounds = (afterSnap && afterSnap.card_bounds) || { x: 0, y: 0, width: 0, height: 0 };
+    const bBounds = (beforeSnap && beforeSnap.card_bounds) || {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
+    const aBounds = (afterSnap && afterSnap.card_bounds) || {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    };
     const widthDelta = aBounds.width - bBounds.width;
     const heightDelta = aBounds.height - bBounds.height;
 
@@ -756,19 +2115,29 @@ window.__DALayer3Engine = (function () {
 
     newlyRevealedOverlayControls.forEach((ctrl) => {
       if (ctrl.kind === "MENU_OPTION") {
-        if (ctrl.label) byKind.options.push(ctrl.label);
-        if (ctrl.checked !== undefined && ctrl.tag.includes("item")) byKind.checkboxes += 1;
+        if (ctrl.label && !byKind.options.includes(ctrl.label)) {
+          byKind.options.push(ctrl.label);
+        }
+        if (ctrl.checked !== undefined && ctrl.tag.includes("item")) {
+          byKind.checkboxes += 1;
+        }
       } else if (ctrl.kind === "CHECKBOX") {
         byKind.checkboxes += 1;
-        if (ctrl.label) byKind.options.push(ctrl.label);
+        if (ctrl.label && !byKind.options.includes(ctrl.label)) {
+          byKind.options.push(ctrl.label);
+        }
       } else if (ctrl.kind === "DROPDOWN_TRIGGER") {
         byKind.dropdowns.push(ctrl.label || ctrl.value || ctrl.uid);
       } else if (ctrl.kind === "TEXT_INPUT") {
         byKind.inputs.push(ctrl.label || ctrl.uid);
       } else if (ctrl.kind === "RADIO") {
-        byKind.radios.push(ctrl.label || ctrl.uid);
+        if (ctrl.label && !byKind.radios.includes(ctrl.label)) {
+          byKind.radios.push(ctrl.label);
+        }
       } else {
-        if (ctrl.label || ctrl.glyph) byKind.buttons_and_icons.push(ctrl.label || ctrl.glyph);
+        if (ctrl.label || ctrl.glyph) {
+          byKind.buttons_and_icons.push(ctrl.label || ctrl.glyph);
+        }
       }
     });
 
@@ -778,7 +2147,9 @@ window.__DALayer3Engine = (function () {
       }
     });
     newlyMountedCardControls.forEach((nm) => {
-      if (nm.label || nm.glyph) byKind.buttons_and_icons.push(nm.label || nm.glyph);
+      if (nm.label || nm.glyph) {
+        byKind.buttons_and_icons.push(nm.label || nm.glyph);
+      }
     });
 
     const majorCardShift =
@@ -789,6 +2160,7 @@ window.__DALayer3Engine = (function () {
       (beforeSnap &&
         afterSnap &&
         (beforeSnap.visible_row_count !== afterSnap.visible_row_count ||
+          beforeSnap.column_count !== afterSnap.column_count ||
           beforeSnap.first_row_signature !== afterSnap.first_row_signature ||
           beforeSnap.bottom_bar_text !== afterSnap.bottom_bar_text));
 
@@ -801,6 +2173,8 @@ window.__DALayer3Engine = (function () {
         major_state_or_geometry_shift: Boolean(majorCardShift),
         width_delta: widthDelta,
         height_delta: heightDelta,
+        column_count_before: beforeSnap ? beforeSnap.column_count : 0,
+        column_count_after: afterSnap ? afterSnap.column_count : 0,
         row_count_before: beforeSnap ? beforeSnap.visible_row_count : 0,
         row_count_after: afterSnap ? afterSnap.visible_row_count : 0,
         first_row_changed:
@@ -838,6 +2212,7 @@ window.__DALayer3Engine = (function () {
         ...(scene.regions.COLUMN_HEADERS || []),
         ...(scene.regions.DATA_ROWS || []),
         ...(scene.regions.BOTTOM_BAR || []),
+        ...(scene.regions.UNCLAIMED_NOVEL_CONTROLS || []),
       ];
       const match = all.find((c) => c.semantic_key === semanticKey);
       if (match) {
@@ -849,13 +2224,33 @@ window.__DALayer3Engine = (function () {
       el.scrollIntoView({ block: "nearest", inline: "nearest" });
     } catch (e) {}
     const r = bboxOf(el);
-    if (r.width < 2 || r.height < 2) return null;
+    if (r.width < 2 || r.height < 2) {
+      const pHeader = el.closest(".ag-header-cell");
+      if (pHeader) {
+        const pr = bboxOf(pHeader);
+        return {
+          x: pr.x + pr.width - 18,
+          y: pr.y + Math.round(pr.height / 2) - 8,
+          width: 16,
+          height: 16,
+          cx: pr.x + pr.width - 10,
+          cy: pr.y + Math.round(pr.height / 2),
+        };
+      }
+      return null;
+    }
     return r;
   }
 
   return {
     discoverComponentCards: discoverComponentCards,
     discoverAtomicSceneGraph: discoverAtomicSceneGraph,
+    classifyGridArchetypeAndAnchor: classifyGridArchetypeAndAnchor,
+    scrollGridHorizontally: scrollGridHorizontally,
+    inspectOpenContextMenu: inspectOpenContextMenu,
+    inspectWorkspaceTabsAndGlobalFilter: inspectWorkspaceTabsAndGlobalFilter,
+    inspectResidualOpenStates: inspectResidualOpenStates,
+    inspectOpenFilterModal: inspectOpenFilterModal,
     snapshotDOMState: snapshotDOMState,
     diffDOMStates: diffDOMStates,
     inspectActiveHoverTooltip: inspectActiveHoverTooltip,

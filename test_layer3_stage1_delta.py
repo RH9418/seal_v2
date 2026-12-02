@@ -1,12 +1,15 @@
+# FILE: test_layer3_stage1_delta.py
 import asyncio
-from datetime import datetime
 import json
 import os
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright
 
 from prompts.prompt_loader import Layer3PromptLoader
+from harvester.layer1_context_bridge import Layer1ContextBridge
 from harvester.layer3_state_guardian import Layer3StateGuardian
 from agents.layer3_live_exploration_agents import (
     SurfacePlannerAgent,
@@ -21,123 +24,423 @@ TARGET_URL = os.getenv(
 )
 
 
-async def wake_downstream_wave1_cards(guardian: Layer3StateGuardian) -> None:
-    """Clicks Row 0 of the primary master grid if downstream Wave 1 cards haven't mounted yet."""
+def flush_stdin() -> None:
+    try:
+        import msvcrt
+
+        while msvcrt.kbhit():
+            msvcrt.getch()
+    except ImportError:
+        pass
+
+
+async def wake_downstream_wave1_wave2_cards(
+    guardian: Layer3StateGuardian,
+    l1_bridge: Layer1ContextBridge,
+    active_tab: str,
+) -> None:
+    await guardian.switch_to_workspace_tab(active_tab)
     cards = await guardian.discover_cards()
     grid_cards = [c for c in cards if c.get("has_grid")]
-    if len(grid_cards) == 1:
-        master_uid = grid_cards[0]["card_uid"]
-        scene = await guardian.get_card_scene_graph(master_uid)
-        row_targets = scene.get("regions", {}).get("DATA_ROWS", [])
-        anchor = next(
-            (
-                r
-                for r in row_targets
-                if r.get("sub_role") == "ROW_PRIMARY_ANCHOR_TEXT"
-            ),
-            None,
+    if not grid_cards:
+        return
+
+    master = grid_cards[0]
+    for c in grid_cards:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, c["title"], c.get("sample_headers", [])
         )
-        if anchor:
-            await guardian.execute_atomic_step(
-                card_uid=master_uid,
-                action_type="CLICK",
-                target_uid=anchor["uid"],
-                semantic_key=anchor.get("semantic_key", ""),
-                auto_restore=False,
+        if l1_ent and l1_ent.get("driver_trigger_capabilities"):
+            master = c
+            break
+
+    master_uid = master["card_uid"]
+    await guardian.scroll_grid_horizontally(master_uid, "LEFT_ORIGIN", 0)
+    arch = await guardian.classify_grid_and_find_anchor(master_uid)
+
+    if arch.get("is_drillable_dimension_grid") and arch.get("anchor_cell_bbox"):
+        l1_master = l1_bridge.match_entity_metadata(
+            active_tab, master["title"], master.get("sample_headers", [])
+        )
+        trig_mech = (
+            (l1_master.get("driver_trigger_capabilities") or {}).get(
+                "trigger_mechanic", ""
             )
-            await asyncio.sleep(1.8)
+            if l1_master
+            else ""
+        )
+        if trig_mech == "DRILL_DOWN_THEN_ROW_SELECT" and not arch.get(
+            "row_selector_bbox"
+        ):
+            a_box = arch["anchor_cell_bbox"]
+            await guardian.page.mouse.click(a_box["cx"], a_box["cy"], button="right")
+            await asyncio.sleep(0.50)
+            ctx = await guardian.inspect_context_menu()
+            dd = next(
+                (
+                    o
+                    for o in ctx.get("options", [])
+                    if o.get("is_drill_down") and o.get("enabled")
+                ),
+                None,
+            )
+            if dd:
+                await guardian.page.mouse.click(dd["bbox"]["cx"], dd["bbox"]["cy"])
+                await asyncio.sleep(1.20)
+                arch = await guardian.classify_grid_and_find_anchor(master_uid)
+
+    if arch.get("row_selector_bbox") and not arch.get("row_selector_checked"):
+        box = arch["row_selector_bbox"]
+        await guardian.page.mouse.click(box["cx"], box["cy"])
+        await asyncio.sleep(1.60)
+    elif arch.get("anchor_cell_bbox") and not arch.get("row_selector_bbox"):
+        box = arch["anchor_cell_bbox"]
+        await guardian.page.mouse.click(box["cx"], box["cy"])
+        await asyncio.sleep(1.20)
+
+    cards_w1 = await guardian.discover_cards()
+    for c in cards_w1:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, c["title"], c.get("sample_headers", [])
+        )
+        c_title = (l1_ent.get("title") if l1_ent else c["title"]) or ""
+        if "location" in c_title.lower() or (
+            l1_ent
+            and (l1_ent.get("driver_trigger_capabilities") or {}).get(
+                "has_card_apply_button"
+            )
+        ):
+            await guardian.ensure_driver_card_selection_committed(c["card_uid"])
+
+    await guardian.safe_evaluate("() => window.scrollBy(0, 600)")
+    await asyncio.sleep(0.80)
+
+
+async def ensure_card_mounted_and_rebound(
+    target_title: str,
+    active_tab: str,
+    guardian: Layer3StateGuardian,
+    l1_bridge: Layer1ContextBridge,
+) -> Optional[Dict[str, Any]]:
+    await guardian.switch_to_workspace_tab(active_tab)
+    cards = await guardian.discover_cards()
+    for c in cards:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, c["title"], c.get("sample_headers", [])
+        )
+        resolved_title = (l1_ent.get("title") if l1_ent else c["title"]) or c["title"]
+        if resolved_title.lower() == target_title.lower():
+            c["title"] = resolved_title
+            c["scoped_locator"] = f"{c['tag']}:has-text(\"{resolved_title}\")"
+            scene = await guardian.get_card_scene_graph(c["card_uid"])
+            cols = len(scene.get("sample_data_table", {}).get("columns", []))
+            top_ctrls = len(scene.get("regions", {}).get("TOP_BAR", []))
+            if cols > 0 or top_ctrls > 0:
+                return c
+
+    print(
+        f"   🔄 [Layer 1 Self-Healer]: Card '{target_title}' was dismounted/empty -> Replaying Layer 1 upstream trigger chain on '{active_tab}'..."
+    )
+    await wake_downstream_wave1_wave2_cards(guardian, l1_bridge, active_tab)
+    cards_after = await guardian.discover_cards()
+    for c in cards_after:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, c["title"], c.get("sample_headers", [])
+        )
+        resolved_title = (l1_ent.get("title") if l1_ent else c["title"]) or c["title"]
+        if resolved_title.lower() == target_title.lower():
+            c["title"] = resolved_title
+            c["scoped_locator"] = f"{c['tag']}:has-text(\"{resolved_title}\")"
+            return c
+    return None
+
+
+async def audit_single_card(
+    card: Dict[str, Any],
+    active_tab: str,
+    is_downstream: bool,
+    guardian: Layer3StateGuardian,
+    l1_bridge: Layer1ContextBridge,
+    planner: SurfacePlannerAgent,
+    navigator: ReactiveSubGoalNavigatorAgent,
+) -> Dict[str, Any]:
+    await guardian.switch_to_workspace_tab(active_tab)
+    await guardian.enforce_clean_card_state()
+    card_uid = card["card_uid"]
+    l1_ent = l1_bridge.match_entity_metadata(
+        active_tab, card["title"], card.get("sample_headers", [])
+    )
+    if l1_ent and l1_ent.get("title"):
+        card["title"] = l1_ent["title"]
+        card["scoped_locator"] = f"{card['tag']}:has-text(\"{card['title']}\")"
+
+    title = card["title"]
+    reachability = l1_bridge.build_reachability_chain(active_tab, l1_ent, title)
+
+    scene = await guardian.get_card_scene_graph(card_uid)
+    if (
+        is_downstream
+        and len(scene.get("sample_data_table", {}).get("columns", [])) == 0
+        and len(scene.get("regions", {}).get("TOP_BAR", [])) == 0
+    ):
+        healed_card = await ensure_card_mounted_and_rebound(
+            title, active_tab, guardian, l1_bridge
+        )
+        if healed_card:
+            card = healed_card
+            card_uid = healed_card["card_uid"]
+            scene = await guardian.get_card_scene_graph(card_uid)
+
+    tooltips = await guardian.sweep_top_bar_tooltips(card_uid)
+    plan = planner.create_plan(
+        active_tab, card, scene, tooltips, reachability, l1_ent, was_unfolded=False
+    )
+
+    prefix = "📦 [DOWNSTREAM WAVE] COMPONENT" if is_downstream else "📦 COMPONENT"
+    print("\n" + "━" * 112)
+    print(
+        f"{prefix} [{active_tab}]: '{title}' ({card['tag']}) | Archetype={plan.grid_archetype} (Drillable={plan.is_drillable_dimension_grid}) | "
+        f"VisibleRows={plan.total_visible_rows} | Columns={plan.total_columns}"
+    )
+    print(f"   🧭 Card Scoped Locator: `{plan.card_scoped_locator}`")
+    print(f"   🔗 Reachability Chain:  {' -> '.join(plan.card_reachability_chain)}")
+    if tooltips:
+        print(f"   🏷️  TOP_BAR Tooltips:    {list(tooltips.values())}")
+    print(
+        f"   🧠 [Agent 3A Plan]: Scheduled {len(plan.goals)} Goal(s) across ALL {plan.total_columns} Columns {plan.all_columns}"
+    )
+    print("━" * 112)
+
+    card_traces = []
+    active_uid = card_uid
+
+    for goal in plan.goals:
+        trace = await navigator.execute_goal(active_uid, goal, tooltips)
+        card_traces.append(trace)
+
+        if trace.get("rebound_card_uid"):
+            active_uid = trace["rebound_card_uid"]
+
+        if goal.goal_type == "CARD_EXPANSION_UNFOLD" and trace.get("unfolded"):
+            scene_unfolded = await guardian.get_card_scene_graph(active_uid)
+            tooltips_unfolded = await guardian.sweep_top_bar_tooltips(active_uid)
+            unfolded_plan = planner.create_plan(
+                active_tab,
+                card,
+                scene_unfolded,
+                tooltips_unfolded,
+                reachability,
+                l1_ent,
+                was_unfolded=True,
+            )
+            print(
+                f"   🧠 [Agent 3A Dynamic Re-Plan on Unfolded '{title}']: "
+                f"Scheduled {len(unfolded_plan.goals)} Goal(s) across ALL {unfolded_plan.total_columns} Columns {unfolded_plan.all_columns}"
+            )
+            for sub_goal in unfolded_plan.goals:
+                sub_trace = await navigator.execute_goal(
+                    active_uid, sub_goal, tooltips_unfolded
+                )
+                card_traces.append(sub_trace)
+                if sub_trace.get("rebound_card_uid"):
+                    active_uid = sub_trace["rebound_card_uid"]
+
+    if l1_ent and l1_ent.get("driver_trigger_capabilities"):
+        committed = await guardian.ensure_driver_card_selection_committed(active_uid)
+        if committed:
+            print(
+                f"   🔒 [Driver State Preserved on '{title}']: {' + '.join(committed)}"
+            )
+
+    return {
+        "tab": active_tab,
+        "card": card,
+        "plan": plan.model_dump(),
+        "traces": card_traces,
+    }
+
+
+async def audit_single_tab(
+    active_tab: str,
+    guardian: Layer3StateGuardian,
+    l1_bridge: Layer1ContextBridge,
+    planner: SurfacePlannerAgent,
+    navigator: ReactiveSubGoalNavigatorAgent,
+) -> List[Dict[str, Any]]:
+    await guardian.switch_to_workspace_tab(active_tab)
+    await guardian.wait_for_navigation_stability(settle_seconds=0.8)
+    await guardian.safe_evaluate("() => window.scrollTo(0, 0)")
+    await asyncio.sleep(0.35)
+
+    initial_cards = await guardian.discover_cards()
+    for c in initial_cards:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, c["title"], c.get("sample_headers", [])
+        )
+        if l1_ent and l1_ent.get("title"):
+            c["title"] = l1_ent["title"]
+            c["scoped_locator"] = f"{c['tag']}:has-text(\"{c['title']}\")"
+
+    print(
+        f"\n================================================================================================================\n"
+        f"🗂️  WORKSPACE TAB: '{active_tab}' | Discovered {len(initial_cards)} Wave-0 Component Card(s): {[c['title'] for c in initial_cards]}\n"
+        f"================================================================================================================"
+    )
+
+    tab_report: List[Dict[str, Any]] = []
+    audited_titles = set()
+
+    for card in initial_cards:
+        res = await audit_single_card(
+            card, active_tab, False, guardian, l1_bridge, planner, navigator
+        )
+        audited_titles.add(res["card"]["title"])
+        tab_report.append(res)
+
+    await wake_downstream_wave1_wave2_cards(guardian, l1_bridge, active_tab)
+    post_wake_cards = await guardian.discover_cards()
+
+    for card in post_wake_cards:
+        l1_ent = l1_bridge.match_entity_metadata(
+            active_tab, card["title"], card.get("sample_headers", [])
+        )
+        if l1_ent and l1_ent.get("title"):
+            card["title"] = l1_ent["title"]
+            c_title = card["title"]
+            card["scoped_locator"] = f"{card['tag']}:has-text(\"{c_title}\")"
+
+        if card["title"] in audited_titles:
+            continue
+        audited_titles.add(card["title"])
+
+        res = await audit_single_card(
+            card, active_tab, True, guardian, l1_bridge, planner, navigator
+        )
+        tab_report.append(res)
+
+    return tab_report
+
+
+def generate_markdown_summary(
+    multitab_report: Dict[str, List[Dict[str, Any]]]
+) -> str:
+    lines = [
+        "# SEAL v2 — Layer 3 Multi-Tab & Cross-UI Capability Matrix (`v11.0`)",
+        "",
+        "| Workspace Tab | Component Card | Tag | Archetype | Drillable | Columns | Goals Executed | Reachability Chain |",
+        "| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :--- |",
+    ]
+    for tab_name, cards_list in multitab_report.items():
+        for item in cards_list:
+            c = item.get("card", {})
+            p = item.get("plan", {})
+            t = item.get("traces", [])
+            chain_str = " -> ".join(p.get("card_reachability_chain", []))
+            lines.append(
+                f"| **{tab_name}** | `{c.get('title', '')}` | `{c.get('tag', '')}` | "
+                f"`{p.get('grid_archetype', '')}` | `{p.get('is_drillable_dimension_grid', False)}` | "
+                f"{p.get('total_columns', 0)} | {len(t)} | {chain_str} |"
+            )
+    return "\n".join(lines) + "\n"
+
+
+async def run_audit_pass(
+    mode: str,
+    guardian: Layer3StateGuardian,
+    l1_bridge: Layer1ContextBridge,
+    planner: SurfacePlannerAgent,
+    navigator: ReactiveSubGoalNavigatorAgent,
+) -> None:
+    await guardian.wait_for_navigation_stability(settle_seconds=1.0)
+    multitab_report: Dict[str, List[Dict[str, Any]]] = {}
+
+    if mode.lower() == "all":
+        dom_tabs = [t["label"] for t in await guardian.discover_workspace_tabs()]
+        l1_tabs = l1_bridge.get_discovered_tabs()
+        target_tabs = l1_tabs if l1_tabs else dom_tabs
+        print(f"\n🌐 [MULTI-TAB AUDIT MODE]: Scheduled Tabs -> {target_tabs}")
+
+        for idx, tab_label in enumerate(target_tabs):
+            switched = await guardian.switch_to_workspace_tab(tab_label)
+            if not switched:
+                print(f"   ⚠️ Could not switch to tab '{tab_label}', skipping...")
+                continue
+            if idx > 0:
+                await guardian.reset_and_collapse_global_filters()
+            multitab_report[tab_label] = await audit_single_tab(
+                tab_label, guardian, l1_bridge, planner, navigator
+            )
+    elif mode.strip():
+        tab_label = mode.strip()
+        switched = await guardian.switch_to_workspace_tab(tab_label)
+        if not switched:
+            tab_label = await guardian.get_active_workspace_tab() or tab_label
+        multitab_report[tab_label] = await audit_single_tab(
+            tab_label, guardian, l1_bridge, planner, navigator
+        )
+    else:
+        active_tab = await guardian.get_active_workspace_tab() or "Alerts"
+        multitab_report[active_tab] = await audit_single_tab(
+            active_tab, guardian, l1_bridge, planner, navigator
+        )
+
+    out_dir = (
+        Path("harvester_outputs")
+        / f"layer3_v11_{datetime.now().strftime('%H%M%S')}"
+    )
+    out_dir.mkdir(parents=True, exist_ok=True)
+    json_file = out_dir / "layer3_v11_multitab_audit_report.json"
+    md_file = out_dir / "layer3_v11_multitab_summary.md"
+
+    json_file.write_text(json.dumps(multitab_report, indent=2), encoding="utf-8")
+    md_file.write_text(generate_markdown_summary(multitab_report), encoding="utf-8")
+    print(f"\n✅ Saved v11.0 Multi-Tab JSON Report     -> {json_file}")
+    print(f"✅ Saved v11.0 Multi-Tab Markdown Matrix -> {md_file}")
 
 
 async def main() -> None:
     prompt_loader = Layer3PromptLoader("prompts/layer3_agent_prompts.yaml")
+    l1_bridge = Layer1ContextBridge("layer1_topology_and_graphql_dag.json")
 
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(
-            headless=False, args=["--start-maximized"]
-        )
-        context = await browser.new_context(no_viewport=True)
-        page = await context.new_page()
+    p = await async_playwright().start()
+    browser = await p.chromium.launch(headless=False, args=["--start-maximized"])
+    context = await browser.new_context(no_viewport=True)
+    page = await context.new_page()
 
-        print(f"\n🌐 Navigating to {TARGET_URL}...")
-        await page.goto(TARGET_URL, wait_until="domcontentloaded")
-        print("   ⏳ Waiting for Demand Analysis workspace shell to finish loading...")
+    print(f"\n🌐 Navigating to {TARGET_URL}...")
+    await page.goto(TARGET_URL, wait_until="domcontentloaded")
+    print(
+        "   ⏳ Waiting for Demand Analysis workspace shell (or SSO login) to finish loading..."
+    )
+    await asyncio.sleep(1.0)
 
+    guardian = Layer3StateGuardian(
+        page, known_tabs=l1_bridge.get_discovered_tabs()
+    )
+    planner = SurfacePlannerAgent(prompt_loader)
+    navigator = ReactiveSubGoalNavigatorAgent(guardian, prompt_loader)
+
+    while True:
+        flush_stdin()
         print(
-            "\n👉 [STAGE 1 — ZERO-FEATURE-CODE MULTI-AGENT SUITE (v6.0)]\n"
-            "   • Press [Enter] once the dashboard is visible to run Agent 3A & Agent 3B\n"
-            "   • Type 'q' + [Enter] to Quit"
+            "\n👉 [STAGE 1 — CLIENT-AGNOSTIC MULTI-TAB & CROSS-UI SUITE (v11.0 — KEEP-ALIVE MODE)]\n"
+            "   • Press [Enter] to audit the current active tab\n"
+            "   • Type 'all' + [Enter] to autonomously audit ALL workspace tabs sequentially\n"
+            "   • Or type a specific tab name + [Enter]\n"
+            "   • Type 'q' + [Enter] when YOU want to close the browser and quit"
         )
-        choice = input("   Choice > ").strip().lower()
-        if choice == "q":
-            await browser.close()
-            return
+        choice = await asyncio.to_thread(input, "   Choice > ")
+        cmd = choice.strip()
+        if cmd.lower() == "q":
+            break
+        try:
+            prompt_loader.reload()
+            await run_audit_pass(cmd, guardian, l1_bridge, planner, navigator)
+        except Exception as err:
+            print(f"\n❌ [Audit Pass Error — Browser Kept Open for Inspection]: {err}")
 
-        guardian = Layer3StateGuardian(page)
-        planner = SurfacePlannerAgent(prompt_loader)
-        navigator = ReactiveSubGoalNavigatorAgent(guardian, prompt_loader)
-
-        initial_cards = await guardian.discover_cards()
-        print(
-            f"\n🔍 Discovered {len(initial_cards)} Initial Component Card(s): "
-            f"{[c['title'] for c in initial_cards]}"
-        )
-
-        await wake_downstream_wave1_cards(guardian)
-        all_cards = await guardian.discover_cards()
-        print(
-            f"🔍 Total Active Component Card(s) After Wavefront Wake-Up: "
-            f"{len(all_cards)} -> {[c['title'] for c in all_cards]}"
-        )
-
-        full_report = []
-
-        for card in all_cards:
-            card_uid = card["card_uid"]
-            title = card["title"]
-            scene = await guardian.get_card_scene_graph(card_uid)
-            tooltips = await guardian.sweep_top_bar_tooltips(card_uid)
-            plan = planner.create_plan(card, scene, tooltips)
-
-            print("\n" + "━" * 104)
-            print(
-                f"📦 COMPONENT: '{title}' ({card['tag']}) | "
-                f"Grid={card['has_grid']} | Chart={card['has_chart']} | "
-                f"VisibleRows={plan.total_visible_rows} | Columns={plan.total_columns}"
-            )
-            if tooltips:
-                print(f"   🏷️  TOP_BAR Tooltips: {list(tooltips.values())}")
-            print(
-                f"   🧠 [Agent 3A Plan]: Scheduled {len(plan.goals)} Goal(s) | "
-                f"Representative Filter Columns={plan.selected_filter_columns} | "
-                f"PaginationDetected={plan.pagination_detected} ('{plan.bottom_bar_summary}')"
-            )
-            for g in plan.goals:
-                if g.goal_type == "COLUMN_FILTER_LIFECYCLE":
-                    print(
-                        f"      • Filter Goal [{g.column_name} ({g.datatype})] -> "
-                        f"Sample-Derived Cond1='{g.test_value_1}', Cond2='{g.test_value_2}'"
-                    )
-            print("━" * 104)
-
-            card_traces = []
-            for goal in plan.goals:
-                trace = await navigator.execute_goal(card_uid, goal, tooltips)
-                card_traces.append(trace)
-
-            full_report.append(
-                {
-                    "card": card,
-                    "plan": plan.model_dump(),
-                    "traces": card_traces,
-                }
-            )
-
-        out_dir = Path("harvester_outputs") / f"stage1_v6_{datetime.now().strftime('%H%M%S')}"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_file = out_dir / "stage1_v6_multi_agent_report.json"
-        out_file.write_text(json.dumps(full_report, indent=2), encoding="utf-8")
-        print(f"\n✅ Saved v6.0 Multi-Agent Report -> {out_file}")
-        await browser.close()
+    await browser.close()
+    await p.stop()
 
 
 if __name__ == "__main__":

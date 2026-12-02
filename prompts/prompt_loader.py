@@ -1,29 +1,33 @@
-import os
+# FILE: prompts/prompt_loader.py
 from pathlib import Path
 from typing import Any, Dict
 import yaml
 
 
 class Layer3PromptLoader:
-    """Loads externalized YAML/Markdown prompts and playbooks so prompts never live in Python code."""
+    """
+    Loads externalized agent prompts and domain playbooks from `prompts/layer3_agent_prompts.yaml`.
+    """
 
-    def __init__(self, prompt_file: str = "prompts/layer3_agent_prompts.yaml"):
-        self.prompt_path = Path(prompt_file)
-        self._data: Dict[str, Any] = {}
+    def __init__(self, yaml_path: str = "prompts/layer3_agent_prompts.yaml"):
+        self.yaml_path = Path(yaml_path)
+        self._cache: Dict[str, Any] = {}
         self.reload()
 
     def reload(self) -> None:
-        if self.prompt_path.exists():
-            with open(self.prompt_path, "r", encoding="utf-8") as f:
-                self._data = yaml.safe_load(f) or {}
-        else:
-            self._data = {}
+        if not self.yaml_path.exists():
+            self._cache = {}
+            return
+        with self.yaml_path.open("r", encoding="utf-8") as f:
+            self._cache = yaml.safe_load(f) or {}
 
-    @property
-    def domain_playbooks(self) -> str:
-        return str(self._data.get("domain_knowledge_playbooks", "")).strip()
+    def get_domain_playbooks(self) -> str:
+        return str(self._cache.get("domain_knowledge_playbooks", ""))
 
-    def get_agent_system_prompt(self, agent_key: str) -> str:
-        section = self._data.get(agent_key, {})
-        base = str(section.get("system_prompt", "")).strip()
-        return f"{base}\n\n{self.domain_playbooks}".strip()
+    def get_agent_prompt(self, agent_key: str, field: str = "system_prompt") -> str:
+        section = self._cache.get(agent_key, {})
+        if isinstance(section, dict):
+            return str(section.get(field, ""))
+        return ""
+
+
