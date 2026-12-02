@@ -1,0 +1,147 @@
+{
+  "plan_id": "universal_demand_analysis_v2",
+  "tier": "UNIVERSAL_DA",
+  "target_name": "Universal Demand Analysis UI Playbook",
+  "description": "Shared declarative exploration playbook across Demand Analysis SPA deployments. Zero hardcoded assumptions.",
+  "domain_keywords": [
+    "Hierarchy",
+    "Attribute",
+    "Demand Plan",
+    "Forecast",
+    "Override",
+    "Actuals",
+    "SKU",
+    "Time Series",
+    "FVA",
+    "Export",
+    "Alerts",
+    "Saved Filters"
+  ],
+  "ignored_boilerplate_keywords": [
+    "Zebra.com",
+    "Terms & Condition",
+    "Legal Notice",
+    "Privacy",
+    "Logout",
+    "RH"
+  ],
+  "exploration_steps": [
+    {
+      "step_order": 1,
+      "phase_id": "step_1_navigation_and_persistent_containers",
+      "phase_archetype": "NAVIGATION_AND_PERSISTENT_CONTAINERS",
+      "title": "Discover Workspace Navigation & Persistent Containers",
+      "directive": "Visually and structurally identify all top-level navigation tabs/views and any persistent global containers (e.g. filter panels, module switchers) present on the screen. Never assume a container exists if it is not visible on the UI.",
+      "target_section_ids": [
+        "persistent_filter_container",
+        "top_navigation_bar"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 2,
+      "phase_id": "step_2_persistent_container_hierarchy",
+      "phase_archetype": "CONTAINER_HIERARCHY_DEEP_DIVE",
+      "title": "Explore Persistent Container Subtrees & Local/Global Popovers",
+      "directive": "For each persistent container identified in Step 1 (if any exist on the application), lock onto its containerUid and probe its expandable sections, local dropdowns, and global preset popovers according to blast radius.",
+      "target_section_ids": [
+        "persistent_filter_container"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 3,
+      "phase_id": "step_3_screen_components_and_controls",
+      "phase_archetype": "SCREEN_COMPONENT_AND_CONTROL_EXPLORATION",
+      "title": "Per-Screen Component Segmentation, Measures & Nested Control Trees",
+      "directive": "On each discovered screen/tab, segment visible component cards, snap each to its live DOM containerUid, sweep virtualized scrollbars, catalog measures, and probe controls (classifying any spawned popovers as GLOBAL_OR_MUTATIVE vs. LOCAL_SECTION_OR_CONTROL).",
+      "target_section_ids": [
+        "master_and_metric_grids",
+        "visual_chart_panels"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 4,
+      "phase_id": "step_4_causal_downstream_triggers",
+      "phase_archetype": "CAUSAL_DOWNSTREAM_TRIGGER_HUNT",
+      "title": "Causal Downstream Trigger Verification & Watch-and-Replicate",
+      "directive": "Execute candidate causal triggers (such as row selection, drill-downs, or filter apply) to mount downstream detail components. Escalate to HITL Watch-and-Replicate if autonomous triggers do not mount expected downstream views.",
+      "target_section_ids": [
+        "master_and_metric_grids",
+        "downstream_detail_views"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": true
+    }
+  ],
+  "section_hints": [
+    {
+      "section_id": "persistent_filter_container",
+      "section_name": "Global or Persistent Filter Container",
+      "expected_location_or_tab": "global",
+      "scope_type": "GLOBAL_PERSISTENT",
+      "expected_features": [
+        "Saved Filter Preset switcher",
+        "Search In selector",
+        "Expandable Hierarchy/Attribute accordions",
+        "Reset & Apply controls"
+      ],
+      "known_trigger_actions": [
+        "Click accordion header or expand icon to reveal child levels",
+        "Click child level to open local option popover"
+      ],
+      "mutative_action_keywords": [
+        "reset",
+        "apply filters",
+        "apply",
+        "save",
+        "delete",
+        "clear all"
+      ],
+      "watch_out_for": [
+        "Saved Filter preset dropdowns have GLOBAL_OR_MUTATIVE blast radius: catalog visible preset names and dismiss immediately without clicking presets.",
+        "Local hierarchy/attribute option lists have LOCAL_SECTION_OR_CONTROL blast radius: attach options under Section -> Trigger -> Popover and collapse after sampling."
+      ]
+    },
+    {
+      "section_id": "master_and_metric_grids",
+      "section_name": "Master Hierarchy & Time-Series Metric Grids",
+      "expected_location_or_tab": "any",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Pinned hierarchy columns",
+        "Virtualized horizontal time-series columns",
+        "Column menu/chooser",
+        "Pagination & Multi-Select controls"
+      ],
+      "known_trigger_actions": [
+        "Select row checkbox/radio or double-click cell to mount downstream detail panels",
+        "Open column header menu for sort/filter options"
+      ],
+      "mutative_action_keywords": [
+        "save",
+        "submit",
+        "export",
+        "delete",
+        "commit",
+        "override"
+      ],
+      "watch_out_for": [
+        "Always sweep horizontal scrollbars inside containerUid to capture virtualized ag-Grid columns."
+      ]
+    }
+  ],
+  "preprocessed_application_context": {},
+  "auto_evolved_discoveries": {
+    "discovered_tabs": [],
+    "discovered_filter_hierarchies": {},
+    "discovered_screen_components": {},
+    "verified_causal_triggers": [],
+    "supervisor_learned_rules": [],
+    "evolution_changelog": []
+  }
+}

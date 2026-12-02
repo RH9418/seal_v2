@@ -1,0 +1,441 @@
+
+{
+  "kb_id": "universal_workcloud_demand_analysis_knowledge_base",
+  "version": "5.0.0",
+  "design_principle": "100% Client-Agnostic, Schema-Agnostic, Label-Agnostic & Feature-Extensible Master Behavioral Ontology for Enterprise Demand Analysis (DA) Single Page Applications. Zero client names, zero hardcoded hierarchy level names, zero hardcoded column or measure names. Drives the LangGraph Reasoning Agent, the Ring 0-4 Spatial & GraphQL Network Delta Engine, and the Universal Compositional Action-DSL Virtual Machine (VM).",
+
+  "0_universal_spatial_and_network_delta_rings": {
+    "RING_0_SELF_MUTATION": {
+      "definition": "Visual or DOM state mutation confined strictly to the actuated control's own bounding box (e.g., checkbox checked, toggle flipped, text typed) with zero intra-section, inter-section, or GraphQL network activity.",
+      "archetype": "STAGED_INPUT_MUTATION",
+      "required_agent_followup": "Mark parent section as holding uncommitted staged state; locate and actuate the section's Commit/Apply trigger to observe Ring 3 (Inter-Section) and Ring 4 (GraphQL Network) propagation."
+    },
+    "RING_1_INTRA_SECTION_DISCLOSURE": {
+      "definition": "New DOM controls or layout changes occur strictly within the origin section's bounding box (e.g., accordion expansion, dual-condition filter reveal, inline parent-to-child metric tree expansion) without mutating other sections.",
+      "archetype": "INTRA_SECTION_DISCLOSURE",
+      "required_agent_followup": "Register newly revealed child controls in the Canonical ControlRegistry with the actuated control appended to their dom_containment_ancestors."
+    },
+    "RING_2_TRANSIENT_OVERLAY_SPAWN": {
+      "definition": "A floating modal dialog, context menu, dropdown checklist, or calendar date-picker mounts above the workspace viewport.",
+      "archetype": "TRANSIENT_OVERLAY_SPAWN",
+      "required_agent_followup": "Audit interactive controls inside the overlay, classify transient options vs. persistent triggers, and dismiss cleanly via Close/Cancel or Escape."
+    },
+    "RING_3_INTER_SECTION_CASCADE": {
+      "definition": "Actuating a control in Section A causes DOM mutations, data reloads, or newly mounted cards/controls in Section B != Section A.",
+      "archetype": "INTER_SECTION_COMMIT_OR_CASCADE",
+      "required_agent_followup": "Bind the current active causal spine as the causal_birth_trace for all newly mounted sections and controls; enqueue new controls into the Backward-Sliced Frontier Queue."
+    },
+    "RING_4_GRAPHQL_NETWORK_TELEMETRY": {
+      "definition": "One or more asynchronous GraphQL / JSON API requests fire and resolve in response to the actuation.",
+      "archetype": "NETWORK_DATA_SYNCHRONIZATION",
+      "required_agent_followup": "Map each GraphQL request/response payload to its consuming UI section(s) via entity, column, metric, time-bucket, and pagination fingerprinting to prove grid reloads, shared chart/grid query lineage, and complex filter impact scope."
+    }
+  },
+
+  "1_universal_browser_physics_primitives_dsl": {
+    "architectural_rule": "The Mechanical Actuator VM NEVER branches on hardcoded feature names. Every known or future UI feature (e.g., Fullscreen toggle, Pin/Unpin column, Multi-Sort, Override Modal, Surrogate Cloning, Chart-to-Grid Cross-Highlighting, or any newly deployed control) is expressed by the Reasoning Agent as a compositional sequence of the 8 Universal Physics Primitives below.",
+    "primitives": {
+      "ACTIVATE": "Resolves DOMSearchDescriptor -> unwraps hidden opacity:0 wrappers -> scrolls into view -> executes left click (or double-click if modifier='DOUBLE') -> waits for quiescence -> computes CausalDelta (detecting new sections, modals, fullscreen/geometry expansion, enabled buttons, GraphQL payloads, or data mutations).",
+      "CONTEXT_ACTIVATE": "Resolves DOMSearchDescriptor -> executes right-click (contextmenu) -> scrolls any revealed popup menu container to de-virtualize all options -> computes CausalDelta.",
+      "HOVER_AND_ACTIVATE": "Hovers over secondary_hover_or_commit_search (to reveal hover-only affordances such as column filter icons, hamburger menus, or chart tooltips), then activates target_search -> computes CausalDelta.",
+      "SET_VALUE": "Resolves input/textarea/select/checkbox/radio/toggle target -> types text, selects dropdown option, or sets boolean checked state -> optionally presses Enter -> computes CausalDelta.",
+      "RECURSIVE_EXPAND_SWEEP": "Discovers all expandable hierarchy/accordion/tree nodes inside the target scope, expands each node sequentially, snapshots revealed child controls/rows, and records multi-hop ancestor reachability chains.",
+      "HORIZONTAL_COLUMN_SWEEP": "Scrolls a virtualized grid viewport horizontally from 0 to scrollWidth, de-virtualizing all columns and executing column header / filter modal audits.",
+      "INSPECT_ACTIVE_OVERLAY": "Non-destructively harvests all interactive controls, form fields, option lists, enabled/disabled states, and validation messages inside any currently open modal, popover, or context menu.",
+      "REVERT_OR_CLOSE": "Restores pre-probe baseline state by clicking Cancel/Close/Reset, pressing Escape, or re-clicking a stateful toggle (such as exiting Fullscreen mode or collapsing an expanded card) and verifying restoration via CausalDelta."
+    }
+  },
+
+  "2_exhaustive_behavioral_mechanics_by_domain": {
+
+    "DOMAIN_01_AUTH_LAUNCHER_AND_TOP_LEVEL_NAVIGATION": {
+      "application_launcher_and_default_landing": [
+        "Signing in with valid credentials opens the application launcher / welcome portal; selecting the Demand Analysis / Demand Planning module loads the default landing tab without console errors, blank screens, or infinite loading spinners.",
+        "If a user has designated a saved filter profile as 'Default Filter', that filter profile is automatically applied upon initial login and workspace load."
+      ],
+      "top_navigation_bar_and_workbook_switcher": [
+        "Top navigation bar contains a Module/Workbook Switcher dropdown (which switches between planning workbooks such as Demand Review, New Item Cloning, Digital Review, etc.) and top-level Workspace Tabs.",
+        "Clicking any workspace tab highlights the active tab indicator and transitions the main workspace view while strictly preserving the currently committed Global Filter selections and Active Context Summary Pills.",
+        "Tab Action Quirk: Certain top-level tabs (such as an 'Export' tab) may either route to a dedicated Export configuration view OR trigger an immediate export modal/download depending on client configuration."
+      ],
+      "loading_state_and_session_resilience": [
+        "While background queries execute after tab switches, filter commits, or row selections, visual loading indicators (spinners/skeletons/overlays) display and block conflicting concurrent clicks until data fetch completes.",
+        "Session / Token Timeout Resilience: Applications must not throw unhandled errors during active planning sessions due to premature token expiry."
+      ]
+    },
+
+    "DOMAIN_02_GLOBAL_FILTER_SIDEBAR_WATERFALLS_AND_CASCADING_SCOPE": {
+      "sidebar_toggle_and_unapplied_state_retention": [
+        "Clicking the filter toggle icon (funnel icon) in the top-left Active Context Pill Bar smoothly slides open the Global Filter sidebar on the left; clicking it again collapses the sidebar and restores full workspace width.",
+        "Opening or closing the Global Filter sidebar NEVER mutates active selections or triggers grid reloads.",
+        "Unapplied Selection Retention: If a user checks or unchecks options inside the Global Filter panel and closes the panel (or switches tabs) WITHOUT clicking 'Apply Filters', the pending checkbox selections are preserved inside the panel when reopened, while the workspace grids continue displaying the last committed state."
+      ],
+      "stateful_dimension_tabs_and_multi_level_waterfalls": [
+        "The Global Filter sidebar may contain 1..M stateful dimension switcher tabs (e.g., Product, Location, User/Planner, Channel) or a unified tree depending on client configuration. Switching dimension tabs preserves staged selections across all tabs.",
+        "Each dimension contains expandable Level-1 sections (typically 'Hierarchy' and 'Attribute'), which expand to reveal Level-2 sub-accordions representing ordered domain levels (e.g., Level 1 -> Level 2 -> ... -> Leaf Level, or categorical Attributes).",
+        "Expanding a Level-2 sub-accordion (or parent tree node) reveals Level-3 option checklists with 'Select All', a local search input (for high-cardinality lists), option checkboxes, and an inline 'N selected' counter badge in the sub-accordion header."
+      ],
+      "parent_child_checkbox_inheritance_and_indeterminate_states": [
+        "In hierarchical tree filters, checking a parent node automatically checks all nested child and descendant checkboxes beneath it.",
+        "Unchecking one or more (but not all) child nodes beneath a checked parent automatically transitions the parent checkbox to an 'indeterminate' (partial) visual state.",
+        "Re-checking all children restores the parent checkbox to fully checked; unchecking the parent unchecks 100% of its nested descendants."
+      ],
+      "cascading_waterfall_scoping_laws": [
+        "Intra-Hierarchy Top-Down Scoping: Selecting one or more items at a higher Hierarchy level dynamically filters the available options in all lower Hierarchy levels to display ONLY descendants belonging to the selected parent(s). Clearing the parent selection restores the full child list.",
+        "Hierarchy-to-Attribute Cross-Scoping: Selecting items in the 'Hierarchy' section dynamically narrows the selectable values inside the 'Attribute' section so only attribute values relevant to the selected hierarchy cohort are listed.",
+        "Attribute-to-Attribute Cross-Scoping: Selecting values in one Attribute sub-accordion filters the available values in sibling Attribute sub-accordions to valid intersections."
+      ],
+      "deferred_batch_commit_split_apply_and_reset": [
+        "Deferred Execution Law: Checking/unchecking hierarchy or attribute options, expanding accordions, or searching inside the Global Filter panel NEVER triggers background grid queries until 'Apply Filters' is explicitly clicked.",
+        "Split-Button Apply & Cross-Tab Routing: Clicking the primary 'Apply Filters' button commits selections to the current tab (and globally across tabs). Clicking the adjacent Split Caret ('▾' / '^') opens a list of all other workspace tabs (excluding the currently active tab), allowing the user to commit the staged filters AND navigate directly to the chosen tab in a single click.",
+        "Post-Apply Active Toolbar Actions: Committing filters may mount contextual action links in the Active Filter Summary Pill Bar (such as 'View Filter Summary' to open a read-only modal summarizing active selections, and 'Reapply Filters' to re-execute the committed filter set).",
+        "Global Reset Law: Clicking 'Reset' in the Global Filter footer immediately clears all hierarchy and attribute selections back to baseline ('All'), clears search inputs and selection badges, resets all Active Context Summary Pills to 'All', collapses any active intra-grid hierarchy drill-downs back to root grain, and reloads workspace grids to their default unfiltered totals.",
+        "Zero-Match Empty State: If a user applies a combination of Global Hierarchy, Attribute, or Complex filters that yields 0 matching records, all grids display a clean 'No Rows To Show' / 'No Data Available' empty state with record count = 0 and disabled pagination, without layout corruption or console errors. Applying a valid filter afterward recovers normally without a browser refresh."
+      ]
+    },
+
+    "DOMAIN_03_GLOBAL_FILTER_SEARCH_MATCH_LIST_AND_RETAIN_SELECTION": {
+      "search_in_all_vs_targeted_level": [
+        "With 'Search In' set to 'All', typing a keyword and pressing Enter filters the hierarchy/attribute tree to isolate and highlight matching nodes across ALL levels while keeping parent path nodes visible for context. Existing checked selections are not lost.",
+        "With 'Search In' set to a specific level (e.g., Leaf SKU/Item level or a specific hierarchy level), keyword search strictly restricts matches to nodes at that exact level, ignoring matching text at higher or lower levels.",
+        "Clearing the search input dismisses the search filter and restores the full hierarchy tree without unchecking or losing any previously selected items."
+      ],
+      "match_list_bulk_id_paste": [
+        "Toggling 'Match List' to ON allows pasting a bulk list of space-, comma-, or newline-separated entity IDs/codes into the search box and pressing Enter.",
+        "The application automatically parses the list, locates all matching items in the hierarchy, checks their checkboxes simultaneously, and updates the 'N selected' counter to equal the number of valid matched IDs. Non-existent IDs in the pasted list are ignored gracefully without errors."
+      ],
+      "retain_previous_selection_accumulation": [
+        "When 'Retain Previous Selection' is CHECKED (enabled), performing a subsequent search and selecting additional items preserves all previously checked items alongside the newly selected items (union of selections).",
+        "When 'Retain Previous Selection' is UNCHECKED (disabled), performing a new selection replaces prior search selections."
+      ]
+    },
+
+    "DOMAIN_04_SAVED_FILTER_PRESETS_BOOKMARKS_AND_DEFAULT_PROFILE": {
+      "save_load_overwrite_default_and_delete": [
+        "Save New Profile: Clicking the Save (diskette) icon in the Global Filter header opens the Save Filter Modal containing a required Preset Name input, a 'Default Filter' toggle/checkbox, 'Cancel', and 'Save'. Saving adds the named profile to the Saved Filters / Bookmark list.",
+        "Bookmark Retrieval: Clicking the Bookmark / View icon opens the list of saved filter profiles. Selecting a profile and applying it restores the exact saved checkbox states across all dimensions/attributes, updates the Active Context Pills, and refreshes all workspace grids.",
+        "Edit & Overwrite In-Place: Modifying filter selections while a saved profile is active and saving under the same name (or clicking Edit -> Save in the Saved Filters manager) updates the existing profile in-place without creating a duplicate entry.",
+        "Default Filter Persistence: Enabling the 'Default Filter' switch on a saved profile designates it as the user's baseline filter. Logging out and logging back in (or opening a new session) automatically loads and applies that default profile.",
+        "Delete Profile: Deleting a saved profile from the Bookmark manager permanently removes it from the list (persisting across page refreshes) without altering or reloading the data currently displayed on screen."
+      ]
+    },
+
+    "DOMAIN_05_AGGREGATE_VALUES_MODE_AND_UNAGGREGATED_PILL_STEPPING": {
+      "checked_aggregation_consolidation": [
+        "When 'Aggregate Values' is CHECKED (default) and multiple entities {e_1, ..., e_m} are selected and applied in a Global Filter dimension: (a) downstream workspace grids and charts mathematically sum additive measures across all selected entities into a single consolidated cohort view, and (b) the Active Context Pill displays the first entity at the lowest selected hierarchy level followed by '+ (m - 1)' (with a popover/dropdown listing all m selected entities).",
+        "Note on Per-Dimension Independence: When multiple dimensions exist (e.g., Product and Location), 'Aggregate Values' state is respected per dimension."
+      ],
+      "unchecked_individual_entity_scrolling_law_08": [
+        "When 'Aggregate Values' is UNCHECKED (deselected) and multiple entities {e_1, ..., e_m} (m >= 2) are selected in any hierarchy level (from top-level groups down to granular styles/items or locations) and applied:",
+        "1. The workspace isolates and displays unaggregated metrics for a SINGLE entity e_i at a time (starting with e_1), never a combined sum.",
+        "2. The Active Context Summary Pill Bar dynamically renders Left ('<') and Right ('>') stepping chevron arrows (or an interactive breadcrumb selector) inside the dimension pill.",
+        "3. Clicking '>' or '<' steps sequentially through {e_1, ..., e_m} and reloads the active tab's grids and charts for the newly focused entity.",
+        "4. This individual entity scrolling behavior persists across ALL workspace tabs (Alerts, Forecast Analysis, Detail tabs, Export, FVA)."
+      ]
+    },
+
+    "DOMAIN_06_DATA_GRID_COLUMNS_SORTING_PINNING_EXPORT_AND_PREFERENCES": {
+      "three_state_sort_and_shift_multi_sort": [
+        "Single-Column Sort Cycle: Clicking (or double-clicking) a column header label cycles through Ascending sort (up arrow) -> Descending sort (down arrow) -> Unsorted / Default order (sort arrow removed).",
+        "Datatype-Aware Global Sort: Sorting applies globally across all pages (not just the visible page slice) and resets pagination to Page 1. String columns sort alphabetically (A-Z / Z-A); Numeric and Percentage columns (including negative values and '%' suffixes like '-40.04 %') sort strictly by numeric value, never lexicographically as strings. Each row moves as an atomic unit.",
+        "Multi-Column Sort (Shift + Click): Sorting a primary column and then clicking a second column header while holding the SHIFT key applies multi-column sorting, rendering '1' and '2' sort priority badges on the respective column headers."
+      ],
+      "column_header_right_click_menu_and_pinning": [
+        "Right-clicking any grid column header (or clicking its 3-line hamburger menu) opens the Column Header Context Menu exposing: 'Pin Column' ('Pin Left', 'Pin Right', 'No Pin'), 'Autosize This Column', 'Autosize All Columns', 'Un-Group All' (when grouped), 'Choose Columns', and 'Reset Columns'.",
+        "Pinning Physics: Selecting 'Pin Column -> Pin Left' moves the column into the `.ag-pinned-left-header` / `.ag-pinned-left-cols-container` zone (fixed during horizontal scroll). 'Pin Right' moves it to the pinned-right zone. 'No Pin' returns it to the center scrollable viewport.",
+        "Autosize & Reset: 'Autosize This Column' resizes only that column to fit its header and cell contents; 'Autosize All Columns' resizes all visible columns; 'Reset Columns' restores default widths, order, visibility, and pin states."
+      ],
+      "columns_chooser_reordering_and_preferences": [
+        "Clicking the blue 'Columns' toolbar button opens the Column Chooser popover containing a real-time search input, checkboxes for all available measures, and drag-handle (hand/dots) icons.",
+        "Searching inside the Column Chooser filters the checklist labels in real time without hiding non-matching columns from the grid itself; clearing the search box restores the full checklist.",
+        "Unchecking a measure column immediately removes it from the grid DOM; re-checking restores it to its original position with identical data. Unchecking ALL measure columns leaves only the pinned-left identifier column visible (or displays 'No Rows To Show' on rank-only grids) without layout breakage or changing the 'Showing X out of Y' row count.",
+        "Columns can be reordered either by dragging a column header directly left/right in the grid OR by dragging the hand/dots icon inside the Column Chooser list. Cell values always move atomically with their header.",
+        "Preferences Persistence: Clicking the Preferences (sliders/hamburger) icon exposes 'Save Preference' and 'Reset Preference'. 'Save Preference' persists custom column visibility, column order, widths, and sort state across page refreshes, tab switches, and re-logins, and restricts grid Excel/CSV exports to only the visible saved columns. 'Reset Preference' immediately discards saved customizations and restores the system default layout."
+      ],
+      "grid_level_excel_csv_export": [
+        "Clicking the Export / Download icon on any grid toolbar downloads an Excel (`.xlsx`) or CSV (`.csv`) file of the current grid view without navigating away from the page.",
+        "Export Fidelity Law: The downloaded file's headers, column order, row count, and formatted values strictly match the current grid state—respecting active Global Filters, Complex Filters, active Column Filters, sorting, and hidden/visible column preferences."
+      ],
+      "pagination_and_rows_per_page": [
+        "Grid footers display 'Showing X out of Y' (or 'X to Y of Z' / 'X rows out of Y'), page navigation controls ('First |<', 'Previous <', page numbers '1, 2, ..., N' or custom page number input box, 'Next >', 'Last >|'), and 'Rows per page' / 'Page Size' dropdown ('10 / 20 / 50 / 100').",
+        "Changing 'Rows per page' / 'Page Size' from K_1 to K_2 updates the visible row slice, resets to Page 1, and recalculates total pages as ceil(Y / K_2) while keeping the total record count Y invariant.",
+        "On Page 1, 'First' and 'Previous' buttons are disabled; on the last page, 'Next' and 'Last' buttons are disabled. Paging preserves active sort and column filters with zero duplicate or skipped rows across page boundaries."
+      ]
+    },
+
+    "DOMAIN_07_COLUMN_FILTER_MODAL_AND_DUAL_CONDITION_ALGEBRA": {
+      "operator_ground_truth_and_input_visibility": [
+        "Clicking the funnel icon on a column header opens the Column Filter Popover anchored to that column without sorting the column.",
+        "Available operators depend on column datatype: String/Identifier columns expose 'Contains', 'Does not contain', 'Equals', 'Does not equal', 'Begins with' / 'Starts with', 'Ends with', 'Blank', 'Not blank'; Numeric/Percentage columns expose 'Equals', 'Does not equal', 'Greater than', 'Greater than or equal to', 'Less than', 'Less than or equal to', 'Between', 'Blank', 'Not blank'; Date columns expose 'Equals', 'Does not equal', 'Before', 'After', 'Between', 'Blank', 'Not blank'. (Some hybrid identifier columns expose the union of string and numeric operators).",
+        "Input Arity Physics: Selecting 'Blank' or 'Not blank' hides the value input box (0 inputs required). Selecting 'Between' dynamically renders TWO value input boxes ('From' and 'To', inclusive bounds). All other operators render 1 value input box."
+      ],
+      "dual_condition_and_or_combinatorics": [
+        "Progressive Disclosure of Dual Condition: The second condition (logical join radio buttons 'AND' / 'OR' plus the second operator dropdown and second value input) is dynamically rendered ONLY AFTER populating the first condition's operator and filter value.",
+        "AND Conjunction: Only rows satisfying BOTH Condition 1 AND Condition 2 remain visible. Mutually exclusive AND conditions (e.g., `Equals X AND Equals Y`, `Blank AND Not blank`, `Greater than 80 AND Less than 20`) deterministically yield 0 rows and display 'No Rows To Show' without error.",
+        "OR Disjunction: Rows satisfying EITHER Condition 1 OR Condition 2 remain visible. Complementary tautological OR conditions (e.g., `Equals X OR Does not equal X`, `Blank OR Not blank`, `Does not equal X OR Does not equal Y` where X != Y) return 100% of unfiltered baseline rows.",
+        "Cross-Column Filter Intersection: Applying column filters on multiple columns simultaneously filters the grid to the logical intersection (AND) of all active column filters."
+      ],
+      "active_filter_indicators_and_clear_vs_reset": [
+        "When a column filter is applied via 'Apply', that column's funnel icon turns blue (and gains `.ag-header-cell-filtered` / `.ag-filter-active`), 'Showing X out of Y' updates to the filtered count, and pagination resets to Page 1. Unfiltered columns keep grey funnel icons.",
+        "Clicking 'Reset' (or 'Clear' where configured to auto-reset) removes the filter from the column, restores the funnel icon to grey, and restores the unfiltered row count without affecting filters on other columns."
+      ]
+    },
+
+    "DOMAIN_08_HIERARCHY_DRILL_UP_DOWN_ACROSS_AND_MULTI_SELECT": {
+      "intra_grid_drill_down_and_drill_up": [
+        "Two Equivalent Drill-Down Triggers: Planners can drill down one hierarchy level inside an entity grid EITHER by right-clicking an anchor dimension cell (pinned leftmost column) and selecting 'Drill-down' OR by double-clicking directly on the entity cell.",
+        "Drilling down replaces the grid rows with the child entities belonging to the clicked parent (whose codes/labels correspond to that parent), resets pagination to Page 1, updates 'Showing X out of Y' to the child count, and mounts/updates the clickable Breadcrumb trail above the grid (e.g., `All <Dimension> / <Parent_Level_1> / <Parent_Level_2>`).",
+        "Three Equivalent Drill-Up Triggers: Planners can drill back up to a parent/root level by (a) right-clicking a child row and selecting 'Drill-up', (b) clicking a parent or 'All <Dimension>' link in the grid's breadcrumb trail, or (c) clicking 'Reset'.",
+        "Leaf-Level Drill Guard: At the lowest leaf grain of a hierarchy (e.g., individual SKU or Store where count == 1), 'Drill-down' is disabled (or absent), while 'Drill-up' (if drilled) and 'Drill-across' remain available.",
+        "Alert Progress Rollup on Drill: In grids with inline row review statuses ('Not started' / 'Started', 'In progress', 'Completed'), drilling down from a 'Not started' parent category to a child item, marking the child 'In progress', and drilling back up automatically updates the parent category's status to 'In progress'."
+      ],
+      "single_vs_multi_select_mode_and_downstream_sync": [
+        "Single-Select Mode (Default, 'Multi Select' toggle OFF): Pinned-left row selectors render as radio buttons (or single-select checkboxes). Selecting a row at ANY hierarchy depth (Root, Intermediate, or Leaf) either immediately triggers loading indicators (Auto-Apply mode) or stages the selection for the card's local 'Apply' button (Deferred Apply/Reset mode), populating/updating all dependent downstream sections (Secondary Location Grid, Promo Details, Complex Filter, Time-Series Chart, Temporal Summary Matrix) for that exact entity and hierarchy grain.",
+        "Multi-Select Mode ('Multi Select' toggle ON): Toggling 'Multi Select' ON converts row selectors to multi-select checkboxes, allowing the planner to select multiple rows simultaneously and click the grid-local 'Apply' button (or Reset to clear). Downstream charts and temporal matrices then load the combined/aggregated values of all selected rows. Toggling 'Multi Select' OFF returns the grid to single selection."
+      ],
+      "cross_tab_drill_across_and_roundtrip_preservation": [
+        "Right-clicking a single row (or a multi-selected group of rows) on the pinned-left anchor dimension column exposes cross-tab 'Drill-across' targets below the intra-grid drill options, listing the other workspace tabs.",
+        "Selecting a target tab navigates to that tab pre-filtered to the right-clicked entity (or combined multi-selected entities) and updates the Active Context Pill accordingly.",
+        "Roundtrip State Preservation Law: Navigating back to the originating tab after a Drill-Across preserves the originating tab's exact page number, active filters, hierarchy drill depth, collapsed/expanded measure states, and row selection(s).",
+        "Context-Menu Export Quirk: Selecting 'Export' from a row's right-click context menu either directly downloads an Excel/CSV file scoped strictly to the selected row(s) without leaving the current tab OR routes to the Export tab pre-scoped to that selection."
+      ]
+    },
+
+    "DOMAIN_09_DOWNSTREAM_LOCATION_GRID_AND_SUMMARY_TOTALS_RECONCILIATION": {
+      "collapsible_secondary_location_grid": [
+        "On exception/alert workbenches, selecting a master entity row (and clicking Apply if card-level deferred apply is active) mounts a downstream Location / Channel grid (often collapsed by default behind a 'Show All Locations' / card header chevron toggle).",
+        "Expanding the Location card lists all locations/channels associated with the selected product, where the unfiltered pagination total equals the upstream row's Location/Store Count (`LAW_01`). Collapsing the card hides the grid body without mutating downstream charts or matrices.",
+        "Checking/unchecking specific location checkboxes inside the Location grid and clicking its local 'Apply' button dynamically re-scopes the Time-Series Chart and Temporal Matrix to equal the sum of only the checked locations."
+      ],
+      "collapsible_summary_totals_grid_reconciliation": [
+        "On detail workbenches (e.g., Product/PLN Details, Store Details, Promo Details), a collapsible 'Forecast Total' / 'Product Total' / 'Location Total' summary grid mounts above the granular entity grid (collapsed by default).",
+        "Strict Additive Reconciliation Law: Expanding the Total grid displays aggregate columns (e.g., Demand Plan, AI/System Total Forecast, Base Forecast, Promo Forecast, Overrides, LY Actuals). For every measure and every selected date range or filter slice, the value in the Total grid MUST equal the exact mathematical sum of that measure across all filtered granular rows in the entity grid below it—and must never include out-of-scope records outside the active Global Filter or 'Select All' scope."
+      ]
+    },
+
+    "DOMAIN_10_LOCAL_AND_COMPLEX_FILTER_PANELS": {
+      "alert_type_filter_and_threshold_invariants": [
+        "Selecting a specific Alert Type (e.g., Under Bias, Over Bias, WAPE/MAPE, Stability, PVA, SSIS) and applying filters restricts the grid to only entities breaching that alert's configured threshold:",
+        "  • Under Bias: 100% of displayed rows have strictly negative Bias values (< 0%, below negative threshold -T_bias) and non-empty unit diff.",
+        "  • Over Bias: 100% of displayed rows have strictly positive Bias values (> 0%, above positive threshold +T_bias) and non-empty unit diff.",
+        "  • WAPE / MAPE: 100% of displayed rows have non-blank error values >= the configured error threshold T_error, sorted worst-errors-first or prioritized by volume/Pareto class.",
+        "  • Stability: 100% of displayed rows have non-blank values in both percentage Stability and unit Stability Diff exceeding both configured percentage (Y%) and unit (Z units) cycle-over-cycle fluctuation limits."
+      ],
+      "complex_filter_time_horizons_date_pickers_and_slicers": [
+        "Complex Filter Card Mechanics: Contains single-select or multi-select dropdowns (with optional in-dropdown search bars for high-cardinality lists), optional Calendar Date-Range modal pickers (to choose specific start and end dates), optional card expand/collapse chevrons, optional Preferences (Save/Reset), and either Automatic Apply on selection or explicit 'Apply' / 'Reset' buttons.",
+        "Time Window Presets ('Latest H Next F'): Selecting a time preset (e.g., 'Latest 4 Next 4' -> 9 weeks; 'Latest 4 Next 13' -> 18 weeks; 'Latest 13 Next 13' -> 27 weeks; 'Latest 52 Next 52' -> 105 weeks; 'Latest 104 Next 26' -> 131 weeks) and clicking 'Apply' dynamically updates both the Temporal Matrix Grid and the Time-Series Chart X-axis to display exactly `H + 1 (Current Week) + F` consecutive chronological weekly columns (`YYYY-MM-DD (wk)` or `MM/DD/YYYY`), while keeping the Current Week and Lag/Plan Week indicators anchored to the exact same calendar dates.",
+        "Calendar Date-Range Picker Guards: In Complex Filters with a start/end calendar picker modal, dates prior to the current allowed planning period are greyed out/non-selectable, the previous-month arrow is disabled at the boundary month, and manually typing an invalid/past date range triggers a validation error without corrupting the grids.",
+        "Promotional Event Filter ('Yes' / 'No' / 'All Events'): Applying Event = 'Yes' restricts the Chart and Temporal Matrix strictly to promotional weeks (every displayed week in the matrix has a Promo flag icon). Applying Event = 'No' restricts them strictly to non-promotional weeks (the Promo row is blank across all displayed columns).",
+        "Multi-Slicer Intersection, Product-Switch Persistence & Reset: Combining Time, Event, Alert, Location/Channel, Vendor, Season, or Ad attributes and clicking local 'Apply' filters downstream views to the exact intersection of all conditions (verifiable via GraphQL network queries fired for the target sections). Switching the selected entity row in the upstream grid retains and applies the active Complex Filter constraints to the newly selected entity. Clicking local 'Reset' reverts all dropdowns to their default states."
+      ]
+    },
+
+    "DOMAIN_11_TIME_SERIES_CHART_AND_BIDIRECTIONAL_GRID_SYNC": {
+      "series_dropdown_legend_toggles_and_preferences": [
+        "Time Series Chart Mechanics: Plots metrics with respect to time (X-Axis = sequential dates/weeks/days; Y-Axis = numeric values/quantities) using bar graphs, line graphs, and trend lines inside an optionally expandable/collapsible card.",
+        "The Time-Series Chart header displays synchronized parent Entity and Location context labels, a Measure Series multiselect dropdown (to select/deselect metrics shown), and a Preferences menu (to save or reset metrics displayed).",
+        "Checking/unchecking a measure in the chart's Measure Series dropdown dynamically adds/removes its plotted line/bar, legend entry, and tooltip entry while automatically rescaling the Y-axis to fit the visible series.",
+        "Interactive SVG Legend Quick-Hide vs. Saved Preferences: Clicking the SVG icon or measure label directly in the chart legend acts as a visual quick-toggle: it hides/restores that series on the chart canvas and greys out/restores the legend item WITHOUT mutating saved backend preferences (refreshing the page restores the saved preference). Clicking 'Save Preference' persists custom series visibility across refreshes and logins; 'Reset Preference' restores the default measure series."
+      ],
+      "crosshairs_reference_lines_zoom_pin_and_chart_to_grid_sync": [
+        "Hovering over the chart displays vertical (X-axis time) and horizontal (Y-axis value) guide lines and a floating tooltip listing all visible measures for that week (matching the Temporal Matrix values for that week).",
+        "Two vertical reference lines render on the timeline: 'Current Week/Day' (marking the exact boundary between solid historical actuals on the left and dashed future forecasts on the right) and 'Lag / Plan Week/Day' (offset by the configured lag period), aligned with the purple header underlines in the Temporal Matrix below.",
+        "Timeline Zoom / Brush Slider & Pin Icon: Dragging the bottom timeline range handles or activating the 'Pin' icon isolates a custom date window and dynamically rescales the X and Y axes; deactivating the pin restores the full time horizon.",
+        "Bidirectional Chart <-> Matrix Cross-Highlighting & Shared GraphQL Lineage: Data on the Time Series Chart is populated from the exact same GraphQL query payload used to populate the Time Series Grid. Clicking a weekly data point on the Time-Series Chart automatically scrolls the Temporal Matrix Grid horizontally to that exact week column and highlights it. Conversely, clicking a weekly column in the Temporal Matrix focuses and highlights the corresponding week on the Chart."
+      ]
+    },
+
+    "DOMAIN_12_TEMPORAL_MATRIX_GRID_MATH_FLAGS_AND_TIMEZONE_GUARDS": {
+      "expandable_measure_tree_and_visibility": [
+        "Time Series Grid Structure: Columns represent sequential dates/weeks/days; pinned-left rows represent metrics. Current Week/Day and Plan Week/Day column headers are highlighted with a distinct purple underline.",
+        "Dual View Selectors & Toolbar Controls: Provides (1) a blue 'Columns' button to open the columns menu and select/deselect specific dates from the view, (2) a Metrics dropdown in the header to select/deselect metric rows from the view, (3) Preferences to save/reset the grid view, (4) Export to download the grid as CSV/Excel, and (5) an optional Fullscreen view toggle icon.",
+        "Parent and Child Nested Metrics: The pinned-left 'Measures' column hosts parent metric groups with expand/collapse arrows ('>' when collapsed, 'v' when expanded) and indented child metric rows (e.g., AI Total Forecast expands to AI Base Forecast + AI Promo Forecast), alongside standalone leaf rows.",
+        "Collapsing or expanding parent measure groups shows/hides child rows without altering any numeric values, and the collapsed/expanded state is preserved across cross-tab Drill-Across roundtrips."
+      ],
+      "core_matrix_mathematical_identities": [
+        "Statistical / AI Forecast Decomposition (`LAW_03`): Across all weeks, `Statistical/AI Total Forecast == Statistical/AI Base Forecast + Statistical/AI Promo Forecast` (where Promo Forecast == 0 in non-promo weeks).",
+        "User / Demand Plan Decomposition & Default Equality: In weeks without manual overrides, `Demand Plan / User Total Forecast == Statistical/AI Total Forecast` (and Override rows are blank or match baseline). When overrides exist, `Total Forecast == User Baseline Forecast + User Incremental Forecast`.",
+        "Historical Actuals vs. Future Forecast Transition: For completed historical weeks (< Current Week), `Forecast/Actual Demand` displays historical Actual Demand (which can differ from Demand Plan). For Current Week and future weeks (>= Current Week), `Forecast/Actual Demand` equals `Demand Plan`.",
+        "Year-over-Year Percentage Math: For every week where `LY Actual Demand > 0`, `YOY % Change == ((Forecast/Actual Demand - LY Actual Demand) / LY Actual Demand) * 100%` (rounded to at most 2 decimals). When `LY Actual Demand` is 0 or blank, the cell renders blank or gracefully without `NaN`, `Infinity`, or `#DIV/0!`.",
+        "52-Week Promo Calendar & LY Actuals Alignment: Every week displaying a red tag in `LY Promos` corresponds to an active `Promos` tag exactly 52 fiscal weeks earlier (verifiable by switching the Time filter to 'Latest 52 Next 52'), and `LY Actual Demand(w) == Actual Demand(w - 52)`.",
+        "Timezone / Day-Boundary Guard: Weekly column headers and promotional start/end dates must align strictly to the configured fiscal week start day (e.g., Sunday) without off-by-one-day UTC-to-local timezone shifts."
+      ],
+      "visual_indicator_rows_and_polymorphic_cell_flag_triggers": [
+        "Read-Only & Interactive Flag Images (`<img>` / SVG icons in grid cells): Indicator rows (`Instock Flag`, `LY Instock Flag`, `Imputed Flag`, `Promos`, `LY Promos`, `Planner Flag`) render image/icon flags inside date cells.",
+        "Polymorphic Client-Dependent Cell Flag Behavior: Clicking an `<img>` flag in a Time Series Grid cell exhibits client-configurable behavior that must be classified empirically via Ring 0–4 deltas: (a) loads/mounts a further downstream grid card (such as `Event Details` / `Promo Details` scoped to `Start Week <= W <= End Week`), (b) opens a floating modal or popup dialog, or (c) serves as a static visual indicator/tooltip.",
+        "Editable Planner Flag Row & Coverage Balloon Icons: `Planner Flag` cells in future weeks are selectable/editable (highlighted in blue) and reveal a Balloon icon at the top-right of the grid toolbar. Saving a Planner Flag renders a 'full balloon' icon when applied across 100% of the product/location scope, or a 'half-blue balloon' icon when applied to a partial product/location subset. Double-clicking an existing Planner Flag cell does not erase the flag."
+      ]
+    },
+
+    "DOMAIN_13_FORECAST_OVERRIDE_AND_PLANNER_FLAG_MODALS_AND_DISAGGREGATION": {
+      "manual_testing_reservation_policy": [
+        "AUTOMATION GUARDRAIL (`MANUAL_TESTING_RESERVED`): Override cells (exclusively editable in future weeks or days after the purple-underlined Current/Plan period) are reserved for manual testing during autonomous harvesting runs. The automated harvester must detect, highlight, and catalog editable override cell capabilities and frozen-history locks non-destructively WITHOUT committing override mutations."
+      ],
+      "frozen_history_guard_vs_editable_future_cells": [
+        "Frozen Horizon Immutability (`LAW_04`): Override cells (`Base Override`, `Promo Override`, `User Baseline Override`, `User Incremental Override`) in historical weeks (< Current Week) and within the frozen current/lag horizon are locked read-only (greyed out), reject keyboard input, do not activate the Transform/Override toolbar icon, and ignore multi-week modal date ranges that overlap locked weeks.",
+        "Future Horizon Editability: Override cells in future unlocked weeks are shaded light-blue and can be edited either inline or by selecting 1..N future cells and clicking the Transform (Override) icon at the top-right of the Temporal Matrix."
+      ],
+      "override_modal_operations_and_locks": [
+        "Clicking the Transform icon opens the Override / Demand Plan Adjustment Modal containing: `From` and `To` date pickers, `Change Type` dropdown, `Value` input, `Reason` dropdown, free-text `Comment` box, `'Prevent overrides of 0'` checkbox, `Override Lock Summary ('Keep')` checkbox, `'Advanced Settings'` toggle, and `Apply` / `Cancel` buttons.",
+        "Five Mathematical Change Types across `[From_Date, To_Date]`: (1) `Set Value` replaces cell values with `V`; (2) `Increase by %` updates values to `Old * (1 + V/100)`; (3) `Decrease by %` updates values to `Old * (1 - V/100)`; (4) `Add` updates values to `Old + V`; (5) `Subtract` updates values to `Old - V`. Weeks outside `[From_Date, To_Date]` and AI/System Forecast rows remain 100% unchanged, while `Demand Plan / Total Forecast` and the Time-Series Chart update immediately and persist across refreshes.",
+        "Prevent Overrides of 0: When checked, any operation that would set or reduce an override cell to `0` is blocked from overwriting the cell with `0`.",
+        "Override Lock ('Keep') Behavior: When `Keep` is checked under Override Lock Summary, existing prior overrides in the range are protected; unchecking `Keep` allows the new override to overwrite prior overrides.",
+        "Advanced Settings & Persist-Until Date Sanity Guard: Toggling `Advanced Settings` ON exposes input measures, `'Allocate to details using'`, and `'Persist override until'` date picker. The `'Persist override until'` calendar picker must open at the current planning year (never defaulting to year `9999` where users cannot navigate back).",
+        "Proportional Disaggregation & Bottom-Up Aggregation Law: Applying an override (e.g., `Add 500`) at a parent hierarchy level (or across multi-selected entities) proportionally disaggregates the delta across all child SKUs/locations according to the selected allocation measure such that `SUM(child_deltas) == +500` with zero rounding loss. Conversely, applying an override at a granular SKU/Store level aggregates upward into the parent level totals upon drilling across or up."
+      ],
+      "planner_flag_modal_workflow": [
+        "Selecting an editable future `Planner Flag` cell and clicking the Balloon toolbar icon opens the Planner Flag Modal (`From` / `To` dates, `Event` selector, optional `Comments`, `Apply`, `Cancel`).",
+        "Clicking `Apply` persists the flag, event, and comment metadata and renders the full or half-blue coverage balloon icon in the matrix across the selected weeks; clicking `Cancel` closes the modal without adding or modifying flags."
+      ]
+    },
+
+    "DOMAIN_14_SPECIALIZED_WORKBENCHES_EXPORT_FVA_AND_NEW_ITEM_CLONING": {
+      "export_workbench_and_row_limit_governance": [
+        "On the dedicated Export tab, planners configure `Total By` hierarchy levels (e.g., ALL, Role, Brand, Style, BSC, SKU, Department, Class, Cluster, Season, Replen, or Location levels), `Event`, `Location`, `Time`, and a single, custom subset, or all `Measures`, then click `Download` / `Apply`.",
+        "Scope Isolation & Security Guard: Export queries MUST strictly enforce the active Global Filter and the logged-in user's assigned vendor/role scope—never leaking records outside the filtered or authorized scope.",
+        "Row-Count Threshold Governance (e.g., 50,000 or 60,000 rows): The row-limit check must evaluate the **filtered** dataset count (never the unfiltered database total). When `filtered_rows <= Max_Limit`, a right-side status toast confirms export start and the `.xlsx`/`.csv` file downloads with exact hierarchical rollup sums (`SUM(child_level_rows) == ALL_level_total`). When `filtered_rows > Max_Limit`, the export is blocked with an explicit error toast (`'Error : Current selection size exceeds the maximum of N records...'`), no file is downloaded, and current filters are preserved so narrowing the filter allows the next download click to succeed."
+      ],
+      "fva_forecast_value_add_workbench": [
+        "The FVA tab mounts a Complex Filter (`Named User`, `Event`, `Start/End Week`, `Vendor`), a `Weekly Trend` chart, an `Adjustment Summary` temporal grid, and a `Planner Rank by WAPE / FVA` grid.",
+        "Filtering by a specific `Named User` (planner) who has performed overrides updates the Chart, Adjustment Summary, and Planner Rank grid to isolate only cohorts modified by that planner. Searching a user with 0 overrides displays `'No results found'`.",
+        "Adjustment Summary & Planner Rank Math: `Adjustment Rate == Adjusted Scope Count / Total Scope Count`; `FVA-WAPE == System/Statistical WAPE - User WAPE` (positive when planner overrides reduced error and improved accuracy; negative when overrides worsened accuracy, highlighted by exception color coding). Planners in the `Planner Rank` grid are ranked consecutively (`Rank 1, 2, ...` with no gaps or duplicates) from highest (best) positive FVA-WAPE down to negative FVA-WAPE."
+      ],
+      "new_item_surrogate_cloning_workbench": [
+        "In the New Item Cloning workbook/tab, applying Global Filters scopes the `Select New Product` grid (which must list both eligible new and current products without omissions).",
+        "Selecting a target product in `Select New Product`, filtering candidate items via the Complex Filter, selecting a similar item in `Select Surrogate Products` grid, entering a numeric `Multiplier` value, and clicking `Clone` populates the `Clone ID`, `Clone Description`, `Multiplier`, and `Clone Updated Date` columns on the target row in `Select New Product`.",
+        "Clicking the `Delete` icon under the `Action` column in `Select New Product` removes the surrogate clone mapping."
+      ]
+    },
+
+    "DOMAIN_15_ARCHETYPE_CATALOG_MAIN_STANDARD_GRIDS": {
+      "archetype_id": "MAIN_STANDARD_GRID",
+      "description": "Master grids and downstream entity grids (e.g., Locations, Promo Details) where rows are domain entities and columns are attributes or Data Science/business measures (SSIS, Stability, Bias, WAPE, Demand, Elasticity, etc.).",
+      "mandatory_and_optional_feature_checklist": {
+        "F01_BLUE_COLUMNS_DROPDOWN_AND_SEARCH": "Blue 'Columns' button opens a checklist menu of columns with a search input to toggle columns into or out of view.",
+        "F02_SINGLE_AND_DUAL_CONDITION_COLUMN_FILTERS": "Header column filters support Single and Dual Condition; Dual Condition (AND/OR + 2nd operator + 2nd value) renders ONLY after populating the first operator and filter value.",
+        "F03_SORTABLE_COLUMNS": "Clicking column headers cycles sort states (Ascending, Descending, Unsorted).",
+        "F04_PINNED_LEFT_ANCHOR_DIMENSION_COLUMN": "Exactly one anchor dimension column (e.g., Product, Location, Customer) is pinned to the leftmost column container.",
+        "F05_PREFERENCES_SAVE_AND_RESET": "Toolbar Preferences control saves or resets column viewing preferences.",
+        "F06_CSV_EXPORT": "Toolbar Export control downloads the grid as a CSV/Excel file.",
+        "F07_PAGINATION_CONTROLS": "Navigate to First page, Last page, Previous page, Next page, or enter a custom page number.",
+        "F08_PAGE_SIZE_ROWS_PER_PAGE": "Page Size / Rows per page dropdown adjusts visible row slice per page.",
+        "F09_SINGLE_VS_MULTI_SELECT_TOGGLE_OPTIONAL": "Optional 'Multi Select' toggle switch in card header switches row selection between single-select and multi-select.",
+        "F10_TRIGGER_ACTION_AUTO_VS_APPLY_RESET_OPTIONAL": "Row radio/checkbox selection triggers downstream entities either automatically on click OR via explicit card-level 'Apply' and 'Reset' buttons. Downstream entities inherit the trigger context.",
+        "F11_RIGHT_CLICK_ANCHOR_DRILL_MENU_OPTIONAL": "Right-clicking on the pinned anchor column row opens the drill context menu containing 'Drill Up', 'Drill Down', and workspace tab names for 'Drill Across'.",
+        "F12_ROW_STATUS_DROPDOWN_OPTIONAL": "Optional inline dropdown on each row (commonly on Alerts Summary grids, but configurable anywhere) showing workflow status (e.g., Completed, In Progress, Started).",
+        "F13_EXPANDABLE_COLLAPSIBLE_CARD_OPTIONAL": "Optional card header chevron to expand or collapse the grid card.",
+        "F14_DRILL_BREADCRUMB_TRAIL": "Breadcrumb trail rendered in the card header once drilled down into a hierarchy.",
+        "F15_DATA_SCIENCE_MEASURES": "Measure columns host Data Science and forecasting metrics (e.g., SSIS, Stability, Demand, Elasticity, Bias, WAPE)."
+      }
+    },
+
+    "DOMAIN_16_ARCHETYPE_CATALOG_COMPLEX_FILTERS_CARD": {
+      "archetype_id": "COMPLEX_FILTER_CARD",
+      "description": "In-workspace filter card (<esp-complex-filter>) used to filter target grids and charts.",
+      "mandatory_and_optional_feature_checklist": {
+        "F01_SINGLE_OR_MULTI_SELECT_DROPDOWNS": "Dropdown menus with selectable options (single-select or multi-select checkboxes).",
+        "F02_OPTIONAL_IN_DROPDOWN_SEARCH_BAR": "Optional search input inside dropdown menus to filter options.",
+        "F03_CALENDAR_DATE_RANGE_MODAL_OPTIONAL": "Optional Calendar modal filters to choose specific Start Date and End Date ranges.",
+        "F04_EXPANDABLE_COLLAPSIBLE_CARD_OPTIONAL": "Optional card header chevron to expand or collapse the complex filter card.",
+        "F05_PREFERENCES_OPTIONAL": "Optional Preferences control to save or reset complex filter selections.",
+        "F06_AUTO_APPLY_VS_APPLY_RESET_AND_GRAPHQL_SCOPE": "Commits filter changes either automatically on selection or via explicit 'Apply' / 'Reset' buttons. The exact scope of impacted grids and charts is verified via GraphQL network reload telemetry."
+      }
+    },
+
+    "DOMAIN_17_ARCHETYPE_CATALOG_TIME_SERIES_CHARTS": {
+      "archetype_id": "TIME_SERIES_CHART",
+      "description": "Visual chart card (<esp-chart-container>) plotting metrics over time.",
+      "mandatory_and_optional_feature_checklist": {
+        "F01_TEMPORAL_X_AXIS": "X-Axis displays sequential dates/time periods.",
+        "F02_NUMERIC_Y_AXIS": "Y-Axis displays numeric values/quantities.",
+        "F03_BAR_LINE_AND_TREND_SERIES": "Displays bar graphs, line graphs, trend lines, and reference lines.",
+        "F04_METRICS_SELECTION_DROPDOWN": "Dropdown menu in card header to select/deselect metrics shown on the chart.",
+        "F05_PREFERENCES_SAVE_AND_RESET": "Preferences control to save or reset displayed metrics.",
+        "F06_SVG_LEGEND_ICONS_HIDE_VIEW_TOGGLE": "Interactive SVG icons/labels for each displayed metric in the legend to hide or view individual series on the chart.",
+        "F07_EXPANDABLE_COLLAPSIBLE_CARD_OPTIONAL": "Optional card header chevron to expand or collapse the chart card.",
+        "F08_SHARED_GRAPHQL_QUERY_WITH_TIME_SERIES_GRID": "Populated from the same GraphQL query payload used to populate the sibling Time Series Grid."
+      }
+    },
+
+    "DOMAIN_18_ARCHETYPE_CATALOG_TIME_SERIES_GRIDS": {
+      "archetype_id": "TIME_SERIES_GRID",
+      "description": "Pivoted temporal matrix grid showing metrics (rows) with respect to time/dates (columns).",
+      "mandatory_and_optional_feature_checklist": {
+        "F01_DATE_COLUMNS": "Scrollable center columns are sequential dates/weeks/days.",
+        "F02_METRIC_ROWS": "Pinned-left rows are forecasting and business metrics.",
+        "F03_BLUE_COLUMNS_DATE_SELECTOR": "Blue 'Columns' button opens the columns menu to select or deselect specific dates from the view.",
+        "F04_ROW_METRICS_SELECTOR_DROPDOWN": "Dropdown menu in the header to select or deselect metric rows from the view.",
+        "F05_PREFERENCES_SAVE_AND_RESET": "Preferences control to save or reset the grid view.",
+        "F06_EXPORT_GRID": "Export control to download the time-series grid.",
+        "F07_FULLSCREEN_VIEW_OPTIONAL": "Optional Fullscreen toggle icon to expand the grid to full viewport.",
+        "F08_OVERRIDE_CELLS_MANUAL_TESTING_RESERVED": "Optional editable override cells exclusively for future weeks or days (reserved for manual testing; detected non-destructively).",
+        "F09_PURPLE_UNDERLINED_CURRENT_AND_PLAN_PERIOD": "Purple-underlined column headers marking the Current Week/Day and Plan Week/Day.",
+        "F10_PARENT_AND_CHILD_EXPANDABLE_METRICS": "Parent metrics expand inline to reveal nested child metrics (e.g., AI Total Forecast -> AI Base Forecast + AI Promo Forecast).",
+        "F11_POLYMORPHIC_CELL_FLAG_IMAGES": "Clickable `<img>` flags in grid cells whose behavior varies by client configuration: loading further downstream grids, opening popups/modals, or acting as static images."
+      }
+    }
+  },
+
+  "3_universal_mathematical_and_reconciliation_laws": [
+    {
+      "law_id": "LAW_01_UPSTREAM_COUNT_TO_DOWNSTREAM_PAGINATION_IDENTITY",
+      "statement": "When a single entity row R is selected in a Master Grid, R's child-entity count metric (e.g., Store/Location Count) equals the unfiltered pagination total N ('Showing K out of N') in the downstream child entity grid, and total pages equal ceil(N / K)."
+    },
+    {
+      "law_id": "LAW_02_CROSS_COMPONENT_CONTEXT_AND_SUMMARY_TOTAL_SYNCHRONIZATION",
+      "statement": "Committed Global Filter selections synchronize into the Active Context Summary Pills and persist across all tabs. On tabs with a Summary Total grid above a granular entity grid, every additive measure in the Summary Total grid equals the exact sum of that measure across all filtered rows in the granular entity grid."
+    },
+    {
+      "law_id": "LAW_03_FORECAST_DECOMPOSITION_AND_YOY_MATH",
+      "statement": "Across all temporal buckets: (a) AI/Statistical Total Forecast == Base Forecast + Promo Forecast; (b) User Total Forecast / Demand Plan == User Baseline Forecast + User Incremental Forecast (and equals AI/System Total Forecast when no override exists); (c) YOY % Change == ((Current_Demand - LY_Demand) / LY_Demand) * 100% with graceful blank handling when LY_Demand == 0."
+    },
+    {
+      "law_id": "LAW_04_FROZEN_HORIZON_IMMUTABILITY_AND_BIDIRECTIONAL_OVERRIDE_ALLOCATION",
+      "statement": "Cells in historical and frozen current/lag weeks (< T_split) are read-only and reject inline or modal overrides. In future weeks (>= T_split), overrides (Set Value, +/- %, Add, Subtract) update Demand Plan / Total Forecast while leaving AI/System Forecasts unchanged, proportionally disaggregating top-down to child levels and aggregating bottom-up to parent levels with zero rounding loss."
+    },
+    {
+      "law_id": "LAW_05_HIERARCHY_DRILL_ROLLUP_LEAF_GUARD_AND_ROUNDTRIP_STATE",
+      "statement": "Right-click 'Drill-down' and double-click step down the exact hierarchy tree, updating breadcrumbs and row counts; 'Drill-up' and root breadcrumb clicks restore parent rows. Additive measures sum across children; non-additive ratios/errors are weighted formulas. Cross-tab 'Drill-across' carries single or multi-row selection context and preserves full originating page state upon return."
+    },
+    {
+      "law_id": "LAW_06_COMPLEX_FILTER_TIME_WINDOW_ARITHMETIC_AND_CHART_MATRIX_SYNC",
+      "statement": "Selecting a time window 'Latest H Next F' and clicking Apply renders exactly H + 1 + F consecutive weekly columns in the Temporal Matrix and Chart X-axis while keeping Current Week and Lag Week reference lines anchored to the same calendar dates. Clicking a week point on the Chart scrolls and highlights that week column in the Matrix (and vice versa)."
+    },
+    {
+      "law_id": "LAW_07_TEMPORAL_PROMO_FLAG_LINEAGE_AND_52_WEEK_LY_ALIGNMENT",
+      "statement": "Every week with an active promotion (Event = YES) renders a red tag in the Promos row; every LY Promos tag matches an active Promos tag exactly 52 weeks earlier. Clicking a Promo tag in week W mounts the Event Details grid where every row brackets W (Start_Week <= W <= End_Week) and satisfies discount pricing identities."
+    },
+    {
+      "law_id": "LAW_08_UNAGGREGATED_MULTI_SELECT_PILL_CHEVRON_STEPPING",
+      "statement": "When >= 2 entities are applied with 'Aggregate Values' UNCHECKED, workspaces display unaggregated single-entity metrics and mount '<' / '>' stepping controls in the Active Context Pill across all tabs; when 'Aggregate Values' is CHECKED, workspaces display the consolidated sum and a 'Primary (+N-1)' pill badge."
+    },
+    {
+      "law_id": "LAW_09_FVA_ERROR_REDUCTION_AND_PLANNER_RANKING_IDENTITY",
+      "statement": "In FVA workbenches, Adjustment Rate == Adjusted Scope Count / Total Scope Count, FVA-WAPE == System WAPE - User WAPE, and Planner Rank orders planners strictly by descending FVA-WAPE (Rank 1 = highest positive accuracy improvement)."
+    },
+    {
+      "law_id": "LAW_10_EXPORT_SCOPE_ISO_AND_FILTERED_ROW_THRESHOLD_GOVERNANCE",
+      "statement": "Exports strictly respect active Global/Complex filters, hidden column preferences, and user vendor authorization scopes. Row-limit governance (e.g., 50,000 / 60,000 rows) evaluates the filtered row count, allowing downloads <= limit and blocking > limit with a recoverable toast notification."
+    },
+    {
+      "law_id": "LAW_11_GRAPHQL_PAYLOAD_TO_GRID_BINDING_AND_RELOAD_VERIFICATION",
+      "statement": "Every Main/Standard Grid and Time Series Grid data load or reload corresponds to a GraphQL API operation whose response payload matches the grid's visible entity keys, measure columns, time buckets, or pagination total."
+    },
+    {
+      "law_id": "LAW_12_COMPLEX_FILTER_IMPACT_SCOPE_VIA_GRAPHQL_TELEMETRY",
+      "statement": "When a Complex Filter is applied (automatically or via Apply button), its true impact scope across the workspace is mathematically defined by the set of Visual Sections whose bound GraphQL queries re-fire in Ring 4 and/or whose DOM/visual state mutates in Ring 3."
+    },
+    {
+      "law_id": "LAW_13_SHARED_TIMESERIES_GRAPHQL_QUERY_LINEAGE",
+      "statement": "When a workspace view renders both a Time Series Chart and a Time Series Grid for the active entity context, both components are populated from the same underlying time-series GraphQL query response."
+    },
+    {
+      "law_id": "LAW_14_DOWNSTREAM_TRIGGER_CONTEXT_PROPAGATION",
+      "statement": "When row selection in an upstream grid triggers downstream grids, complex filters, or time-series views (either automatically or via card-level Apply), the selected upstream entity IDs are transmitted in the downstream GraphQL request variables and reflected in the downstream section headers."
+    },
+    {
+      "law_id": "LAW_15_POLYMORPHIC_CELL_FLAG_CAUSAL_CLASSIFICATION",
+      "statement": "Clicking an image flag inside a Time Series Grid cell is classified empirically via Ring 0-4 deltas into one of three client behaviors: (a) Ring 3 + Ring 4 downstream grid card mount/reload, (b) Ring 2 modal/popover spawn, or (c) Ring 0 static indicator."
+    }
+  ]
+}

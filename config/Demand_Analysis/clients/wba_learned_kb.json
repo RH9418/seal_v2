@@ -1,0 +1,78 @@
+{
+  "client_id": "wba",
+  "last_updated": "2026-11-29T00:02:49.673079",
+  "discovered_workbooks_and_tabs": [],
+  "discovered_global_dimensions": [],
+  "tab_topologies": {
+    "Active_Tab": {
+      "recorded_at": "2026-11-29T00:02:49.673014",
+      "component_count": 9,
+      "components": [
+        {
+          "component_id": "COMP_1",
+          "title": "Top Workspace Navigation Bar",
+          "archetype": "ARCHETYPE_WORKSPACE_NAVIGATION_BAR",
+          "assigned_layer": 1,
+          "mounted_by_causal_action": "Baseline (Immediate)"
+        },
+        {
+          "component_id": "COMP_2",
+          "title": "Global Filter Sidebar",
+          "archetype": "ARCHETYPE_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL",
+          "assigned_layer": 2,
+          "mounted_by_causal_action": "Triggered by Global Filter Toggle Icon (span.zeb-filter)"
+        },
+        {
+          "component_id": "COMP_3",
+          "title": "Active Filter Summary Pill Bar",
+          "archetype": "ARCHETYPE_ACTIVE_CONTEXT_PILL_BAR",
+          "assigned_layer": 1,
+          "mounted_by_causal_action": "Baseline (Immediate)"
+        },
+        {
+          "component_id": "COMP_4",
+          "title": "Filter",
+          "archetype": "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL",
+          "assigned_layer": 2,
+          "mounted_by_causal_action": "Baseline (Immediate)"
+        },
+        {
+          "component_id": "COMP_5",
+          "title": "Products",
+          "archetype": "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+          "assigned_layer": 3,
+          "mounted_by_causal_action": "Baseline (Immediate)"
+        },
+        {
+          "component_id": "COMP_6",
+          "title": "Time series filters",
+          "archetype": "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL",
+          "assigned_layer": 5,
+          "mounted_by_causal_action": "Triggered from 'Products' (Row 0 Selector (40000589181-TRES TWO AER XTR HS 1.5Z))"
+        },
+        {
+          "component_id": "COMP_7",
+          "title": "Event Details",
+          "archetype": "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+          "assigned_layer": 6,
+          "mounted_by_causal_action": "Triggered from 'Products' (Row 0 Selector (40000589181-TRES TWO AER XTR HS 1.5Z))"
+        },
+        {
+          "component_id": "COMP_8",
+          "title": "Weekly Trend",
+          "archetype": "ARCHETYPE_TIME_SERIES_CHART_PANEL",
+          "assigned_layer": 5,
+          "mounted_by_causal_action": "Triggered from 'Products' (Row 0 Selector (40000589181-TRES TWO AER XTR HS 1.5Z))"
+        },
+        {
+          "component_id": "COMP_9",
+          "title": "Weekly Summary",
+          "archetype": "ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID",
+          "assigned_layer": 5,
+          "mounted_by_causal_action": "Triggered from 'Products' (Row 0 Selector (40000589181-TRES TWO AER XTR HS 1.5Z))"
+        }
+      ]
+    }
+  },
+  "verified_causal_rules": []
+}

@@ -1,0 +1,383 @@
+{
+  "config_id": "universal_demand_analysis_archetype_and_rules_config_v2",
+  "version": "2.0.0",
+  "design_principle": "100% Client-Agnostic & Content-Agnostic. Zero hardcoded grid titles, column names, dimension names, or domain data values. All discovery, classification, causal transitions, and test synthesis rules operate strictly on structural DOM topology, control composition, data orientation, and runtime behavioral signals.",
+  "preflight_and_hygiene_rules": {
+    "dismiss_ephemeral_blockers": {
+      "selectors": [
+        "esp-toast",
+        ".toast",
+        ".toast-container",
+        "[role='alert'].toast"
+      ],
+      "action": "Click close icon if present and set display:none / pointer-events:none so floating notifications never block tab or toolbar clicks."
+    },
+    "wait_for_quiescence_indicators": {
+      "loader_selectors": [
+        "esp-loader",
+        ".loader-container",
+        ".loader",
+        ".spinner",
+        "[class*='loading-spinner']",
+        ".ag-overlay-loading-center"
+      ],
+      "loading_text_containers": [
+        "div[name='fullWidth']"
+      ],
+      "max_wait_seconds": 6.0,
+      "rule": "After every click or state transition, wait until all loader_selectors are hidden and no fullWidth grid overlay displays loading text."
+    },
+    "ensure_persistent_sidebar_expanded_before_scan": {
+      "sidebar_selectors": [
+        "esp-simple-side-filter-panel-v1",
+        ".side-filter-panel",
+        "aside[class*='filter']"
+      ],
+      "toggle_icon_selectors": [
+        "aeap-simple-active-toolbar span.zeb-filter",
+        ".filter-toggle-icon span.zeb-filter",
+        "[class*='filter-toggle']"
+      ],
+      "rule": "Before Layer 1/2 scanning, if sidebar_selectors is absent or hidden while toggle_icon_selectors is visible, click toggle_icon_selectors once to mount the sidebar, then lock toggle_icon_selectors so it is never clicked during speculative probing."
+    },
+    "ensure_collapsed_workspace_cards_expanded_before_scan": {
+      "collapsed_chevron_selectors": [
+        "esp-card-component span.chevron.collapsed",
+        "esp-grid-container span.chevron.collapsed",
+        ".card-container .title span.collapsed",
+        "[aria-expanded='false'].chevron"
+      ],
+      "rule": "Before scanning any workspace layer, click all visible collapsed card header chevrons so their inner grids/charts/forms mount into the DOM, and exclude card header collapse chevrons from speculative popup probing."
+    }
+  },
+  "layerwise_exploration_protocol": [
+    {
+      "layer_order": 1,
+      "layer_id": "LAYER_1_GENERAL_NAVIGATION_AND_CONTEXT_BAR",
+      "layer_name": "General Navigation Bar, Module Switcher & Active Context Pill Bar",
+      "target_archetypes": [
+        "ARCHETYPE_WORKSPACE_NAVIGATION_BAR",
+        "ARCHETYPE_ACTIVE_CONTEXT_PILL_BAR"
+      ],
+      "exploration_rules": [
+        "Discover all top-level workspace tabs dynamically in DOM order.",
+        "If a module/workbook switcher dropdown exists in the navigation bar, open it, catalog all available options, and close it without changing the active module.",
+        "Discover all active context summary pills in the pill bar; click each pill to catalog its summary popover and close."
+      ],
+      "transition_to_next_layer": {
+        "condition": "Always proceed to Layer 2 on the initial tab; on subsequent tabs during a multi-tab sweep, skip Layer 2 if the persistent filter panel has the exact same DOM signature."
+      }
+    },
+    {
+      "layer_order": 2,
+      "layer_id": "LAYER_2_PERSISTENT_GLOBAL_FILTER_PANEL",
+      "layer_name": "Persistent Multi-Dimension Filter Panel, Preset Modals & Multi-Level Waterfalls",
+      "target_archetypes": [
+        "ARCHETYPE_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL",
+        "ARCHETYPE_MODAL_DIALOG_OVERLAY"
+      ],
+      "exploration_rules": [
+        "1. Header Modal Triggers: Click each header icon button (e.g. saved presets modal, save preset modal) -> wait for quiescence -> harvest ARCHETYPE_MODAL_DIALOG_OVERLAY -> close via modal close icon or cancel button.",
+        "2. Stateful Dimension-Tab Loop: Detect all intra-panel dimension/view tabs (0..M tabs).",
+        "   \u2022 If M >= 1, iterate through each tab i in 1..M:",
+        "     a) Click tab i and wait for quiescence.",
+        "     b) Re-scan the filter panel body controls under tab i's active state.",
+        "     c) Probe the search-scope dropdown and catalog its options.",
+        "     d) For each Level-1 Accordion in the panel body:",
+        "        - Expand the Level-1 Accordion (if collapsed) and diff the DOM to find all newly revealed Level-2 Waterfall Sections.",
+        "        - For each Level-2 Waterfall Section: click to expand -> diff the DOM to capture the Level-3 Option List (Select All checkbox, search input, and representative option checkboxes + total option count) -> click to collapse.",
+        "     e) Record the complete waterfall tree under dimension_tab_states[tab_i_label].",
+        "   \u2022 Restore the initial dimension tab when the loop completes.",
+        "3. Footer Split-Commit Menu: If the primary commit button has an adjacent split-dropdown caret button, click the caret, catalog all target view options, and close."
+      ],
+      "transition_to_next_layer": {
+        "causal_rule": "RULE_POPULATE_EMPTY_WORKSPACE_IF_NEEDED",
+        "description": "If the main workspace area contains 0 data grids/charts/filter cards (empty greeting state), select 1 representative option in the filter panel (or a saved preset) and click the primary commit button to mount Layer 3 Master Components."
+      }
+    },
+    {
+      "layer_order": 3,
+      "layer_id": "LAYER_3_MASTER_WORKSPACE_COMPONENTS",
+      "layer_name": "Master Filter Cards, Master Entity Hierarchy Grids & Master Charts",
+      "target_archetypes": [
+        "ARCHETYPE_AUTO_APPLY_LOCAL_FILTER_BAR",
+        "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL",
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+        "ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID",
+        "ARCHETYPE_TIME_SERIES_CHART_PANEL"
+      ],
+      "exploration_rules": [
+        "1. Master Filter Cards: For any local filter card at the top of the workspace, bind every input/dropdown to its adjacent field label and open 100% of dropdowns one by one (never skip sibling dropdowns via equivalence folding).",
+        "2. Master Data Grid(s): For each baseline grid on the workspace:",
+        "   \u2022 Perform non-destructive horizontal & vertical de-virtualization across pinned-left, center, and pinned-right viewports; stitch rows by row-id/row-index.",
+        "   \u2022 Probe all toolbar controls (selection-mode toggle, columns chooser, export icon, preferences menu, full-screen toggle).",
+        "   \u2022 Probe column header mechanics (buttonless Asc/Desc sort + hover-revealed column filter modal).",
+        "   \u2022 Probe hierarchy drill-down chevrons in the pinned-left column (if present) and pagination controls (page size selector, page navigation)."
+      ],
+      "transition_to_next_layer": {
+        "causal_rule": "RULE_TRIGGER_DOWNSTREAM_FROM_MASTER_GRID",
+        "trigger_sequence": [
+          "Locate the primary Master Entity Hierarchy Grid containing row-selection inputs (radio buttons or checkboxes in the pinned-left column).",
+          "Click the first data row's selection input (radio or checkbox).",
+          "Check if the Master Grid has a section-local commit button (e.g. 'Apply') that is now enabled; if so, click it. (If no section-local commit button exists, the radio selection itself is the auto-trigger).",
+          "Wait for quiescence, scroll the main workspace container downward, and scan the DOM for newly mounted sections that were not present in Layer 3."
+        ]
+      }
+    },
+    {
+      "layer_order": 4,
+      "layer_id": "LAYER_4_DOWNSTREAM_COMPONENTS",
+      "layer_name": "Downstream Entity Selection Grids, Complex Filter Panels, Time-Series Charts & Temporal Matrix Grids",
+      "target_archetypes": [
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+        "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL",
+        "ARCHETYPE_TIME_SERIES_CHART_PANEL",
+        "ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID"
+      ],
+      "exploration_rules": [
+        "For every newly mounted Downstream Section discovered after the Layer 3 causal trigger:",
+        "1. Classify the section into its structural archetype.",
+        "2. Execute that archetype's complete exploration SOP:",
+        "   \u2022 If ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID (e.g. downstream entity/location selector grid): de-virtualize columns/rows, probe toolbar & pagination, and test toggling a row checkbox to verify the section-local commit/reset bar enables.",
+        "   \u2022 If ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL: prefix all dropdowns with their field labels, open 100% of dropdowns to catalog options, and catalog section-local reset/commit buttons.",
+        "   \u2022 If ARCHETYPE_TIME_SERIES_CHART_PANEL: extract entity context breadcrumb links, open the series multiselect dropdown, probe chart preferences, and catalog interactive legend items & reference lines.",
+        "   \u2022 If ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID: de-virtualize horizontal temporal date columns, expand collapsed measure groups in the pinned-left measure column, classify read-only historical cells vs. editable future override cells, and locate any interactive cell flags/badges."
+      ],
+      "transition_to_next_layer": {
+        "causal_rule": "RULE_TRIGGER_SUB_DOWNSTREAM_FROM_TEMPORAL_CELL_FLAG_OR_ACTION",
+        "trigger_sequence": [
+          "In any Layer 4 grid (especially ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID), locate rows/cells containing clickable flag icons, badges, or drill-through links (or secondary action buttons).",
+          "Click the first visible interactive cell flag/badge icon.",
+          "Wait for quiescence, scroll to the bottom of the workspace container, and scan the DOM for newly mounted Layer 5 Sub-Downstream Sections."
+        ]
+      }
+    },
+    {
+      "layer_order": 5,
+      "layer_id": "LAYER_5_SUB_DOWNSTREAM_DRILL_THROUGH_COMPONENTS",
+      "layer_name": "Sub-Downstream Drill-Through Grids, Charts & Detail Panels",
+      "target_archetypes": [
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+        "ARCHETYPE_TIME_SERIES_CHART_PANEL",
+        "ARCHETYPE_MODAL_DIALOG_OVERLAY"
+      ],
+      "exploration_rules": [
+        "For every newly mounted Layer 5 Sub-Downstream Section:",
+        "1. De-virtualize all columns and stitch rows.",
+        "2. Probe toolbar controls (columns chooser, export, preferences) and column sort/filter mechanics.",
+        "3. Record the causal lineage (Layer 3 Master Entity -> Layer 4 Temporal Cell Flag -> Layer 5 Sub-Downstream Detail Rows) for end-to-end reconciliation tests."
+      ]
+    }
+  ],
+  "component_archetype_catalog": {
+    "ARCHETYPE_WORKSPACE_NAVIGATION_BAR": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "aeap-primary-toolbar",
+          "esp-header-v2",
+          "header",
+          "nav",
+          "[role='tablist']"
+        ],
+        "spatial_constraints": {
+          "max_top_y": 130,
+          "max_height": 115,
+          "min_width": 250
+        }
+      },
+      "features_and_controls": [
+        "module_or_workbook_switcher_dropdown",
+        "top_level_workspace_tabs",
+        "global_utility_icons"
+      ],
+      "generic_test_templates": [
+        "TPL_NAV_01: Verify top-level workspace tab navigation and URL/view state transitions across all discovered tabs.",
+        "TPL_NAV_02: Verify module/workbook switcher dropdown opens and lists available modules."
+      ]
+    },
+    "ARCHETYPE_ACTIVE_CONTEXT_PILL_BAR": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "aeap-simple-active-toolbar",
+          ".side-panel-toolbar-container"
+        ],
+        "child_indicators": [
+          "aeap-active-toolbar-pill",
+          ".toolbar-pills",
+          "span.zeb-filter"
+        ]
+      },
+      "features_and_controls": [
+        "persistent_sidebar_collapse_expand_toggle",
+        "active_dimension_summary_pills",
+        "filter_summary_and_reapply_actions"
+      ],
+      "generic_test_templates": [
+        "TPL_PILL_01: Verify active context pills reflect applied global filter selections for each dimension."
+      ]
+    },
+    "ARCHETYPE_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-simple-side-filter-panel-v1",
+          ".side-filter-panel",
+          "aside"
+        ],
+        "child_indicators": [
+          "esp-filter-accordion-v1",
+          "esp-filter-panel-tab",
+          ".accordion-container"
+        ]
+      },
+      "features_and_controls": [
+        "header_preset_modal_triggers (view saved presets, save current preset)",
+        "intra_panel_dimension_switcher_tabs (1..M stateful dimension tabs)",
+        "search_scope_dropdown_and_keyword_input",
+        "match_list_toggle_and_retain_selection_checkbox",
+        "multi_level_waterfall_accordions (Level 1 Accordion -> Level 2 Dimension/Attribute -> Level 3 Select All + Option Checkboxes)",
+        "footer_aggregation_checkbox",
+        "footer_reset_and_split_apply_commit_bar"
+      ],
+      "generic_test_templates": [
+        "TPL_GFILTER_01: Stateful Multi-Dimension Waterfall Selection -> Apply -> Verify Active Context Pills & Master Workspace Data Load.",
+        "TPL_GFILTER_02: Saved Preset Modal Inspection & Save New Preset Modal Validation.",
+        "TPL_GFILTER_03: Split-Apply Dropdown Target View Selection & Reset to Baseline."
+      ]
+    },
+    "ARCHETYPE_AUTO_APPLY_LOCAL_FILTER_BAR": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-card-component",
+          "esp-alert-filter",
+          ".filter-card"
+        ],
+        "control_composition": "Contains 1 to 2 dropdown/input controls AND 0 commit/apply buttons."
+      },
+      "features_and_controls": [
+        "card_collapse_expand_chevron",
+        "auto_applying_labeled_dropdown_or_input"
+      ],
+      "generic_test_templates": [
+        "TPL_LFILTER_01: Change auto-apply local filter dropdown option -> Verify immediate re-filtering of the adjacent Master Grid."
+      ]
+    },
+    "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-complex-filter",
+          "esp-card-component"
+        ],
+        "control_composition": "Contains >= 2 labeled dropdown/date-range/input controls AND explicit section-local Reset + Apply/Commit buttons."
+      },
+      "features_and_controls": [
+        "card_collapse_expand_chevron",
+        "date_range_or_horizon_selector",
+        "multiple_labeled_multiselect_dropdowns (with internal Search + Select All + Option Checkboxes)",
+        "section_local_reset_and_apply_buttons"
+      ],
+      "generic_test_templates": [
+        "TPL_CFILTER_01: Multi-dropdown filter selection across all labeled dropdowns in the complex filter panel -> Click section Apply -> Verify downstream chart and grid synchronization.",
+        "TPL_CFILTER_02: Modify complex filter dropdown selections -> Click section Reset -> Verify restoration of default filter state."
+      ]
+    },
+    "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-grid-container",
+          ".ag-root-wrapper",
+          "[role='grid']",
+          "[role='treegrid']"
+        ],
+        "orientation_signature": "Rows represent domain entities (with optional hierarchy tree expanders and row selection radios/checkboxes); Columns represent attributes and numerical measures."
+      },
+      "features_and_controls": [
+        "header_breadcrumb_trail_or_row_count_badge",
+        "selection_mode_toggle_switch (Single Radio vs. Multi Checkbox)",
+        "columns_chooser_button_and_checklist_popover",
+        "export_toolbar_icon",
+        "preferences_toolbar_icon (Save Preference / Reset Preference)",
+        "fullscreen_toolbar_icon",
+        "pinned_left_hierarchy_column (Status Icon, Tree Expand/Collapse Chevron, Row Selection Radio/Checkbox, Header Select-All Checkbox)",
+        "virtualized_sortable_and_filterable_measure_columns (Asc/Desc sort on click, Operator+Value Filter Modal on hover icon click)",
+        "section_local_reset_and_apply_commit_bar (enables upon row selection change)",
+        "pagination_bar (row range summary, page navigation buttons, rows-per-page dropdown)"
+      ],
+      "generic_test_templates": [
+        "TPL_EGRID_01: Combinatorial Column Filter Modal (Equals/Contains/>/<) + Buttonless Asc/Desc Column Sort + Pagination Persistence.",
+        "TPL_EGRID_02: Columns Chooser Deselect/Select -> Save Preference -> Page Reload Persistence -> Reset Preference.",
+        "TPL_EGRID_03: Hierarchy Tree Chevron Expand (Drill-Down) & Breadcrumb Trail Click (Drill-Up) Row Count Reconciliation.",
+        "TPL_EGRID_04: Single vs. Multi-Select Mode Toggle & Causal Row Selection -> Downstream Section Mounting / Updating."
+      ]
+    },
+    "ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-grid-container",
+          "[role='treegrid']",
+          "[role='grid']"
+        ],
+        "orientation_signature": "Pinned-left column contains hierarchical Measure names (expandable measure groups); horizontal scrollable columns represent sequential Time Buckets (dates/weeks/periods)."
+      },
+      "features_and_controls": [
+        "entity_context_breadcrumb_links",
+        "measure_subset_view_dropdown",
+        "columns_chooser_export_and_preferences_toolbar",
+        "pinned_left_expandable_measure_tree (Parent Measure Groups -> Child Component Measures)",
+        "historical_locked_temporal_columns",
+        "future_forecast_horizon_temporal_columns (with visual horizon header indicators)",
+        "read_only_measure_rows",
+        "editable_override_measure_rows (visually shaded cells accepting inline numeric edits in future horizon columns)",
+        "interactive_cell_flag_or_badge_rows (clickable icons/tags inside time-bucket cells that trigger sub-downstream drill-through views)"
+      ],
+      "generic_test_templates": [
+        "TPL_TGRID_01: Measure Hierarchy Expansion & Parent-Equals-Sum-of-Children Forecast Decomposition Invariant across temporal columns.",
+        "TPL_TGRID_02: Locked Historical Period Immutability Guard vs. Future Horizon Inline Override Edit & Rollup Propagation.",
+        "TPL_TGRID_03: Interactive Temporal Cell Flag/Badge Click -> Verify Causal Mounting & Context Reconciliation of Sub-Downstream Drill-Through Grid."
+      ]
+    },
+    "ARCHETYPE_TIME_SERIES_CHART_PANEL": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "esp-card-component",
+          "[class*='chart']"
+        ],
+        "child_indicators": [
+          "canvas",
+          "svg",
+          "[class*='ag-chart']",
+          "[class*='legend']"
+        ]
+      },
+      "features_and_controls": [
+        "entity_context_breadcrumb_links",
+        "measure_series_multiselect_dropdown",
+        "chart_preferences_icon",
+        "interactive_legend_series_toggles",
+        "chart_canvas_with_temporal_reference_lines",
+        "time_horizon_zoom_range_slider"
+      ],
+      "generic_test_templates": [
+        "TPL_CHART_01: Verify chart entity context links reconcile with selected parent grid entities.",
+        "TPL_CHART_02: Toggle plotted series via Series Multiselect Dropdown and Interactive Legend items."
+      ]
+    },
+    "ARCHETYPE_MODAL_DIALOG_OVERLAY": {
+      "structural_detection_rules": {
+        "container_selectors": [
+          "modal-container[role='dialog']",
+          "[role='dialog']",
+          ".modal-dialog"
+        ]
+      },
+      "features_and_controls": [
+        "modal_close_icon",
+        "modal_tabs_and_selection_lists",
+        "modal_text_inputs_and_checkboxes",
+        "modal_footer_action_buttons (Cancel, Save, Apply, Edit, Delete)"
+      ],
+      "generic_test_templates": [
+        "TPL_MODAL_01: Verify modal dialog opens from trigger, renders expected form controls/lists, and dismisses cleanly via Close/Cancel."
+      ]
+    }
+  }
+}

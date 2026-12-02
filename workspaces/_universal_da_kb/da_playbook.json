@@ -1,0 +1,221 @@
+{
+  "plan_id": "universal_demand_analysis_v2",
+  "tier": "UNIVERSAL_DA",
+  "target_name": "Universal Demand Analysis UI Playbook",
+  "description": "Declarative exploration playbook & business logic invariants across Demand Analysis SPA deployments.",
+  "domain_keywords": [
+    "Hierarchy",
+    "Attribute",
+    "Demand Plan",
+    "Forecast",
+    "Override",
+    "Actuals",
+    "SKU",
+    "Time Series",
+    "FVA",
+    "Export",
+    "Alerts",
+    "Saved Filters",
+    "R4W",
+    "R12W",
+    "R26W",
+    "R52W",
+    "LTD",
+    "Markdown"
+  ],
+  "ignored_boilerplate_keywords": [
+    "Zebra.com",
+    "Terms & Condition",
+    "Legal Notice",
+    "Privacy",
+    "Logout"
+  ],
+  "exploration_steps": [
+    {
+      "step_order": 1,
+      "phase_id": "step_1_navigation_and_persistent_containers",
+      "phase_archetype": "NAVIGATION_AND_PERSISTENT_CONTAINERS",
+      "title": "Discover Workspace Navigation & Persistent Containers",
+      "directive": "Visually and structurally identify all top-level navigation tabs/views and any persistent global containers present on the screen.",
+      "target_section_ids": [
+        "persistent_filter_container",
+        "top_navigation_bar"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 2,
+      "phase_id": "step_2_persistent_container_hierarchy",
+      "phase_archetype": "CONTAINER_HIERARCHY_DEEP_DIVE",
+      "title": "Explore Persistent Container Subtrees & Local/Global Popovers",
+      "directive": "For each persistent container identified in Step 1, lock onto its containerUid and probe its expandable sections, local dropdowns, and global preset popovers according to blast radius.",
+      "target_section_ids": [
+        "persistent_filter_container"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 3,
+      "phase_id": "step_3_screen_components_and_controls",
+      "phase_archetype": "SCREEN_COMPONENT_AND_CONTROL_EXPLORATION",
+      "title": "Per-Screen Component Segmentation, Multi-Step Feature Episodes & Business Logic Validation",
+      "directive": "On each screen, segment component cards, snap to containerUid, sweep virtualized scrollbars, and execute stateful multi-step micro-episodes (e.g., open filter -> fill value -> apply -> assert business logic -> clear).",
+      "target_section_ids": [
+        "master_and_metric_grids",
+        "visual_chart_panels"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 4,
+      "phase_id": "step_4_causal_downstream_triggers",
+      "phase_archetype": "CAUSAL_DOWNSTREAM_TRIGGER_HUNT",
+      "title": "Causal Downstream Trigger Verification & Watch-and-Replicate",
+      "directive": "Execute candidate causal triggers to mount downstream detail components and validate cross-component synchronization.",
+      "target_section_ids": [
+        "master_and_metric_grids",
+        "downstream_detail_views"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": true
+    }
+  ],
+  "section_hints": [
+    {
+      "section_id": "persistent_filter_container",
+      "section_name": "Global or Persistent Filter Container",
+      "expected_location_or_tab": "global",
+      "scope_type": "GLOBAL_PERSISTENT",
+      "expected_features": [
+        "Saved Filter Preset switcher",
+        "Search In selector",
+        "Expandable Hierarchy/Attribute accordions",
+        "Reset & Apply controls"
+      ],
+      "known_trigger_actions": [
+        "Click accordion header to reveal child levels",
+        "Click child level to open local option popover"
+      ],
+      "mutative_action_keywords": [
+        "reset",
+        "apply filters",
+        "apply",
+        "save",
+        "delete",
+        "clear all"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_GLOBAL_PRESET_PROTECTION",
+        "BR_FILTER_PREDICATE_COMPLIANCE"
+      ],
+      "watch_out_for": [
+        "Saved Filter preset dropdowns have GLOBAL_OR_MUTATIVE blast radius: catalog visible preset names and dismiss immediately without clicking presets."
+      ]
+    },
+    {
+      "section_id": "master_and_metric_grids",
+      "section_name": "Master Hierarchy & Time-Series Metric Grids",
+      "expected_location_or_tab": "any",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Pinned hierarchy columns",
+        "Virtualized horizontal time-series columns",
+        "Column filter/sort menu",
+        "Editable Forecast Override cells",
+        "Rolling Summary columns (R4W, R12W, R26W, R52W)"
+      ],
+      "known_trigger_actions": [
+        "Open column filter menu -> fill threshold -> click Apply -> verify filtered rows -> Clear filter",
+        "Double-click editable forecast cell -> enter override value -> press Enter -> verify summary rollup delta"
+      ],
+      "mutative_action_keywords": [
+        "save",
+        "submit",
+        "export",
+        "delete",
+        "commit"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_FILTER_PREDICATE_COMPLIANCE",
+        "BR_OVERRIDE_ROLLUP_CONSERVATION",
+        "BR_HISTORICAL_READONLY_IMMUTABILITY",
+        "BR_CROSS_COMPONENT_SYNC",
+        "BR_UI_TO_API_RECONCILIATION"
+      ],
+      "watch_out_for": [
+        "Always sweep horizontal scrollbars inside containerUid to capture virtualized ag-Grid columns."
+      ]
+    }
+  ],
+  "business_logic_rules": [
+    {
+      "rule_id": "BR_FILTER_PREDICATE_COMPLIANCE",
+      "category": "FILTER_PREDICATE",
+      "name": "Column & Attribute Filter Predicate Compliance",
+      "trigger_condition": "When a column filter or search input is filled (e.g., '10' or text query) and applied on a grid",
+      "expected_invariant": "All visible rows in the filtered column must satisfy the filter operator and value; visible_row_count <= baseline_row_count; clearing the filter restores baseline rows.",
+      "verification_evidence_required": [
+        "rows_sample before vs. after",
+        "visible_row_count delta",
+        "API filter payload if server-side"
+      ]
+    },
+    {
+      "rule_id": "BR_OVERRIDE_ROLLUP_CONSERVATION",
+      "category": "OVERRIDE_ROLLUP_CONSERVATION",
+      "name": "Forecast Override & Rolling Summary Math Conservation",
+      "trigger_condition": "When an editable time-series forecast cell is overridden from V_old to V_new (Delta = V_new - V_old)",
+      "expected_invariant": "The cell updates to V_new, is flagged dirty/modified, and dependent row/footer summary totals (e.g., Total, R4W, R12W, R26W, R52W) shift by +Delta (or proportional weighted delta).",
+      "verification_evidence_required": [
+        "cell_mutations (before_value vs. after_value)",
+        "footer_mutations or summary column delta"
+      ]
+    },
+    {
+      "rule_id": "BR_HISTORICAL_READONLY_IMMUTABILITY",
+      "category": "READONLY_GUARD",
+      "name": "Historical Actuals & Locked Period Immutability",
+      "trigger_condition": "When attempting to inline-edit historical sales/actuals (e.g., LTD Sales, Historical Actuals) or locked time buckets",
+      "expected_invariant": "Cell must not accept an override value; value remains strictly unchanged before vs. after.",
+      "verification_evidence_required": [
+        "input_mutations == empty",
+        "cell_mutations == empty"
+      ]
+    },
+    {
+      "rule_id": "BR_CROSS_COMPONENT_SYNC",
+      "category": "CROSS_COMPONENT_SYNC",
+      "name": "Master-Detail & Cross-Component Context Synchronization",
+      "trigger_condition": "When selecting a hierarchy row or applying a filter that updates a downstream summary table or chart",
+      "expected_invariant": "Downstream component header/context and aggregated series values must reflect the selected parent entity and match the parent row's totals.",
+      "verification_evidence_required": [
+        "Parent selected row values",
+        "Downstream component snapshot"
+      ]
+    },
+    {
+      "rule_id": "BR_UI_TO_API_RECONCILIATION",
+      "category": "UI_API_RECONCILIATION",
+      "name": "Front-End Grid to Back-End GraphQL/REST Payload Reconciliation",
+      "trigger_condition": "When grid measures or adjustment summaries are fetched or recalculated via XHR/Fetch",
+      "expected_invariant": "Displayed numerical measures in the UI grid cells match the underlying JSON payload values (accounting for display rounding/formatting).",
+      "verification_evidence_required": [
+        "rows_sample cell values",
+        "NetworkActivitySniffer recent JSON payload"
+      ]
+    }
+  ],
+  "preprocessed_application_context": {},
+  "auto_evolved_discoveries": {
+    "discovered_tabs": [],
+    "discovered_filter_hierarchies": {},
+    "discovered_screen_components": {},
+    "verified_causal_triggers": [],
+    "verified_business_invariants": [],
+    "supervisor_learned_rules": [],
+    "evolution_changelog": []
+  }
+}

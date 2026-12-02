@@ -1,0 +1,442 @@
+{
+  "kb_id": "universal_workcloud_demand_analysis_knowledge_base",
+  "version": "2.0.0",
+  "design_principle": "100% Client-Agnostic, Schema-Agnostic & Content-Agnostic Universal Domain Ontology for Zebra Workcloud Demand Analysis (DA). Contains zero client names, zero hardcoded client dimension level titles, and zero client-specific column headers. Defines the universal domain identity, visual & DOM ground-truth physics, 5-layer causal state machine and reachability graph, measure classification ontology, 8 mathematical & reconciliation laws, UI affordance mechanics (including unaggregated pill-chevron entity stepping and strict global-filter-to-pill reset coupling), and declarative combinatorial E2E test synthesis policies.",
+  "1_domain_identity_and_boundaries": {
+    "application_family": "Zebra Workcloud Demand Analysis (DA) / Demand Planning",
+    "core_business_purpose": "Enterprise retail demand planning workbench used by Demand Planners and Forecast Analysts to triage exception alerts, analyze historical sales vs. statistical/AI and user forecasts across multi-dimensional hierarchies (e.g., Product x Location x Time x Planner/User), evaluate forecast accuracy and Forecast Value Add (FVA / Bias / MAPE / Stability / SSIS), inspect promotional and event drivers, and commit inline forecast overrides across future planning horizons.",
+    "strict_application_isolation_guard": {
+      "in_scope_application": "Demand Analysis (DA)",
+      "out_of_scope_applications": [
+        "Lifecycle Pricing (LCP) / Markdown Optimization",
+        "Inventory Allocation"
+      ],
+      "warehouse_and_formula_resolution_rules": [
+        "In Demand Analysis, measure resolution relies on the `measure_aggregations` table using recursive `FORMULA` and `BASE_FORMULA` dependency trees (where a `FORMULA` can reference another `FORMULA`, a `BASE_FORMULA`, or a base aggregation).",
+        "Never mix Demand Analysis schemas with Allocation (which queries the `measures` table directly) or Lifecycle Pricing (which evaluates markdown rules, eligibility constraints, and Life-to-Date Sell-Through `LTD Unit ST %`)."
+      ]
+    }
+  },
+  "2_visual_and_dom_ground_truth_physics": {
+    "harvester_screenshot_overlay_legend": {
+      "green_dashed_boxes": "Macro Component Sections labeled `L<Layer>·S<SectionID>:<Title> [<Archetype>]`.",
+      "blue_solid_boxes": "Interactive Controls inside a section labeled `<SectionID>.<ControlIndex>:<Label>` or `P.<Index>:<Label>` inside popups.",
+      "orange_solid_box": "The active Trigger Control (`Trigger: <Label>`) that was clicked or hovered to spawn a popup, waterfall, or context menu.",
+      "red_dashed_box": "The newly revealed Popup, Waterfall Accordion, Dropdown Menu, or Context Menu (`Revealed: <Label>`) captured via DOM diffing."
+    },
+    "cell_shading_and_editability_physics": {
+      "locked_readonly_cells": {
+        "visual_signature": "Rendered with white or grey cell backgrounds in screenshots.",
+        "domain_scope": [
+          "All Historical Time Bucket columns (columns strictly prior to the forecast horizon split boundary `T_split`).",
+          "All Read-Only Calculated / Rollup / System Forecast / Count / Ratio measure rows across both historical and future columns."
+        ]
+      },
+      "inline_editable_override_cells": {
+        "visual_signature": "Rendered with light-blue shaded cell backgrounds (or active inline text inputs on double-click / F2) in screenshots.",
+        "domain_scope": [
+          "Strictly restricted to the intersection of Future Forecast Horizon Time Bucket columns (`t >= T_split`) AND Planner Override Measure Rows (`EDITABLE_PLANNER_OVERRIDE_MEASURE`)."
+        ],
+        "auditor_correction_rule": "DOM harvesters may naively tag an entire row, column, or identifier header cell as `[editable_override]` if a parent container shares a CSS class. Always cross-check the screenshot, `T_split`, and measure ontology: Calculated/Total/System/Actual rows, Pinned Identifier columns, and Historical date columns (`t < T_split`) are NEVER inline-editable."
+      }
+    },
+    "operator_driven_datatype_ground_truth": {
+      "rule": "Column header labels and visual currency/number formatting can be misleading (for example, a promotional price-code column formatted like currency that actually stores string codes, or an abbreviated reward/threshold column that stores numeric values). The discovered operators inside the Column Filter Modal are the 100% authoritative datatype oracle.",
+      "STRING_TEXT_operators": [
+        "Contains",
+        "Does not contain",
+        "Begins with",
+        "Starts with",
+        "Ends with"
+      ],
+      "DATE_TEMPORAL_operators": [
+        "Before",
+        "After"
+      ],
+      "NUMERIC_or_PERCENTAGE_operators": [
+        "Greater than",
+        "Greater than or equal to",
+        "Less than",
+        "Less than or equal to"
+      ],
+      "operator_signature_mapping": {
+        "STRING_TEXT": [
+          "Contains",
+          "Does not contain",
+          "Equals",
+          "Does not equal",
+          "Begins with",
+          "Starts with",
+          "Ends with",
+          "Blank",
+          "Not blank"
+        ],
+        "NUMERIC_INT_OR_DEC": [
+          "Equals",
+          "Does not equal",
+          "Greater than",
+          "Greater than or equal to",
+          "Less than",
+          "Less than or equal to",
+          "Between",
+          "In range",
+          "Blank",
+          "Not blank"
+        ],
+        "PERCENTAGE": [
+          "Equals",
+          "Does not equal",
+          "Greater than",
+          "Greater than or equal to",
+          "Less than",
+          "Less than or equal to",
+          "Between",
+          "In range",
+          "Blank",
+          "Not blank"
+        ],
+        "DATE_TEMPORAL": [
+          "Equals",
+          "Does not equal",
+          "Before",
+          "After",
+          "Between",
+          "In range",
+          "Blank",
+          "Not blank"
+        ]
+      },
+      "dual_conditional_expansion_physics": "Typing a non-empty sample value into the primary filter input dynamically expands the modal DOM to mount Dual Conditional controls: `AND` / `OR` logical radio buttons, a 2nd Filtering Operator dropdown, and a 2nd Filter Value input."
+    },
+    "active_column_filter_and_reset_physics": {
+      "active_filter_visual_oracle": "When a column filter is applied, the column header cell gains active filter indicator classes (discovered in `deep_filter_probe.active_filter_visual_indicator.filtered_header_classes`, e.g., `.ag-header-cell-filtered`, `.ag-filter-active`) and the header filter icon changes computed color/fill.",
+      "clear_vs_reset_distinction": "Inside column filter modals, `Clear` only empties the text input box without un-applying an active grid filter. `Reset` (or `Clear` followed by `Apply` when no `Reset` button exists) removes the active filter from the grid, clears the header's active filter indicator class, and restores 100% of baseline rows."
+    }
+  },
+  "3_causal_5_layer_state_machine_topology": {
+    "LAYER_1_GLOBAL_NAVIGATION_AND_CONTEXT_PILL_BAR": {
+      "archetypes": [
+        "ARCHETYPE_WORKSPACE_NAVIGATION_BAR",
+        "ARCHETYPE_ACTIVE_CONTEXT_PILL_BAR"
+      ],
+      "mechanics": [
+        "Module/Workbook Switcher Dropdown switches between top-level planning workbooks.",
+        "Workspace Navigation Tabs switch views within the active workbook (except action triggers like Export which open a modal/download without switching routes).",
+        "Filter Toggle Icon collapses or expands the Layer 2 Persistent Global Filter Sidebar.",
+        "Active Context Summary Pills display the currently committed selections for each dimension (`All` at baseline). Pills do NOT have standalone clear/remove ('x') buttons; they are strictly synchronized with the Layer 2 Global Filter Sidebar and reset to `All` when Layer 2 `Reset` (+ `Apply` if required) is executed.",
+        "Unaggregated Entity-Stepping Chevrons inside Active Context Pills: When multiple entities are selected in a dimension in Layer 2 AND `Aggregate Values` is UNCHECKED (deselected) and applied, the corresponding Active Context Pill renders Left (`<`) and Right (`>`) navigation chevron buttons. Clicking `<` or `>` steps through the selected entities one by one and reloads the workspace grids to display unaggregated metrics for the currently focused single entity."
+      ]
+    },
+    "LAYER_2_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL": {
+      "archetypes": [
+        "ARCHETYPE_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL",
+        "ARCHETYPE_MODAL_DIALOG_OVERLAY"
+      ],
+      "mechanics": [
+        "Reachability Prerequisite: If the Layer 2 Global Filter Sidebar is collapsed or hidden, it must first be opened via the Layer 1 Filter Toggle Icon before interacting with any internal dimension tab or waterfall.",
+        "Header Preset Triggers open modal dialogs to view/load Saved Filter Presets or Save a new Filter Preset (with a `Default Filter` checkbox, preset name input, `Cancel`, and `Save`).",
+        "Stateful Dimension Switcher Tabs (`1..M` tabs) switch the active dimension filter tree while preserving staged selections across tabs.",
+        "Search Scope Dropdown (`Search In`) restricts keyword searches to `All` or a specific hierarchy/attribute level, alongside `Match List` toggle and `Retain Previous Selection` checkbox.",
+        "Multi-Level Waterfall Accordions & Reachability Chain: Level-1 Accordions (e.g., `Hierarchy`, `Attribute`) must be clicked to expand and reveal Level-2 Sub-Accordions, which in turn must be clicked to expand and reveal Level-3 Option Checklists (`Select All`, search box, option checkboxes, and `N selected` badge).",
+        "Parent-to-Child Waterfall Scoping Law: Selecting specific options in an upper Level-2 Hierarchy sub-accordion dynamically filters the available options in lower Level-2 Hierarchy sub-accordions.",
+        "Two-Stage Batch-Commit Footer Bar: Staging selections inside tabs/waterfalls does NOT update the Active Context Pills or workspace grids until `Apply Filters` (or a `Split Dropdown Caret` target view) is clicked.",
+        "Aggregation Mode Toggle (`Aggregate Values` Checkbox): Checked by default (aggregates measures across all selected entities in the cohort). When unchecked (deselected) and applied with multiple entities selected, downstream grids display unaggregated single-entity values for the first selected entity, and Left/Right (`<` / `>`) stepping chevrons mount inside the Layer 1 Active Context Pill for that dimension.",
+        "Reset Coupling: Clicking `Reset` in Layer 2 clears selections back to defaults (`All`) and resets the Layer 1 Active Context Pills back to `All`."
+      ]
+    },
+    "LAYER_3_MASTER_WORKSPACE_COMPONENTS": {
+      "archetypes": [
+        "ARCHETYPE_AUTO_APPLY_LOCAL_FILTER_BAR",
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID"
+      ],
+      "mechanics": [
+        "Mounted at baseline or populated once Layer 2 global filters are applied.",
+        "Master Entity Hierarchy Grid displays parent domain entities (rows) against additive count, non-additive accuracy/alert ratio, and additive volume/forecast measures (columns).",
+        "Causal Trigger (Layer 3 -> Layer 4): Selecting a row via its pinned-left radio button or checkbox (followed by clicking section-local `Apply` if present) triggers the Wave-1 downstream cascade to mount and populate Layer 4 components."
+      ]
+    },
+    "LAYER_4_DOWNSTREAM_WORKSPACE_COMPONENTS": {
+      "archetypes": [
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID",
+        "ARCHETYPE_BATCH_COMMIT_COMPLEX_FILTER_PANEL",
+        "ARCHETYPE_TIME_SERIES_CHART_PANEL",
+        "ARCHETYPE_TIME_SERIES_TEMPORAL_MATRIX_GRID"
+      ],
+      "mechanics": [
+        "Reachability Prerequisite: Layer 4 components do NOT exist on initial page load unless the Layer 3 -> Layer 4 causal trigger (selecting an entity row in Layer 3 Master Grid) has been executed first.",
+        "Downstream Entity/Location Selector Grid: Mounts with child entities/locations scoped to the selected Layer 3 Master Grid row. Supports pagination (`Rows per page`, page numbers, next/last buttons) and row selection (with section-local `Reset` and `Apply` buttons) to further scope the Layer 4 Chart and Temporal Matrix.",
+        "Batch-Commit Complex Filter Panel: Contains a Time/Horizon range selector and multiple domain-attribute multiselect dropdowns with section-local `Reset` and `Apply` buttons that slice the Layer 4 Chart and Temporal Matrix.",
+        "Time-Series Chart Panel: Plots historical and forecast measure series across time buckets, displaying synchronized parent entity/location context breadcrumbs, a measure-series multiselect dropdown, and interactive legend toggles.",
+        "Time-Series Temporal Matrix Grid: Transposed matrix where the pinned-left column is an expandable Measure Hierarchy tree and horizontal columns are sequential chronological time buckets split at `T_split` into Historical Locked (`< T_split`) vs. Future Forecast Override (`>= T_split`) horizons, including clickable temporal cell flags/badges."
+      ]
+    },
+    "LAYER_5_SUB_DOWNSTREAM_DRILL_THROUGH_COMPONENTS": {
+      "archetypes": [
+        "ARCHETYPE_ENTITY_HIERARCHY_DATA_GRID"
+      ],
+      "mechanics": [
+        "Reachability Prerequisite: Layer 5 components require a 2-hop causal prerequisite chain: (1) Layer 3 Master Grid row selection to mount Layer 4, followed by (2) clicking an interactive Temporal Cell Flag/Badge in column `W` of the Layer 4 Temporal Matrix Grid.",
+        "Causal Trigger (Layer 4 -> Layer 5): Clicking an interactive cell flag/badge icon inside time-bucket column `W` of the Layer 4 Temporal Matrix Grid mounts the Layer 5 Sub-Downstream Detail Grid at the bottom of the workspace, scoped to the active entity, location, and time bucket `W`."
+      ]
+    }
+  },
+  "4_universal_measure_and_metric_ontology": {
+    "ENTITY_OR_DIMENSION_IDENTIFIER": {
+      "semantic_patterns": [
+        "product",
+        "location",
+        "store",
+        "item",
+        "sku",
+        "clone",
+        "vendor",
+        "brand",
+        "category",
+        "department",
+        "class",
+        "region",
+        "district",
+        "operation",
+        "market",
+        "event",
+        "promo",
+        "offer type",
+        "spot",
+        "page",
+        "location",
+        "segment",
+        "season"
+      ],
+      "rollup_physics": "Identifier / grouping key. Supports hierarchy tree expansion or right-click drill-down/up (when not at leaf grain) and string/categorical filtering."
+    },
+    "ADDITIVE_COUNT_METRIC": {
+      "semantic_patterns": [
+        "store count",
+        "product count",
+        "item count",
+        "count of stores",
+        "location count",
+        "sku count",
+        "forecasted store count",
+        "zero forecasted store count"
+      ],
+      "rollup_physics": "Discrete integer count (`SUM` across disjoint children). Must reconcile across upstream-to-downstream pagination totals when a single parent entity is selected (`LAW_01`). When a count metric equals `1` at the leaf entity level, intra-grid `Drill down` is disabled."
+    },
+    "ADDITIVE_VOLUME_OR_REVENUE_MEASURE": {
+      "semantic_patterns": [
+        "total forecast",
+        "user baseline forecast",
+        "user incremental forecast",
+        "system total forecast",
+        "system baseline forecast",
+        "system incremental forecast",
+        "hist total forecast",
+        "actual sales",
+        "ly actual sales",
+        "potential sales",
+        "lost sales",
+        "fcst",
+        "sell-thru",
+        "r4w",
+        "r12w",
+        "r26w",
+        "units",
+        "demand",
+        "receipts",
+        "inventory"
+      ],
+      "rollup_physics": "Additive numeric measure (`SUM`). Sums across disjoint child entities during hierarchy drill-down (`LAW_05`) and across additive forecast components (`Baseline + Incremental == Total`, `LAW_03`)."
+    },
+    "EDITABLE_PLANNER_OVERRIDE_MEASURE": {
+      "semantic_patterns": [
+        "user baseline override",
+        "user incremental override",
+        "baseline override",
+        "incremental override",
+        "promo override",
+        "final override",
+        "planner override",
+        "override"
+      ],
+      "rollup_physics": "Inline-editable strictly in future time buckets (`t >= T_split`, light-blue cells); locked read-only in historical time buckets (`t < T_split`). Edits propagate into the corresponding User Forecast and Total Forecast rows while leaving System Forecast unchanged (`LAW_04`)."
+    },
+    "NON_ADDITIVE_ACCURACY_AND_ALERT_RATIO": {
+      "semantic_patterns": [
+        "stability",
+        "ssis",
+        "user bias",
+        "system bias",
+        "bias",
+        "user mape",
+        "system mape",
+        "mape",
+        "planner value add",
+        "fva",
+        "value add",
+        "sell-through %",
+        "var %",
+        "yoy %",
+        "alert"
+      ],
+      "rollup_physics": "Non-additive weighted ratio/percentage (`FORMULA` / `BASE_FORMULA`). NEVER assert that parent row equals the simple sum of child rows upon drill-down (`LAW_05`)."
+    },
+    "PROMO_MECHANIC_AND_PRICING_ATTRIBUTE": {
+      "semantic_patterns": [
+        "start week",
+        "end week",
+        "start date",
+        "end date",
+        "reg rtl",
+        "regular retail",
+        "effective retail",
+        "eff %off",
+        "pct off",
+        "% off",
+        "offer price",
+        "add offer",
+        "fsi",
+        "discount",
+        "buy",
+        "get",
+        "coupon"
+      ],
+      "rollup_physics": "Promotional event window and pricing mechanics. Subject to temporal bracket invariance (`Start_Date <= Clicked_Date <= End_Date`), discount math (`Effective_Price <= Regular_Price`), and true datatype verification via filter operators (`LAW_07`)."
+    }
+  },
+  "5_universal_mathematical_and_reconciliation_laws": [
+    {
+      "law_id": "LAW_01_UPSTREAM_COUNT_TO_DOWNSTREAM_PAGINATION_IDENTITY",
+      "name": "Upstream Entity Count to Downstream Grid Pagination Total Identity",
+      "statement": "When a single entity row `R` is selected in the Layer 3 Master Grid, the integer value of `R`'s child-entity count column (e.g., Store/Location Count) must equal the total unfiltered row count `N` reported in the Layer 4 Downstream Entity/Location Grid's pagination summary (`Showing K out of N` or `K rows out of N`), and total pages must equal `ceil(N / K)`."
+    },
+    {
+      "law_id": "LAW_02_CROSS_COMPONENT_BREADCRUMB_SYNCHRONIZATION",
+      "name": "Cross-Component Entity, Location & Active Pill Context Synchronization",
+      "statement": "Committed selections in the Layer 2 Global Filter Panel synchronize into the Layer 1 Active Context Summary Pills (and reset to `All` when Layer 2 `Reset` is executed). Furthermore, the primary entity label of the selected row in the Layer 3 Master Grid and the primary location label(s) of the selected row(s) in the Layer 4 Downstream Grid propagate verbatim into the context header breadcrumbs of both the Layer 4 Time-Series Chart and the Layer 4 Temporal Matrix Grid."
+    },
+    {
+      "law_id": "LAW_03_FORECAST_DECOMPOSITION_ADDITIVE_IDENTITY",
+      "name": "Time-Series Matrix Forecast Decomposition Identity",
+      "statement": "Across every populated future forecast time-bucket column `t >= T_split` in the Temporal Matrix Grid, the parent forecast equals the sum of its additive baseline and incremental components (`Parent_Total_Forecast(t) == Baseline_Forecast(t) + Incremental_Forecast(t)` within display rounding tolerance `+/- 0.05`)."
+    },
+    {
+      "law_id": "LAW_04_HORIZON_SPLIT_IMMUTABILITY_AND_OVERRIDE_PROPAGATION",
+      "name": "Historical Horizon Immutability vs. Future Override Edit Propagation",
+      "statement": "Let `T_split` be the first chronological time-bucket column where future forecast/override series populate. For all `t < T_split` (Historical Horizon), 100% of cells across all measure rows are locked read-only. For all `t >= T_split` (Future Horizon), inline editing is restricted strictly to `EDITABLE_PLANNER_OVERRIDE_MEASURE` rows; all calculated/rollup/system/count rows remain read-only. Editing an override cell by `+Delta` updates `Total Forecast(t)` while leaving `System Total Forecast(t)` unchanged."
+    },
+    {
+      "law_id": "LAW_05_HIERARCHY_DRILL_ROLLUP_PHYSICS",
+      "name": "Intra-Grid Hierarchy Drill-Down Rollup Physics, Leaf Guard & Drill-Up Restoration",
+      "statement": "Executing right-click `Drill down` on a non-leaf parent hierarchy row `P` expands child level rows `{c_1..c_k}` and appends `P` to the grid's hierarchy breadcrumb trail. Additive count/volume/sales measures sum across disjoint children (`SUM(children) == parent`), whereas non-additive accuracy/alert ratios are evaluated via weighted formulas and never naively summed (`SUM(children) != parent`). At leaf grain (where entity count == 1), `Drill down` is disabled. Executing `Drill up` (via context menu or parent breadcrumb click) restores the exact pre-drill parent rows."
+    },
+    {
+      "law_id": "LAW_06_COMPLEX_FILTER_HORIZON_AND_ATTRIBUTE_SLICING",
+      "name": "Complex Filter Horizon & Attribute Slicing Synchronization",
+      "statement": "Staging selections in the Layer 4 Complex Filter Panel does not mutate downstream views until section-local `Apply` is clicked. Changing the Time/Horizon preset (e.g., from `Latest H1 Next F1` to `Latest H2 Next F2`) and clicking `Apply` dynamically resizes the visible temporal date columns in the Temporal Matrix Grid and the X-axis domain of the Time-Series Chart while keeping `T_split` invariant. Clicking section-local `Reset` (+ `Apply` if required) restores the default horizon and attribute slice."
+    },
+    {
+      "law_id": "LAW_07_TEMPORAL_FLAG_DRILL_THROUGH_LINEAGE_AND_PROMO_MATH",
+      "name": "Temporal Cell Flag Drill-Through Window & Promotional Pricing Law",
+      "statement": "Clicking an interactive cell flag/badge in temporal column `W` of the Layer 4 Temporal Matrix Grid mounts the Layer 5 Sub-Downstream Detail Grid such that: (a) every displayed event row brackets the clicked date (`Start_Date <= W <= End_Date`), and (b) promotional pricing columns satisfy `Effective_Price <= Regular_Price`, `Discount_Pct == ((Regular_Price - Effective_Price) / Regular_Price) * 100%`, and additive coupon/FSI price identities."
+    },
+    {
+      "law_id": "LAW_08_UNAGGREGATED_MULTI_SELECT_PILL_CHEVRON_STEPPING",
+      "name": "Unaggregated Multi-Entity Selection & Active Pill Chevron Stepping Law",
+      "statement": "When multiple entities `{e_1, e_2, ..., e_m}` (`m >= 2`) are selected in a Global Filter dimension (Layer 2), the `Aggregate Values` checkbox is UNCHECKED (deselected), and `Apply Filters` is clicked: (a) downstream workspace grids display unaggregated values for a single active entity `e_i` at a time rather than the combined sum across `{e_1..e_m}`, and (b) the corresponding dimension pill in the Layer 1 Active Context Pill Bar renders Left (`<`) and Right (`>`) navigation chevrons that allow the planner to step sequentially through `{e_1..e_m}` and re-query the workspace for each individual entity."
+    }
+  ],
+  "6_universal_ui_affordance_mechanics": {
+    "grid_toolbar_affordances": {
+      "columns_chooser_popover": "Clicking the `columns` toolbar button opens a checklist popover with a search input and column visibility checkboxes. Unchecking a column removes its cells from the grid DOM; checking restores them.",
+      "preferences_dropdown": "Clicking the preferences icon opens `Save Preference` (persists column visibility, order, width, and sort state across page reloads) and `Reset Preference` (restores default layout immediately).",
+      "export_button": "Triggers binary download of the current grid state when enabled; remains disabled (`DISABLED`) when export constraints apply (while context-menu Export remains available).",
+      "collapse_expand_card_chevron": "Clicking the header chevron collapses or expands the component card body without mutating data or filter state."
+    },
+    "pagination_affordances": {
+      "rows_per_page_dropdown": "Changing `Rows per page` (`10 / 20 / 50`) updates the visible row slice `K` in the grid body and recalculates total pages `ceil(N / K)` without altering the total filtered entity count `N`.",
+      "page_navigation_controls": "Clicking page numbers (`1, 2, ..., Last`) or next/last chevrons loads the corresponding entity slice while preserving active sort and filter states."
+    },
+    "right_click_context_menu_affordances": {
+      "intra_grid_drill_actions": "`Drill down` and `Drill up` mutate the hierarchy depth and rows inside the current grid and update the grid's breadcrumb trail.",
+      "cross_tab_drill_across_targets": "Enabled options matching top-level workspace tab names navigate to that target tab while carrying the clicked row's entity context."
+    }
+  },
+  "7_declarative_combinatorial_and_reachability_rules": {
+    "reachability_resolution_policy": {
+      "global_filter_sidebar_open_guard": "Before interacting with any control inside `ARCHETYPE_PERSISTENT_MULTI_DIMENSION_FILTER_PANEL`, verify the panel is visible; if collapsed, click the discovered filter toggle icon in `ARCHETYPE_ACTIVE_CONTEXT_PILL_BAR`.",
+      "nested_popup_or_waterfall_control": "To interact with any control inside a `spawned_popups` or `spawned_children` list, strictly execute the harvested `ancestor_reachability_chain` in order: (1) Activate Dimension Tab -> (2) Expand Level-1 Accordion -> (3) Expand Level-2 Sub-Accordion -> (4) Interact with Level-3 Option.",
+      "downstream_mounted_component": "To interact with any Layer 4 or Layer 5 component whose `mounted_by_causal_action` is not Baseline, strictly execute its harvested `reachability_prerequisite_chain` (e.g., Layer 3 row selection -> Layer 4 mount -> Layer 4 cell flag click -> Layer 5 mount) and wait for the target section root to become visible."
+    },
+    "combinatorial_expansion_policies": {
+      "exhaustive_popup_and_waterfall_traversal": {
+        "enabled": true,
+        "description": "For every discovered dimension tab and every discovered Level-1/Level-2 waterfall sub-accordion in `consolidated_components.json`, generate steps that traverse its `ancestor_reachability_chain`, verify discovered child options, test `Search In` scopes, `Match List`, `Retain Previous Selection`, and `Aggregate Values` (both checked and unchecked with Pill `<` / `>` chevron stepping), and restore baseline state via the discovered `Reset` + `Apply` controls."
+      },
+      "exhaustive_grid_column_filter_matrix": {
+        "enabled": true,
+        "description": "Never generate single-column filter checks. For every discovered grid component, iterate across ALL filterable columns in `audited_grid.columns` where `discovered_filter_operators` is non-empty, testing each column's operator-verified datatype (`STRING_TEXT`, `NUMERIC_INT_OR_DEC`, `PERCENTAGE`, `DATE_TEMPORAL`), primary operators, dynamic Dual Conditional `AND` / `OR` expansion, active filter header classes (`filtered_header_classes`), and strict `Clear` vs. `Reset` restoration."
+      },
+      "cross_component_causal_chains": {
+        "enabled": true,
+        "description": "Synthesize multi-component end-to-end chains: (Chain 1) Global Filter Multi-Select -> Save Preset Modal (`Default Filter`) -> Apply -> Page Reload Persistence -> Reset; (Chain 2) Global Filter Multi-Select + Uncheck `Aggregate Values` -> Apply -> Active Pill `<` / `>` Chevron Stepping -> Downstream Grid Unaggregated Refresh -> Reset; (Chain 3) Column Filter (`AND`/`OR`) -> Buttonless Column Sort (`Asc`/`Desc`) -> Pagination (`Rows per page` & page navigation) -> Row Selection -> Downstream Chart & Temporal Matrix Synchronization -> Reset."
+      }
+    }
+  },
+  "8_e2e_test_synthesis_taxonomy": [
+    {
+      "suite_id": "SUITE_01_GLOBAL_WATERFALL_PRESETS_UNAGGREGATED_PILL_STEPPING_AND_RESET",
+      "title": "Exhaustive Multi-Dimension Waterfall Reachability, Preset Save/Reload Persistence, Unaggregated Pill Chevron Stepping (`LAW_08`) & Global Reset Sync",
+      "required_laws": [
+        "LAW_02_CROSS_COMPONENT_BREADCRUMB_SYNCHRONIZATION",
+        "LAW_08_UNAGGREGATED_MULTI_SELECT_PILL_CHEVRON_STEPPING"
+      ]
+    },
+    {
+      "suite_id": "SUITE_02_MASTER_GRID_EXHAUSTIVE_COLUMN_FILTERS_SORT_AND_PREFERENCES",
+      "title": "Master Grid All-Column Operator-Verified Filter Matrix (`STRING`, `NUMERIC`, `PERCENTAGE`), Dual `AND`/`OR`, Active Visual Oracle, Strict `Reset` & Column Preferences",
+      "required_laws": [
+        "LAW_05_HIERARCHY_DRILL_ROLLUP_PHYSICS"
+      ]
+    },
+    {
+      "suite_id": "SUITE_03_HIERARCHY_DRILL_DOWN_ROLLUP_PHYSICS_LEAF_GUARD_AND_DRILL_ACROSS",
+      "title": "Right-Click Hierarchy Drill-Down, Additive Sum vs. Non-Additive Weighted Ratio Rollup Physics, Leaf-Level Drill Guard, Drill-Up Restoration & Cross-Tab Drill-Across",
+      "required_laws": [
+        "LAW_05_HIERARCHY_DRILL_ROLLUP_PHYSICS",
+        "LAW_02_CROSS_COMPONENT_BREADCRUMB_SYNCHRONIZATION"
+      ]
+    },
+    {
+      "suite_id": "SUITE_04_CAUSAL_CASCADE_COUNT_PAGINATION_IDENTITY_AND_CHAINED_FILTER_SORT_PAGINATION",
+      "title": "Layer 3 -> Layer 4 Causal Cascade, Entity Count == Pagination Identity (`LAW_01`), Chained Filter -> Sort -> Pagination & Multi-Hop Breadcrumb Sync (`LAW_02`)",
+      "required_laws": [
+        "LAW_01_UPSTREAM_COUNT_TO_DOWNSTREAM_PAGINATION_IDENTITY",
+        "LAW_02_CROSS_COMPONENT_BREADCRUMB_SYNCHRONIZATION"
+      ]
+    },
+    {
+      "suite_id": "SUITE_05_COMPLEX_FILTER_HORIZON_ATTRIBUTE_SLICING_AND_CHART_SERIES_PARITY",
+      "title": "Batch-Commit Complex Filter Horizon/Attribute Slicing (`LAW_06`) & Time-Series Chart Series/Legend Bidirectional Parity",
+      "required_laws": [
+        "LAW_06_COMPLEX_FILTER_HORIZON_AND_ATTRIBUTE_SLICING",
+        "LAW_02_CROSS_COMPONENT_BREADCRUMB_SYNCHRONIZATION",
+        "LAW_04_HORIZON_SPLIT_IMMUTABILITY_AND_OVERRIDE_PROPAGATION"
+      ]
+    },
+    {
+      "suite_id": "SUITE_06_TEMPORAL_MATRIX_DECOMPOSITION_MATH_AND_HORIZON_SPLIT_OVERRIDES",
+      "title": "Temporal Matrix Additive Forecast Decomposition (`LAW_03`), Historical Lock Immutability (`< T_split`) & Future Override Propagation (`>= T_split`, `LAW_04`)",
+      "required_laws": [
+        "LAW_03_FORECAST_DECOMPOSITION_ADDITIVE_IDENTITY",
+        "LAW_04_HORIZON_SPLIT_IMMUTABILITY_AND_OVERRIDE_PROPAGATION"
+      ]
+    },
+    {
+      "suite_id": "SUITE_07_TEMPORAL_FLAG_DRILL_THROUGH_PROMO_MATH_AND_EVENT_GRID_FILTERS",
+      "title": "Layer 4 -> Layer 5 Temporal Cell Flag Drill-Through, Event Window Bracketing, Promotional Pricing Math (`LAW_07`) & Exhaustive Sub-Downstream Column Filter Matrix",
+      "required_laws": [
+        "LAW_07_TEMPORAL_FLAG_DRILL_THROUGH_LINEAGE_AND_PROMO_MATH"
+      ]
+    }
+  ]
+}

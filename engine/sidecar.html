@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Explorer Sidecar</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#1a73e8; --ok:#188038; --warn:#b06000; --bad:#c5221f; --chip:#eef1f5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --panel:#1c2027; --ink:#e7eaf0; --muted:#98a2b3; --line:#2c323c; --accent:#7ab0ff; --ok:#5fc27a; --warn:#f0a94b; --bad:#ff7b72; --chip:#262b34; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--ink); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:8px 14px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:14px; margin:0; }
+  .phase { padding:2px 8px; border-radius:10px; background:var(--chip); color:var(--muted); }
+  .stats { color:var(--muted); font-variant-numeric: tabular-nums; }
+  .spacer { flex:1; }
+  button { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.45; cursor:default; }
+  main { flex:1; display:grid; grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); min-height:0; }
+  .live { position:relative; padding:10px; overflow:auto; border-right:1px solid var(--line); }
+  .live img { width:100%; display:block; border:1px solid var(--line); border-radius:4px; background:#000; }
+  .live.pointing img { cursor:crosshair; outline:3px solid var(--bad); }
+  .banner { margin-bottom:8px; padding:6px 10px; border-radius:6px; background:var(--chip); }
+  .banner.alert { background: color-mix(in srgb, var(--bad) 15%, var(--panel)); }
+  .side { display:flex; flex-direction:column; min-height:0; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); background:var(--panel); }
+  .tabs button { border:none; border-radius:0; padding:8px 14px; background:none; border-bottom:2px solid transparent; }
+  .tabs button.on { border-bottom-color:var(--accent); color:var(--accent); }
+  .pane { flex:1; overflow:auto; padding:10px; display:none; }
+  .pane.on { display:block; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px; }
+  .card h3 { margin:0 0 4px; font-size:13px; }
+  .card .detail { color:var(--muted); white-space:pre-wrap; }
+  .card img { max-width:100%; margin:6px 0; border:1px solid var(--line); border-radius:4px; }
+  .opts { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .answered { opacity:.6; }
+  .kind { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--warn); }
+  .tree ul { list-style:none; margin:0; padding-left:16px; }
+  .tree > ul { padding-left:0; }
+  .row { display:flex; align-items:center; gap:6px; padding:3px 4px; border-radius:4px; }
+  .row:hover { background:var(--chip); }
+  .row .nm { font-weight:600; }
+  .row .k { color:var(--muted); font-size:11px; }
+  .row .pp { color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; }
+  .chip { font-size:11px; padding:0 6px; border-radius:8px; background:var(--chip); white-space:nowrap; }
+  .s-approved { color:var(--ok); } .s-verified { color:var(--accent); } .s-rejected { color:var(--bad); } .s-unapproved { color:var(--warn); } .s-discovered { color:var(--muted); }
+  .warn { color:var(--bad); }
+  .row button { padding:0 6px; font-size:11px; }
+  .log { font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; color:var(--muted); }
+  dialog { border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); min-width:380px; }
+  dialog textarea, dialog input { width:100%; font:inherit; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); }
+  .bulk { display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
+  .legend { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 10px; color:var(--muted); font-size:12px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .res { display:flex; align-items:center; gap:6px; padding:3px 0; border-top:1px solid var(--line); }
+  .res .lb { flex:1; min-width:0; }
+  .res .why { color:var(--muted); font-size:12px; }
+  details summary { cursor:pointer; color:var(--muted); margin-top:6px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } .live { border-right:none; border-bottom:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>QA Explorer · Sidecar</h1>
+  <span class="phase" id="phase">connecting…</span>
+  <span class="stats" id="stats"></span>
+  <span class="spacer"></span>
+  <button id="pause">Pause</button>
+  <button id="missing">Report missed feature</button>
+  <button id="guide">Guide</button>
+  <button id="signoff" class="primary" disabled>Sign off layer</button>
+  <button id="stop">Stop</button>
+</header>
+<main>
+  <section class="live" id="live">
+    <div class="banner" id="banner">Live view of the explorer's browser. You can step in at any time.</div>
+    <img id="frame" alt="Live view of the application under exploration">
+  </section>
+  <section class="side">
+    <nav class="tabs">
+      <button data-t="asks" class="on">Questions <span id="askCount" class="chip">0</span></button>
+      <button data-t="tree">Application tree</button>
+      <button data-t="cov">Coverage <span id="resCount" class="chip">0</span></button>
+      <button data-t="log">Log</button>
+    </nav>
+    <div class="pane on" id="p-asks"></div>
+    <div class="pane tree" id="p-tree"></div>
+    <div class="pane" id="p-cov"></div>
+    <div class="pane log" id="p-log"></div>
+  </section>
+</main>
+<dialog id="dlg"><form method="dialog"><h3 id="dlgTitle"></h3><p id="dlgText" class="detail"></p><div id="dlgFields"></div><div class="opts"><button value="cancel">Cancel</button><button value="ok" class="primary">Send</button></div></form></dialog>
+<script>
+const $ = (s) => document.querySelector(s);
+const state = { tree: new Map(), asks: new Map(), cov: new Map(), st: {}, pointing: false };
+const RESIDUE = ['unsure', 'unaccounted', 'over-limit', 'unreachable', 'navigation-failed'];
+const send = (cmd) => fetch('/command', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cmd) });
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function dialog(title, text, fields) {
+  return new Promise((ok) => {
+    $('#dlgTitle').textContent = title; $('#dlgText').textContent = text || '';
+    $('#dlgFields').innerHTML = fields.map((f) => `<p><label>${esc(f.label)}<br>${f.area ? `<textarea rows="3" name="${f.name}">${esc(f.value || '')}</textarea>` : `<input name="${f.name}" value="${esc(f.value || '')}">`}</label></p>`).join('');
+    const d = $('#dlg');
+    d.onclose = () => { if (d.returnValue !== 'ok') return ok(null); const out = {}; fields.forEach((f) => out[f.name] = d.querySelector(`[name=${f.name}]`).value.trim()); ok(out); };
+    d.showModal();
+  });
+}
+
+// ---------------------------------------------------------------- events
+const es = new EventSource('/events');
+es.addEventListener('hello', (e) => { const d = JSON.parse(e.data); state.st = d.state; d.tree.forEach((n) => state.tree.set(n.id, n)); d.asks.forEach((a) => state.asks.set(a.id, a)); (d.coverage || []).forEach((c) => state.cov.set(c.containerId, c)); $('#p-log').textContent = d.log.join('\n'); renderAll(); });
+es.addEventListener('frame', (e) => { if (!(state.pointing && state.st.holding)) $('#frame').src = 'data:image/jpeg;base64,' + JSON.parse(e.data); });
+es.addEventListener('node', (e) => { const n = JSON.parse(e.data); state.tree.set(n.id, n); scheduleTree(); });
+es.addEventListener('ask', (e) => { const a = JSON.parse(e.data); state.asks.set(a.id, a); renderAsks(); });
+es.addEventListener('coverage', (e) => { const c = JSON.parse(e.data); state.cov.set(c.containerId, c); renderCov(); });
+es.addEventListener('state', (e) => { state.st = JSON.parse(e.data); renderState(); });
+es.addEventListener('log', (e) => { const p = $('#p-log'); p.textContent += '\n' + JSON.parse(e.data); if (p.classList.contains('on')) p.scrollTop = p.scrollHeight; });
+es.onerror = () => { $('#phase').textContent = 'disconnected'; };
+
+function renderAll() { renderState(); renderAsks(); renderTree(); renderCov(); }
+
+const COLOURS = { navigation: '#1a73e8', 'later layer': '#0b8a7a', 'not operable / accounted': '#9aa0a6', 'no reaction to pointer': '#b06000', 'residue - needs a look': '#d93025' };
+function renderCov() {
+  const all = [...state.cov.values()];
+  const entries = all.flatMap((c) => c.entries);
+  const residue = entries.filter((e) => RESIDUE.includes(e.disposition)).length;
+  $('#resCount').textContent = residue;
+  const count = (f) => entries.filter(f).length;
+  const ch = {}; entries.forEach((e) => e.channels.forEach((c) => ch[c] = (ch[c] || 0) + 1));
+  const head = `<div class="card"><h3>Everything the explorer saw: ${entries.length}</h3>
+    <div class="detail">${count((e) => e.disposition.startsWith('navigation-'))} navigation · ${count((e) => e.disposition === 'later-layer')} for later layers · ${count((e) => ['not-interactive', 'known-elsewhere', 'sampled', 'covered', 'human-not-a-feature', 'human-investigated'].includes(e.disposition))} accounted for · ${count((e) => e.disposition === 'no-response')} looked operable but did not react · <b class="warn">${residue} residue</b></div>
+    <div class="detail">Seen by: ${Object.entries(ch).map(([k, v]) => `${k} ${v}`).join(' · ')}</div>
+    <div class="legend">${Object.entries(COLOURS).map(([k, v]) => `<span><span class="sw" style="background:${v}"></span>${k}</span>`).join('')}</div></div>`;
+  $('#p-cov').innerHTML = head + all.map((c) => {
+    const res = c.entries.filter((e) => RESIDUE.includes(e.disposition));
+    const quiet = c.entries.filter((e) => e.disposition === 'no-response');
+    const row = (e, actions) => `<div class="res" data-c="${esc(c.containerId)}" data-k="${esc(e.key)}">
+      ${actions ? '<input type="checkbox">' : ''}<span class="lb">${esc(e.label)} <span class="chip">${esc(e.channels.join('+'))}</span><div class="why">${esc(e.disposition)}: ${esc(e.reason)}</div></span>
+      ${actions ? '<button data-cov="investigate">Try it</button>' : ''}</div>`;
+    return `<div class="card"><h3>${esc(c.name)} <span class="k">${esc(c.containerId)} · ${c.entries.length} seen · ${res.length} residue</span></h3>
+      ${c.audit && c.audit.length ? `<div class="detail">Page-level pointer handlers: ${esc(c.audit.join('; '))}</div>` : ''}
+      ${c.image ? `<a href="/${esc(c.image)}" target="_blank"><img src="/${esc(c.image)}" alt="Coverage of ${esc(c.name)}"></a>` : ''}
+      ${res.length ? `<div>${res.map((e) => row(e, true)).join('')}</div><div class="opts"><button data-cov="dismiss">Selected are not features</button></div>` : '<div class="detail">No residue: everything seen here has an outcome.</div>'}
+      ${quiet.length ? `<details><summary>${quiet.length} looked operable but did not react to the pointer</summary>${quiet.map((e) => row(e, true)).join('')}<div class="opts"><button data-cov="dismiss">Selected are not features</button></div></details>` : ''}
+    </div>`;
+  }).join('');
+}
+$('#p-cov').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-cov]'); if (!b) return;
+  if (b.dataset.cov === 'investigate') {
+    const r = b.closest('.res');
+    const d = await dialog('Have the explorer try this?', 'It goes back to that screen, checks safety, tries it and reports what it does. Optionally say what you expect.', [{ name: 'note', label: 'What it should do (optional)', area: true }]);
+    if (d) send({ type: 'investigate', containerId: r.dataset.c, key: r.dataset.k, note: d.note || undefined });
+  } else {
+    const box = b.closest('.card, details');
+    const rows = [...box.querySelectorAll('.res')].filter((r) => r.querySelector('input:checked'));
+    if (!rows.length) return;
+    send({ type: 'not-a-feature', containerId: rows[0].dataset.c, keys: rows.map((r) => r.dataset.k) });
+  }
+});
+function renderState() {
+  const s = state.st;
+  $('#phase').textContent = `L${s.layer} · ${s.phase}${s.paused ? (s.holding ? ' · paused' : ' · pausing…') : ''}`;
+  $('#pause').textContent = s.paused ? 'Resume' : 'Pause';
+  $('#signoff').disabled = !s.checkpoint || /signed off/.test(s.phase);
+  const c = s.checkpoint;
+  $('#stats').textContent = c ? Object.entries(c).map(([k, v]) => `${k} ${v}`).join(' · ') : '';
+  const b = $('#banner');
+  if (/Waiting for you/i.test(s.phase || '')) { b.className = 'banner alert'; b.textContent = 'The explorer is doing nothing until you say so. Sign in in its browser window (every step, MFA, redirects - no time limit). When the application has loaded, click "Start exploring" under Questions (or press Enter in the terminal).'; return; }
+  if (/Paused for you/i.test(s.phase || '')) { b.className = 'banner alert'; b.textContent = 'PAUSED: if the explorer\'s window shows a sign-in step, complete it. When the application is showing, click "Continue" under Questions (or press Enter in the terminal). It never continues by itself.'; return; }
+  if (state.pointing) { b.className = 'banner alert'; b.textContent = s.holding ? 'Explorer paused. Click the control it missed in the screenshot below.' : 'Pausing the explorer… wait for the view to settle.'; }
+  else if (c && !/signed off/.test(s.phase)) { b.className = 'banner alert'; b.textContent = 'Checkpoint: review the application tree, answer questions, report anything missed, then sign off this layer.'; }
+  else { b.className = 'banner'; b.textContent = "Live view of the explorer's browser. You can step in at any time."; }
+}
+
+function renderAsks() {
+  const asks = [...state.asks.values()].sort((a, b) => (!!a.answer - !!b.answer) || a.createdAt.localeCompare(b.createdAt));
+  $('#askCount').textContent = asks.filter((a) => !a.answer).length;
+  $('#p-asks').innerHTML = asks.length ? asks.map((a) => `
+    <div class="card ${a.answer ? 'answered' : ''}" data-ask="${a.id}">
+      <div class="kind">${esc(a.kind)} · ${esc(a.id)}${a.nodeId ? ' · ' + esc(a.nodeId) : ''}</div>
+      <h3>${esc(a.question)}</h3>
+      <div class="detail">${esc(a.detail)}</div>
+      ${a.image ? `<a href="/${esc(a.image)}" target="_blank"><img src="/${esc(a.image)}" alt="Evidence for ${esc(a.question)}"></a>` : ''}
+      ${a.answer ? `<div><b>Answered:</b> ${esc((a.options.find((o) => o.id === a.answer.option) || {}).label || a.answer.option)} ${esc(a.answer.note)}</div>`
+        : `<div class="opts">${a.options.map((o) => `<button data-opt="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div>`}
+    </div>`).join('') : '<p class="detail">No questions. The explorer asks here whenever it is not sure something is safe, or not sure what it saw.</p>';
+}
+$('#p-asks').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-opt]'); if (!b) return;
+  const id = b.closest('[data-ask]').dataset.ask;
+  const a = state.asks.get(id);
+  // overriding a confident "this changes data" needs a second, deliberate yes
+  if (b.dataset.opt === 'safe' && a && a.meta && a.meta.modelClass !== 'view-only' && a.meta.modelConfidence >= 0.7) {
+    const r = await dialog('The explorer believes this changes data', `It rated it "${a.meta.modelClass}" with confidence ${a.meta.modelConfidence.toFixed(2)}: ${a.meta.modelReason}\n\nIf it does change data, the firewall will block the write and the control will be reclassified automatically. Mark it safe anyway?`, []);
+    if (!r) return;
+  }
+  send({ type: 'answer', askId: id, option: b.dataset.opt });
+});
+
+let treeTimer = null;
+function scheduleTree() { if (!treeTimer) treeTimer = setTimeout(() => { treeTimer = null; renderTree(); }, 250); }
+function renderTree() {
+  const nodes = [...state.tree.values()];
+  const kids = (id) => nodes.filter((n) => n.parent === id);
+  const row = (n) => {
+    const to = n.leadsTo && state.tree.get(n.leadsTo) ? ` → ${esc(state.tree.get(n.leadsTo).name)}` : '';
+    const risky = n.safety && n.safety.class !== 'view-only' ? `<span class="chip warn" title="${esc(n.safety.reason)}">⚠ ${esc(n.safety.class)}</span>` : '';
+    const shot = (n.evidence || []).filter((e) => e.file).slice(-1)[0];
+    return `<li><div class="row" data-node="${n.id}">
+      <span class="chip s-${n.status}">${n.status}</span>
+      <span class="nm">${esc(n.name)}</span><span class="k">${n.kind} · ${n.id} · ${(n.understanding ?? 0).toFixed(2)}</span>${risky}
+      <span class="pp" title="${esc(n.purpose)}">${to} ${esc(n.purpose)}</span>
+      ${shot ? `<a href="/${esc(shot.file)}" target="_blank" title="Latest evidence">📷</a>` : ''}
+      ${n.kind !== 'app' ? `<button data-a="approve">✓</button><button data-a="reject">✗</button><button data-a="correct">Correct</button>` : ''}
+    </div>${kids(n.id).length ? `<ul>${kids(n.id).map(row).join('')}</ul>` : ''}</li>`;
+  };
+  const verified = nodes.filter((n) => n.status === 'verified' && n.understanding >= 0.9).length;
+  $('#p-tree').innerHTML = `<div class="bulk"><button id="bulk">Approve all verified with confidence ≥ 0.9 (${verified})</button></div><ul>${kids(null).map(row).join('')}</ul>`;
+}
+$('#p-tree').addEventListener('click', async (e) => {
+  if (e.target.id === 'bulk') {
+    const ids = [...state.tree.values()].filter((n) => n.status === 'verified' && n.understanding >= 0.9).map((n) => n.id);
+    if (ids.length) send({ type: 'approve', nodeIds: ids });
+    return;
+  }
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('[data-node]').dataset.node;
+  const n = state.tree.get(id);
+  if (b.dataset.a === 'approve') send({ type: 'approve', nodeIds: [id] });
+  if (b.dataset.a === 'reject') { const r = await dialog(`Reject "${n.name}"`, 'What is wrong with it?', [{ name: 'note', label: 'Reason', area: true }]); if (r) send({ type: 'reject', nodeIds: [id], note: r.note }); }
+  if (b.dataset.a === 'correct') {
+    const r = await dialog(`Correct "${n.name}"`, 'The explorer will go back, check your correction against the application, and then record it.', [{ name: 'name', label: 'Name', value: n.name }, { name: 'purpose', label: 'What it is / does', value: n.purpose, area: true }]);
+    if (r) send({ type: 'correct', nodeId: id, name: r.name || undefined, purpose: r.purpose || undefined });
+  }
+});
+
+// ---------------------------------------------------------------- controls
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + b.dataset.t));
+});
+$('#pause').onclick = () => send({ type: state.st.paused ? 'resume' : 'pause' });
+$('#stop').onclick = async () => { const r = await dialog('Stop the explorer?', 'Everything found so far is kept, marked as it stands.', []); if (r) send({ type: 'stop' }); };
+$('#guide').onclick = async () => { const r = await dialog('Guide the explorer', 'A hint it applies from now on, e.g. "the hamburger icon at top left opens the module menu".', [{ name: 'note', label: 'Guidance', area: true }]); if (r && r.note) send({ type: 'guide', note: r.note }); };
+$('#signoff').onclick = async () => {
+  const open = [...state.asks.values()].filter((a) => !a.answer).length;
+  const residue = [...state.cov.values()].flatMap((c) => c.entries).filter((e) => RESIDUE.includes(e.disposition)).length;
+  const r = await dialog(`Sign off layer ${state.st.layer}?`, `${open} questions are still open and ${residue} coverage items have no settled outcome (see Coverage). Items you have not approved are saved with an "unapproved" flag; residue is saved as unreviewed.`, []);
+  if (r) send({ type: 'signoff', layer: state.st.layer });
+};
+$('#missing').onclick = async () => {
+  state.pointing = true; renderState();
+  $('#live').classList.add('pointing');
+  if (!state.st.paused) await send({ type: 'pause' });
+};
+$('#frame').addEventListener('click', async (e) => {
+  if (!state.pointing || !state.st.holding) return;
+  const img = e.currentTarget; const rect = img.getBoundingClientRect();
+  const x = Math.round((e.clientX - rect.left) * img.naturalWidth / rect.width);
+  const y = Math.round((e.clientY - rect.top) * img.naturalHeight / rect.height);
+  const r = await dialog('What did the explorer miss here?', `Point (${x}, ${y}). Describe the feature; the explorer will try it, check it does what you say, and add it.`, [{ name: 'note', label: 'Description', area: true }]);
+  state.pointing = false; $('#live').classList.remove('pointing'); renderState();
+  if (r && r.note) await send({ type: 'add-missing', x, y, note: r.note });
+  await send({ type: 'resume' });
+});
+</script>
+</body>
+</html>

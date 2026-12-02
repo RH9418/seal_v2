@@ -1,0 +1,68 @@
+# Virtual Environment & Python Bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment Variables & Secrets
+.env
+*.env.local
+
+# Browser Persistent Auth Profiles (MFA Cookies / Session Storage)
+workspaces/*/outputs/auth_profile/
+workspaces/*/outputs/
+
+# Runtime Harvester Outputs, Screenshots & Export Downloads
+harvester_outputs/
+*.jpg
+*.png
+*.csv
+*.xlsx
+
+# Keep Learned Client KB & Universal KB Tracked (Uncomment below if you want to ignore learned KBs)
+# Config/Demand_Analysis/clients/*_learned_kb.json
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.backup.py
+
+harvester_outputs/
+.harvester_outputs/
+harvester_outputs
+
+
+auth_profile/
+**/auth_profile/
+**/user_data_dir/
+*auth_state*.json
+*storage_state*.json
+*.cookie
+*.session
+shots/
+**/shots/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv
+*.xlsx
+*.xls
+.pytest_cache/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.backup.py
+*.bak
+*.log
+
+
+

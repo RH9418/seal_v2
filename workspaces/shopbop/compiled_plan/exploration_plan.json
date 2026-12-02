@@ -1,0 +1,1303 @@
+{
+  "plan_id": "client_shopbop_v2",
+  "tier": "CLIENT_SPECIFIC",
+  "target_name": "Shopbop Zebra Workcloud Demand Analysis Workspace",
+  "description": "Screenshot-grounded declarative exploration plan & empirical business logic rules for Shopbop (https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6).",
+  "domain_keywords": [
+    "Dashboard",
+    "Home",
+    "Alerts",
+    "Forecast Analysis",
+    "Product Details",
+    "Export",
+    "FVA",
+    "Filter",
+    "Product",
+    "Search In",
+    "Match List",
+    "Retain Previous Selection",
+    "Hierarchy",
+    "Role",
+    "Brand",
+    "Style",
+    "Brand Style Color",
+    "SKU",
+    "SKU Description",
+    "Attribute",
+    "Aggregate Values",
+    "Reset",
+    "Apply Filters",
+    "View Filter Summary",
+    "Reapply Filters",
+    "Alerts Summary",
+    "Multi Select",
+    "Bias Unit Diff",
+    "Statistical Bias",
+    "Statistical WAPE",
+    "Stability Unit Diff",
+    "Stability",
+    "Product Count",
+    "Location Count",
+    "Planner Value Add",
+    "Locations",
+    "MARKETPLACE",
+    "NATIVE",
+    "Show All Locations",
+    "Hide All Locations",
+    "Columns",
+    "Time",
+    "Latest 4 Next 4",
+    "Event",
+    "All Events",
+    "All Alerts",
+    "All Locations",
+    "Start Week / End Week",
+    "Weekly Trend",
+    "Current Week",
+    "Lag Week",
+    "YOY % Change",
+    "R4W Demand",
+    "R4W Demand LY",
+    "R4W YoY",
+    "R12W Demand",
+    "R12W Demand LY",
+    "R12W YoY",
+    "R26W Demand",
+    "R52W Demand",
+    "Forecast Total",
+    "Products",
+    "Weekly Summary",
+    "Measures",
+    "Demand Plan",
+    "Base Override",
+    "Promo Override",
+    "AI Total Forecast",
+    "AI Base Forecast",
+    "AI Promo Forecast",
+    "User Forecast/Actual Demand",
+    "LY Actual Demand",
+    "Instock Flag",
+    "LY Instock Flag",
+    "Promos",
+    "LY Promos",
+    "Page Size",
+    "Saved Filters",
+    "Save Filter",
+    "Press enter to search",
+    "Apply Filters ^ (target tab menu)",
+    "Product (context card)",
+    "Search In: All",
+    "Apply Filters ^",
+    "view",
+    "All",
+    "Product All All All",
+    "Search In:",
+    "Select",
+    "Hierarchy Role Brand Style Brand Style Color SKU",
+    "Attribute Department Class Cluster Season Replen",
+    "Department",
+    "Class",
+    "Cluster",
+    "Season",
+    "Replen",
+    "Product All View Filter Summary Reapply Filters",
+    "Home Workcloud Demand Analysis",
+    "Save",
+    "18 selected"
+  ],
+  "ignored_boilerplate_keywords": [
+    "Zebra.com",
+    "Terms & Condition",
+    "Legal Notice",
+    "Privacy",
+    "Logout"
+  ],
+  "exploration_steps": [
+    {
+      "step_order": 1,
+      "phase_id": "step_1_navigation_and_persistent_containers",
+      "phase_archetype": "NAVIGATION_AND_PERSISTENT_CONTAINERS",
+      "title": "Discover Top Workbook Tabs & Left Global Filter Sidebar",
+      "directive": "On the Executive Dashboard (workbookId=6), identify all 6 top workspace tabs ('Home', 'Alerts', 'Forecast Analysis', 'Product Details', 'Export', 'FVA'), the top-right 'View Filter Summary' and 'Reapply Filters' controls, and the persistent left Global 'Filter' Sidebar.",
+      "target_section_ids": [
+        "global_filter_sidebar",
+        "top_workspace_navigation"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 2,
+      "phase_id": "step_2_persistent_container_hierarchy",
+      "phase_archetype": "CONTAINER_HIERARCHY_DEEP_DIVE",
+      "title": "Explore Left Global Filter Sidebar, Saved Filters & Split Apply Dropdown",
+      "directive": "Lock strictly onto the left Global Filter Sidebar containerUid. Catalog the top Bookmark ('Saved Filters') and Floppy ('Save Filter') popovers as GLOBAL_OR_MUTATIVE without overwriting state. Probe 'Search In: All' dropdown, 'Match List' toggle, 'Hierarchy' accordion ('Role', 'Brand', 'Style', 'Brand Style Color', 'SKU'), 'Attribute' accordion (+), 'Aggregate Values' checkbox, and the split 'Apply Filters ^' target-tab menu ('Home', 'Alerts', 'Forecast Analysis', 'Product Details', 'Export', 'FVA').",
+      "target_section_ids": [
+        "global_filter_sidebar"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 3,
+      "phase_id": "step_3_screen_components_and_controls",
+      "phase_archetype": "SCREEN_COMPONENT_AND_CONTROL_EXPLORATION",
+      "title": "Per-Tab Component Segmentation, Multi-Step Feature Episodes & Business Logic Validation",
+      "directive": "Across 'Alerts' (tabIndex=1), 'Forecast Analysis' (tabIndex=2), 'Product Details' (tabIndex=3), 'Export', and 'FVA', segment each card/grid/chart, lock onto its containerUid, sweep horizontal/vertical scrollbars, and execute stateful multi-step micro-episodes (column filter modal fill+apply+verify+clear, tree chevron expansion, radio/checkbox row selection, inline Base/Promo Override edits on editable blue cells, and measure dropdown switching).",
+      "target_section_ids": [
+        "alerts_summary_grid",
+        "locations_grid_and_filter",
+        "weekly_trend_chart",
+        "forecast_analysis_hierarchy_grid",
+        "product_details_filter_and_forecast_total",
+        "product_details_products_grid",
+        "weekly_summary_transposed_grid"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": false
+    },
+    {
+      "step_order": 4,
+      "phase_id": "step_4_causal_downstream_triggers",
+      "phase_archetype": "CAUSAL_DOWNSTREAM_TRIGGER_HUNT",
+      "title": "Verify Causal Triggers Mounting Downstream Locations, Weekly Trend & Weekly Summary",
+      "directive": "Verify the exact multi-step causal triggers that mount downstream panels: (1) On 'Home': selecting Global Filters + clicking 'Apply Filters ^' -> target tab; (2) On 'Alerts': selecting product row(s) in 'Alerts Summary' + clicking 'Apply' + clicking 'Show All Locations' to mount the 'Locations' table, 'Filter (Time/Event)', and 'Weekly Trend' chart; (3) On 'Forecast Analysis' / 'Product Details': selecting a hierarchy/SKU radio button (or Multi Select checkboxes) to mount and synchronize the 'Weekly Summary' transposed grid.",
+      "target_section_ids": [
+        "alerts_summary_grid",
+        "locations_grid_and_filter",
+        "weekly_trend_chart",
+        "forecast_analysis_hierarchy_grid",
+        "weekly_summary_transposed_grid"
+      ],
+      "require_checkpoint": true,
+      "escalate_to_hitl_if_trigger_missed": true
+    }
+  ],
+  "section_hints": [
+    {
+      "section_id": "global_filter_sidebar",
+      "section_name": "Left Global Filter Sidebar",
+      "expected_location_or_tab": "global",
+      "scope_type": "GLOBAL_PERSISTENT",
+      "expected_features": [
+        "Bookmark icon (Saved Filters list) and Floppy disk icon (Save Filter modal)",
+        "Funnel toggle button (collapses/expands sidebar) and top 'Product' context card",
+        "'Search In: All' dropdown, 'Match List' toggle switch, 'Press enter to search' input, 'Retain Previous Selection' checkbox",
+        "'Hierarchy' collapsible section containing 'Role' (with 'Select All', 'ADVANCED FOOTWEAR', 'BEAUTY', 'CASUALS', 'COLLECTIONS', 'CONTEMPORARY FOOTWEAR', 'DESIGNER BOUTIQUE', 'HANDBAGS', 'ITEMS'), 'Brand', 'Style', 'Brand Style Color', and 'SKU'",
+        "'Attribute' collapsible section (+ icon) and 'Aggregate Values' checkbox",
+        "'Reset' button and split 'Apply Filters' button with '^' caret menu ('Home', 'Alerts', 'Forecast Analysis', 'Product Details', 'Export', 'FVA')"
+      ],
+      "known_trigger_actions": [
+        "Click '^' caret next to 'Apply Filters' to open the 6-tab target navigation popup ('Home', 'Alerts', 'Forecast Analysis', 'Product Details', 'Export', 'FVA')",
+        "Click 'Role', 'Brand', 'Style', 'Brand Style Color', or 'SKU' under 'Hierarchy' to expand/collapse dimension checkboxes",
+        "Click '+' next to 'Attribute' to expand product attribute filters"
+      ],
+      "mutative_action_keywords": [
+        "reset",
+        "save",
+        "delete",
+        "overwrite"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_GLOBAL_FILTER_COUNT_AND_PILL_SYNC",
+        "BR_SAVED_FILTER_PRESET_PROTECTION"
+      ],
+      "watch_out_for": [
+        "Landing on 'Home' (tabIndex=0) displays 'Good afternoon, <User>! Where shall we go next? Please make a selection using the Global Filters.' You must apply Global Filters or select a target tab from the 'Apply Filters ^' menu to populate data.",
+        "Bookmark ('Saved Filters') and Floppy ('Save') icons at the top of Filter sidebar are GLOBAL_OR_MUTATIVE: catalog their options/fields and press Escape without overwriting saved presets."
+      ]
+    },
+    {
+      "section_id": "alerts_summary_grid",
+      "section_name": "Alerts Tab: Filter Card & Alerts Summary Grid",
+      "expected_location_or_tab": "Alerts",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Top 'Filter' card with 'Alerts *' dropdown ('All Alerts')",
+        "'Alerts Summary' grid with 'Multi Select' toggle switch, 'Columns' button, Export icon, Pivot/Chart icon, Fullscreen icon",
+        "Columns: 'Product' (with status icon, expand chevron 'v', and checkbox when Multi Select is ON), 'Bias Unit Diff', 'Statistical Bias', 'Statistical WAPE', 'Stability Unit Diff', 'Stability', 'Product Count', 'Location Count'",
+        "Column header filter funnel icons on every metric column",
+        "Bottom-left 'Reset' and 'Apply' buttons, bottom-right 'Page Size' dropdown (10 / 20) and pagination ('1 to 10 of 395', 'Page 1 of 40')"
+      ],
+      "known_trigger_actions": [
+        "Toggle 'Multi Select' ON -> select one or more 'Product' checkboxes -> click 'Apply' at bottom-left of Alerts Summary to update downstream 'Locations' and 'Weekly Trend'",
+        "Click column header funnel icon (e.g., on 'Statistical WAPE' or 'Product Count') -> fill threshold (e.g. '10') -> click Apply -> verify filtered rows -> clear filter"
+      ],
+      "mutative_action_keywords": [
+        "export"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_COLUMN_FILTER_PREDICATE",
+        "BR_MULTI_SELECT_MODE_TOGGLE",
+        "BR_PAGINATION_ROW_BOUNDS"
+      ],
+      "watch_out_for": [
+        "The 'Apply' button below 'Alerts Summary' is disabled until row selection or grid filter changes occur."
+      ]
+    },
+    {
+      "section_id": "locations_grid_and_filter",
+      "section_name": "Alerts Tab: Locations Grid & Time/Event Filter Card",
+      "expected_location_or_tab": "Alerts",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "'Locations' card ('2 rows out of 2') with 'Show All Locations' / 'Hide All Locations' toggle link and 'Columns' button",
+        "Columns: 'Location' ('MARKETPLACE', 'NATIVE' with checkboxes), 'Statistical Bias', 'Statistical WAPE', 'Planner Value Add', 'Stability', 'Product Count'",
+        "Section-level 'Reset' and 'Apply' buttons under Locations",
+        "Downstream 'Filter' card with 'Time *' dropdown ('Latest 4 Next 4') and 'Event *' dropdown ('All Events') + 'Reset' and 'Apply' buttons"
+      ],
+      "known_trigger_actions": [
+        "Click 'Show All Locations' link to expand the Locations table and mount the downstream Time/Event Filter and 'Weekly Trend' chart",
+        "Select/deselect 'MARKETPLACE' or 'NATIVE' checkboxes and click 'Apply' to update the 'Weekly Trend' chart context"
+      ],
+      "mutative_action_keywords": [
+        "export"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_CROSS_COMPONENT_CONTEXT_SYNC",
+        "BR_COLUMN_FILTER_PREDICATE"
+      ],
+      "watch_out_for": [
+        "When 'Show All Locations' is collapsed, the Locations grid rows and downstream Weekly Trend chart may be hidden; click 'Show All Locations' to reveal them."
+      ]
+    },
+    {
+      "section_id": "weekly_trend_chart",
+      "section_name": "Alerts Tab: Weekly Trend Chart Panel",
+      "expected_location_or_tab": "Alerts",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Context header displaying 'Product :' and 'Location : MARKETPLACE and more'",
+        "Top-right measure selector dropdown (default 'YOY % Change') and chart settings icon",
+        "Time-series line chart with vertical reference markers for 'Current Week' and 'Lag Week'"
+      ],
+      "known_trigger_actions": [
+        "Click the measure selector dropdown ('YOY % Change') to catalog available chart measures and switch the plotted series"
+      ],
+      "mutative_action_keywords": [],
+      "applicable_business_rule_ids": [
+        "BR_CROSS_COMPONENT_CONTEXT_SYNC"
+      ],
+      "watch_out_for": []
+    },
+    {
+      "section_id": "forecast_analysis_hierarchy_grid",
+      "section_name": "Forecast Analysis Tab: Expandable Hierarchy Tree & Rolling Demand Grid",
+      "expected_location_or_tab": "Forecast Analysis",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Dynamic hierarchy breadcrumb trail above the grid (e.g., 'All Product / ADVANCED FOOTWEAR / ACNDB-Acne Studios / ACNDB3248212867-Beverly Lux Kitten Heels - Black')",
+        "Pinned left 'Product' tree column with expand/collapse chevrons ('>' / 'v') and single-select radio buttons across Role -> Brand -> Style -> Brand Style Color -> SKU",
+        "Horizontally scrollable rolling demand columns: 'R4W Demand', 'R4W Demand LY', 'R4W YoY', 'R12W Demand', 'R12W Demand LY', 'R12W YoY', 'R26W Demand', 'R52W Demand'",
+        "Top-right 'Columns' chooser button, Export, Pivot, Fullscreen icons, and bottom-right 'Page Size: 20' pagination"
+      ],
+      "known_trigger_actions": [
+        "Click '>' chevron on a Role row (e.g. 'ADVANCED FOOTWEAR') to expand child Brand rows ('ACNDB-Acne Studios'), then click '>' on Brand to expand Style and SKU rows",
+        "Select a radio button on any Product tree node to update the top breadcrumb trail and mount/synchronize the downstream 'Weekly Summary' panel"
+      ],
+      "mutative_action_keywords": [
+        "export"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_ROLLING_YOY_PERCENT_FORMULA",
+        "BR_HIERARCHY_TREE_ROLLUP_AND_BREADCRUMB",
+        "BR_COLUMN_FILTER_PREDICATE"
+      ],
+      "watch_out_for": [
+        "Sweep horizontal scrollbar inside the Products grid containerUid to capture R26W and R52W columns."
+      ]
+    },
+    {
+      "section_id": "product_details_filter_and_forecast_total",
+      "section_name": "Product Details Tab: Filter Card, Forecast Total & Products SKU Grid",
+      "expected_location_or_tab": "Product Details",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Top 'Filter' card with 'Start Week / End Week *' date-range picker ('11/01/2026 - 11/01/2026'), 'Event' ('All Events'), 'Alerts *' ('All Alerts'), 'Location *' ('All Locations'), plus 'Reset' and 'Apply' buttons",
+        "Collapsible 'Forecast Total' summary grid with columns: 'Demand Plan', 'AI Total Forecast', 'AI Base Forecast', 'AI Promo Forecast', 'Base Override', 'Promo Override', 'LY Actual Demand'",
+        "Bottom 'Products' flat SKU grid with 'Multi Select' toggle, radio buttons, and columns: 'SKU', 'SKU Description', 'Role', 'Brand', 'Demand Plan', 'AI Total Forecast', 'AI Base Forecast'"
+      ],
+      "known_trigger_actions": [
+        "Change 'Start Week / End Week *' or 'Location *' and click 'Apply' to recalculate 'Forecast Total' and 'Products' grids",
+        "Select a SKU radio button (or toggle 'Multi Select' ON and check multiple SKUs) to synchronize the downstream 'Weekly Summary' grid"
+      ],
+      "mutative_action_keywords": [
+        "export"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_AI_FORECAST_DECOMPOSITION",
+        "BR_CROSS_TAB_FORECAST_TOTAL_RECONCILIATION",
+        "BR_MULTI_SELECT_MODE_TOGGLE"
+      ],
+      "watch_out_for": []
+    },
+    {
+      "section_id": "weekly_summary_transposed_grid",
+      "section_name": "Weekly Summary Transposed Time-Series & Override Grid",
+      "expected_location_or_tab": "any",
+      "scope_type": "SCREEN_SPECIFIC",
+      "expected_features": [
+        "Context header ('Product : ... | Location : MARKETPLACE and more'), top-right view filter dropdown ('All'), and 'Columns' button",
+        "Pinned left 'Measures' tree column with expandable measure groups: 'Demand Plan' -> ['Base Override', 'Promo Override'], 'AI Total Forecast' -> ['AI Base Forecast', 'AI Promo Forecast'], 'User Forecast/Actual Demand' -> ['LY Actual Demand', 'YOY % Change'], 'Instock Flag' -> ['LY Instock Flag'], 'Promos' -> ['LY Promos']",
+        "Horizontally scrollable weekly time-bucket columns: '2026-10-18 (43)', '2026-10-25 (44)', '2026-11-01 (45)', '2026-11-08 (46)', '2026-11-15 (47)', '2026-11-22 (48)', '2026-11-29 (49)'",
+        "Greyed-out read-only cells for historical/locked weeks (Weeks 43, 44, 45) vs. light-blue editable override cells for future forecast weeks (Weeks 46, 47, 48, 49+)",
+        "Green checkmark icons for 'Instock Flag' / 'LY Instock Flag' and red price-tag icons for 'Promos' / 'LY Promos'"
+      ],
+      "known_trigger_actions": [
+        "Double-click or click inside a light-blue editable 'Base Override' or 'Promo Override' cell (e.g., Week 46 '2026-11-08 (46)' or Week 47 '2026-11-15 (47)'), enter a new numeric override value, press Enter/Tab, and verify recalculation of 'Demand Plan', 'User Forecast/Actual Demand', and 'YOY % Change'",
+        "Attempt to edit a greyed-out historical/locked 'Base Override' cell (e.g., Week 43 or Week 45) to verify read-only immutability",
+        "Click or hover red 'Promo' tag icons in Week 48/49 to inspect promotional details"
+      ],
+      "mutative_action_keywords": [
+        "save",
+        "commit",
+        "submit",
+        "export"
+      ],
+      "applicable_business_rule_ids": [
+        "BR_AI_FORECAST_DECOMPOSITION",
+        "BR_WEEKLY_YOY_PERCENT_FORMULA",
+        "BR_OVERRIDE_LOCKED_VS_EDITABLE_HORIZON",
+        "BR_OVERRIDE_TO_DEMAND_PLAN_PROPAGATION",
+        "BR_CROSS_TAB_FORECAST_TOTAL_RECONCILIATION"
+      ],
+      "watch_out_for": [
+        "Weeks 43, 44, and 45 ('2026-10-18', '2026-10-25', '2026-11-01') have greyed-out Base Override and Promo Override cells (locked horizon). Editable override cells (light-blue background) start at '2026-11-08 (46)'."
+      ]
+    }
+  ],
+  "business_logic_rules": [
+    {
+      "rule_id": "BR_AI_FORECAST_DECOMPOSITION",
+      "category": "MEASURE_IDENTITY_MATH",
+      "name": "AI Total Forecast Decomposition Identity",
+      "trigger_condition": "In 'Forecast Total', 'Products', or 'Weekly Summary' for any week bucket w or aggregated total",
+      "expected_invariant": "AI Total Forecast[w] == AI Base Forecast[w] + AI Promo Forecast[w] (e.g., Week 44: 52,845 + 42,525 == 95,370; Week 48: 47,810 + 99,324 == 147,134; Week 45: 49,852 + 0 == 49,852).",
+      "verification_evidence_required": [
+        "AI Base Forecast cell value",
+        "AI Promo Forecast cell value",
+        "AI Total Forecast cell value"
+      ]
+    },
+    {
+      "rule_id": "BR_WEEKLY_YOY_PERCENT_FORMULA",
+      "category": "MEASURE_IDENTITY_MATH",
+      "name": "Weekly Summary YoY % Change Formula",
+      "trigger_condition": "In 'Weekly Summary' for any week column w where LY Actual Demand[w] > 0",
+      "expected_invariant": "YOY % Change[w] == round(((User Forecast/Actual Demand[w] - LY Actual Demand[w]) / LY Actual Demand[w]) * 100, 2) (e.g., Week 45: (49,852 - 35,900) / 35,900 == +38.86%; Week 46: (47,395 - 41,122) / 41,122 == +15.25%).",
+      "verification_evidence_required": [
+        "User Forecast/Actual Demand[w]",
+        "LY Actual Demand[w]",
+        "YOY % Change[w]"
+      ]
+    },
+    {
+      "rule_id": "BR_ROLLING_YOY_PERCENT_FORMULA",
+      "category": "MEASURE_IDENTITY_MATH",
+      "name": "Forecast Analysis Rolling Demand YoY % Formula (R4W / R12W / R26W / R52W)",
+      "trigger_condition": "In 'Forecast Analysis' -> 'Products' grid for any row and rolling window N in {4, 12, 26, 52} where R{N}W Demand LY > 0",
+      "expected_invariant": "R{N}W YoY == round(((R{N}W Demand - R{N}W Demand LY) / R{N}W Demand LY) * 100, 2) (e.g., ADVANCED FOOTWEAR R4W: (9,289 - 7,439) / 7,439 == +24.87%; R12W: (35,057 - 24,953) / 24,953 == +40.49%).",
+      "verification_evidence_required": [
+        "R4W Demand & R4W Demand LY & R4W YoY",
+        "R12W Demand & R12W Demand LY & R12W YoY"
+      ]
+    },
+    {
+      "rule_id": "BR_OVERRIDE_LOCKED_VS_EDITABLE_HORIZON",
+      "category": "HORIZON_ELIGIBILITY_GUARD",
+      "name": "Historical/Lag Week Immutability vs. Future Forecast Horizon Editability",
+      "trigger_condition": "In 'Weekly Summary' when interacting with 'Base Override' or 'Promo Override' cells across time buckets",
+      "expected_invariant": "Historical/current/lag weeks (greyed-out cells: e.g., 2026-10-18 (43), 2026-10-25 (44), 2026-11-01 (45)) must reject inline edits, whereas open future forecast weeks (light-blue cells starting at 2026-11-08 (46)+) must accept numeric overrides.",
+      "verification_evidence_required": [
+        "Greyed-out cell before/after value remains invariant",
+        "Light-blue cell accepts input value mutation"
+      ]
+    },
+    {
+      "rule_id": "BR_OVERRIDE_TO_DEMAND_PLAN_PROPAGATION",
+      "category": "OVERRIDE_ROLLUP_CONSERVATION",
+      "name": "Base/Promo Override Propagation to Demand Plan, User Forecast & YoY %",
+      "trigger_condition": "When an editable 'Base Override' or 'Promo Override' cell in 'Weekly Summary' (Week >= 46) is modified by Delta = V_new - V_old",
+      "expected_invariant": "For a single SKU/Location, Demand Plan[w] == coalesce(Base Override[w], AI Base Forecast[w]) + coalesce(Promo Override[w], AI Promo Forecast[w]). For aggregated views, changing Base Override[w] or Promo Override[w] by +Delta shifts Demand Plan[w] and User Forecast/Actual Demand[w] in the same direction and recalculates YOY % Change[w] == ((User Forecast/Actual Demand[w] - LY Actual Demand[w]) / LY Actual Demand[w]) * 100.",
+      "verification_evidence_required": [
+        "cell_mutations on Base Override / Promo Override",
+        "cell_mutations on Demand Plan[w] and User Forecast/Actual Demand[w]",
+        "cell_mutations on YOY % Change[w]"
+      ]
+    },
+    {
+      "rule_id": "BR_CROSS_TAB_FORECAST_TOTAL_RECONCILIATION",
+      "category": "CROSS_COMPONENT_SYNC",
+      "name": "Cross-Tab Reconciliation Between Product Details Forecast Total and Weekly Summary",
+      "trigger_condition": "When Product Details 'Start Week / End Week' is filtered to a specific week (e.g. '11/01/2026 - 11/01/2026' = Week 45) under identical Product/Location filters",
+      "expected_invariant": "Product Details 'Forecast Total' metrics must equal Weekly Summary column '2026-11-01 (45)' metrics (e.g., Demand Plan == 49,852, AI Total Forecast == 49,852, AI Base Forecast == 49,852, AI Promo Forecast == 0, LY Actual Demand == 35,900).",
+      "verification_evidence_required": [
+        "Forecast Total row snapshot on Product Details",
+        "Weekly Summary column snapshot for the matching week"
+      ]
+    },
+    {
+      "rule_id": "BR_COLUMN_FILTER_PREDICATE",
+      "category": "FILTER_PREDICATE",
+      "name": "ag-Grid Column Header Filter Predicate Compliance & Reset",
+      "trigger_condition": "When clicking a column header filter funnel icon, entering a filter value/threshold (e.g. '10'), and clicking Apply",
+      "expected_invariant": "All visible rows in the filtered column must satisfy the applied predicate; visible_row_count <= baseline_row_count; clearing the filter restores baseline row count.",
+      "verification_evidence_required": [
+        "input_mutations inside filter popup",
+        "row_count_before vs. row_count_after",
+        "after_rows_preview cell values"
+      ]
+    },
+    {
+      "rule_id": "BR_HIERARCHY_TREE_ROLLUP_AND_BREADCRUMB",
+      "category": "CROSS_COMPONENT_SYNC",
+      "name": "Hierarchy Tree Expansion & Breadcrumb Context Synchronization",
+      "trigger_condition": "In 'Forecast Analysis' -> 'Products' when expanding tree chevrons (Role -> Brand -> Style -> SKU) and selecting a node radio button",
+      "expected_invariant": "Selecting a tree node updates the top breadcrumb trail to show the exact ancestor path (e.g., 'All Product / ADVANCED FOOTWEAR / ACNDB-Acne Studios / ACNDB3248212867-Beverly Lux Kitten Heels - Black') and updates downstream panels to that product scope.",
+      "verification_evidence_required": [
+        "Selected radio button label",
+        "Breadcrumb trail text above grid"
+      ]
+    },
+    {
+      "rule_id": "BR_MULTI_SELECT_MODE_TOGGLE",
+      "category": "UI_MODE_INVARIANT",
+      "name": "Single-Select Radio vs. Multi-Select Checkbox Mode Toggle",
+      "trigger_condition": "When toggling the 'Multi Select' switch on 'Alerts Summary' or 'Product Details -> Products'",
+      "expected_invariant": "When 'Multi Select' is OFF, rows render single-select radio buttons; when 'Multi Select' is ON, rows render multi-select checkboxes including a header 'Select All' checkbox.",
+      "verification_evidence_required": [
+        "Multi Select toggle checked state",
+        "Row selection control role (radio vs. checkbox)"
+      ]
+    },
+    {
+      "rule_id": "BR_GLOBAL_FILTER_COUNT_AND_PILL_SYNC",
+      "category": "CROSS_COMPONENT_SYNC",
+      "name": "Global Filter Selection Count & Top Context Pill Synchronization",
+      "trigger_condition": "When checking/unchecking dimension items under 'Hierarchy -> Role' (e.g., 4 selected vs. 18 selected) and clicking 'Apply Filters'",
+      "expected_invariant": "The 'N selected' badge next to the dimension header and the 'Select All' tri-state checkbox (checked vs. indeterminate '-') update immediately, and the top 'Product' context card updates to reflect the applied selection.",
+      "verification_evidence_required": [
+        "Role 'N selected' label",
+        "Top 'Product' context pill text"
+      ]
+    }
+  ],
+  "preprocessed_application_context": {
+    "application_name": "Zebra Workcloud Demand Analysis (Shopbop)",
+    "base_url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6",
+    "known_tabs": [
+      {
+        "tabIndex": 0,
+        "label": "Home",
+        "url_param": "workbookId=6&tabIndex=0",
+        "notes": "Empty state greeting until Global Filters are applied via 'Apply Filters ^' target-tab menu."
+      },
+      {
+        "tabIndex": 1,
+        "label": "Alerts",
+        "url_param": "workbookId=6&tabIndex=1",
+        "notes": "Contains Filter (Alerts*), Alerts Summary grid (395 rows), Locations grid (MARKETPLACE, NATIVE) toggled by 'Show All Locations'/'Hide All Locations', downstream Filter (Time*, Event*), and Weekly Trend chart."
+      },
+      {
+        "tabIndex": 2,
+        "label": "Forecast Analysis",
+        "url_param": "workbookId=6&tabIndex=2",
+        "notes": "Contains Products expandable hierarchy tree (Role -> Brand -> Style -> Color -> SKU) with breadcrumb trail and R4W/R12W/R26W/R52W rolling demand & YoY columns."
+      },
+      {
+        "tabIndex": 3,
+        "label": "Product Details",
+        "url_param": "workbookId=6&tabIndex=3",
+        "notes": "Contains Filter card (Start Week/End Week*, Event, Alerts*, Location*), Forecast Total summary grid, and Products SKU-level grid."
+      },
+      {
+        "tabIndex": 4,
+        "label": "Export",
+        "url_param": "workbookId=6&tabIndex=4",
+        "notes": "Export preview and data extraction screen."
+      },
+      {
+        "tabIndex": 5,
+        "label": "FVA",
+        "url_param": "workbookId=6&tabIndex=5",
+        "notes": "Forecast Value Add (FVA) analysis screen."
+      }
+    ]
+  },
+  "auto_evolved_discoveries": {
+    "discovered_tabs": [
+      {
+        "label": "Alerts",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=1"
+      },
+      {
+        "label": "Product Details",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=3"
+      },
+      {
+        "label": "Export",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=4"
+      },
+      {
+        "label": "FVA",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=5"
+      },
+      {
+        "label": "Home",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=0"
+      },
+      {
+        "label": "Forecast Analysis",
+        "url": "https://stage.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=0"
+      }
+    ],
+    "discovered_filter_hierarchies": {
+      "Filter": {
+        "Saved Filters": [],
+        "Save Filter": [],
+        "Product": [],
+        "Search In": [
+          "All"
+        ],
+        "Match List": [],
+        "Press enter to search": [],
+        "Retain Previous Selection": [],
+        "Hierarchy": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU"
+        ],
+        "Attribute": [
+          "Attribute"
+        ],
+        "Aggregate Values": [],
+        "Reset": [],
+        "Apply Filters": [],
+        "Apply Filters ^ (target tab menu)": [
+          "Home",
+          "Alerts",
+          "Forecast Analysis",
+          "Product Details",
+          "Export",
+          "FVA"
+        ],
+        "Product (context card)": [],
+        "Search In: All": [
+          "All"
+        ],
+        "Apply Filters ^": [],
+        "view": [
+          "Saved Filter",
+          "My Saved Filters",
+          "test",
+          "test",
+          "rohan_init",
+          "Attribute / Department",
+          "ACCESSORIES",
+          "Attribute / Class",
+          "EYE MASKS",
+          "GLOVES"
+        ],
+        "Save": [],
+        "Search In:": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ],
+        "Select": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ],
+        "All": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ]
+      },
+      "Left Global Filter Sidebar": {
+        "view": [
+          "Saved Filter",
+          "My Saved Filters 2",
+          "My Saved Filters 2",
+          "My Saved Filters",
+          "test rohan_init",
+          "test rohan_init",
+          "test",
+          "test",
+          "rohan_init",
+          "Attribute / Department"
+        ],
+        "All": [],
+        "Product All All All": [
+          "Product All"
+        ],
+        "Search In:": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ],
+        "Select": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ],
+        "Match List": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ],
+        "Hierarchy": [],
+        "Hierarchy Role Brand Style Brand Style Color SKU": [
+          "Select All",
+          "ONESK-111SKIN",
+          "NINNN-19/99",
+          "PHLII-3.1 Phillip Lim",
+          "FRECK-4th & Reckless",
+          "SEVEN-7 For All Mankind",
+          "NSEED-9seed",
+          "AALEV-Aaron Levine",
+          "ABODS-Abbode",
+          "ABRND-ABRAND"
+        ],
+        "Role": [
+          "18 selected",
+          "ADVANCED FOOTWEAR",
+          "BEAUTY",
+          "CASUALS",
+          "COLLECTIONS",
+          "CONTEMPORARY FOOTWEAR",
+          "DESIGNER BOUTIQUE",
+          "HANDBAGS",
+          "ITEMS",
+          "JEWELRY"
+        ],
+        "Brand": [
+          "Select All",
+          "ONESK-111SKIN",
+          "NINNN-19/99",
+          "PHLII-3.1 Phillip Lim",
+          "FRECK-4th & Reckless",
+          "SEVEN-7 For All Mankind",
+          "NSEED-9seed",
+          "AALEV-Aaron Levine",
+          "ABODS-Abbode",
+          "ABRND-ABRAND"
+        ],
+        "Style": [
+          "Select All",
+          "CHIMI30092-02 Sunglasses",
+          "SCLOV30719-03 Pouchette",
+          "CHIMI30099-03 Sunglasses",
+          "CHIMI30101-03 Sunglasses",
+          "CHIMI30100-03 Sunglasses",
+          "CHIMI30077-04 Core Sunglasses",
+          "CHIMI30078-04 Core Sunglasses",
+          "CHIMI30075-04 Sunglasses",
+          "CHIMI30079-04 Sunglasses"
+        ],
+        "Brand Style Color": [
+          "Select All",
+          "CHIMI3009211409-02 Sunglasses - Brown",
+          "SCLOV3071913128-03 Pouchette - Espresso",
+          "CHIMI300991071B-03 Sunglasses - Black",
+          "CHIMI3010111947-03 Sunglasses - Ecru",
+          "CHIMI3010014733-03 Sunglasses - Tortoise",
+          "CHIMI30078102C8-04 Core Sunglasses - Green",
+          "CHIMI3007710192-04 Core Sunglasses - Grey",
+          "CHIMI300751071B-04 Sunglasses - Black",
+          "CHIMI3007911409-04 Sunglasses - Brown"
+        ],
+        "SKU": [
+          "Select All",
+          "CHIMI3009211409314-02 Sunglasses - Brown - One Size",
+          "SCLOV3071913128314-03 Pouchette - Espresso - One Size",
+          "CHIMI300991071B314-03 Sunglasses - Black - One Size",
+          "CHIMI3010111947314-03 Sunglasses - Ecru - One Size",
+          "CHIMI3010014733314-03 Sunglasses - Tortoise - One Size",
+          "CHIMI30078102C8314-04 Core Sunglasses - Green - One Size",
+          "CHIMI3007710192314-04 Core Sunglasses - Grey - One Size",
+          "CHIMI300751071B314-04 Sunglasses - Black - One Size",
+          "CHIMI3007911409314-04 Sunglasses - Brown - One Size"
+        ],
+        "Attribute": [],
+        "Attribute Department Class Cluster Season Replen": [
+          "178 selected",
+          "Select All",
+          "ACTIVE",
+          "ANKLET",
+          "AVIATOR",
+          "BABY BAGS",
+          "BACKPACK",
+          "BATH&BODY SETS",
+          "BATH&SHOWER",
+          "BEAUTY TOOLS"
+        ],
+        "Department": [
+          "32 selected",
+          "ACCESSORIES",
+          "BAGS",
+          "BATH&BODY",
+          "BOTTOMS",
+          "COLD WEATHER",
+          "DRESSES",
+          "Class 178 selected",
+          "FOOTWEAR",
+          "FRAGRANCE"
+        ],
+        "Class": [
+          "Select All",
+          "ACTIVE",
+          "ANKLET",
+          "AVIATOR",
+          "BABY BAGS",
+          "BACKPACK",
+          "BATH&BODY SETS",
+          "BATH&SHOWER",
+          "BEAUTY TOOLS",
+          "BEDDING"
+        ],
+        "Cluster": [
+          "Cluster 3 selected Select All A B C",
+          "3 selected",
+          "Select All A B C",
+          "Select All",
+          "A",
+          "B",
+          "C"
+        ],
+        "Season": [
+          "19 selected",
+          "Select All",
+          "CARRY OVER",
+          "FALL 24",
+          "FALL 25",
+          "FALL 26",
+          "HOLIDAY 24",
+          "HOLIDAY 25",
+          "NA",
+          "NO SEASON"
+        ],
+        "Replen": [
+          "9 selected",
+          "Select All",
+          "ATS",
+          "CARRY OVER",
+          "FALL SEASONAL",
+          "FUTURE REPLEN",
+          "N/A",
+          "RECUT",
+          "REPLEN",
+          "SPRING SEASONAL"
+        ],
+        "Apply Filters": [],
+        "Product All View Filter Summary Reapply Filters": [],
+        "View Filter Summary": [
+          "Summary No Filter Applied",
+          "Product All Hide Filter Summary Reapply Filters",
+          "Summary",
+          "Hide Filter Summary",
+          "No Filter Applied"
+        ],
+        "Reapply Filters": []
+      },
+      "Workcloud Demand Analysis RH": {
+        "Home Workcloud Demand Analysis": []
+      },
+      "Alerts": {
+        "Alerts": [
+          "Filter Alerts All Alerts",
+          "Filter Alerts All Alerts",
+          "Filter",
+          "Alerts All Alerts",
+          "All Alerts",
+          "Alerts Summary",
+          "Multi Select",
+          "columns",
+          "Filter",
+          "Filter"
+        ]
+      },
+      "Forecast Analysis": {
+        "Forecast Analysis": [
+          "Products",
+          "R12W Demand LY",
+          "R26W Demand LY",
+          "R4W Demand",
+          "R4W Demand LY",
+          "R4W YoY",
+          "R12W Demand",
+          "R12W YoY",
+          "R26W Demand",
+          "ADVANCED FOOTWEAR"
+        ]
+      },
+      "Product Details": {
+        "Product Details": [
+          "Start Week / End Week",
+          "Event All Events",
+          "Event",
+          "Alerts All Alerts",
+          "Location All Locations",
+          "Location",
+          "11/01/2026 - 11/01/2026",
+          "All Events",
+          "All Alerts",
+          "All Locations"
+        ]
+      },
+      "Export": {
+        "Export": [
+          "Event All",
+          "Total By",
+          "Measures",
+          "Measure All Measures",
+          "Product Level",
+          "Time",
+          "Measure",
+          "None",
+          "Weekly",
+          "All Measures"
+        ]
+      },
+      "FVA": {
+        "FVA": [
+          "Loading..."
+        ]
+      },
+      "Hierarchy": {
+        "Role": [
+          "18 selected",
+          "Select All",
+          "ADVANCED FOOTWEAR",
+          "BEAUTY",
+          "CASUALS",
+          "COLLECTIONS",
+          "CONTEMPORARY FOOTWEAR",
+          "DESIGNER BOUTIQUE",
+          "HANDBAGS",
+          "ITEMS"
+        ],
+        "Brand": [
+          "Select All",
+          "ONESK-111SKIN",
+          "NINNN-19/99",
+          "PHLII-3.1 Phillip Lim",
+          "FRECK-4th & Reckless",
+          "SEVEN-7 For All Mankind",
+          "NSEED-9seed",
+          "AALEV-Aaron Levine",
+          "ABODS-Abbode",
+          "ABRND-ABRAND"
+        ],
+        "Style": [
+          "Select All",
+          "CHIMI30092-02 Sunglasses",
+          "SCLOV30719-03 Pouchette",
+          "CHIMI30099-03 Sunglasses",
+          "CHIMI30101-03 Sunglasses",
+          "CHIMI30100-03 Sunglasses",
+          "CHIMI30077-04 Core Sunglasses",
+          "CHIMI30078-04 Core Sunglasses",
+          "CHIMI30075-04 Sunglasses",
+          "CHIMI30079-04 Sunglasses"
+        ],
+        "Brand Style Color": [
+          "Select All",
+          "CHIMI3009211409-02 Sunglasses - Brown",
+          "SCLOV3071913128-03 Pouchette - Espresso",
+          "CHIMI300991071B-03 Sunglasses - Black",
+          "CHIMI3010111947-03 Sunglasses - Ecru",
+          "CHIMI3010014733-03 Sunglasses - Tortoise",
+          "CHIMI30078102C8-04 Core Sunglasses - Green",
+          "CHIMI3007710192-04 Core Sunglasses - Grey",
+          "CHIMI300751071B-04 Sunglasses - Black",
+          "CHIMI3007911409-04 Sunglasses - Brown"
+        ],
+        "SKU": [
+          "Select All",
+          "CHIMI3009211409314-02 Sunglasses - Brown - One Size",
+          "SCLOV3071913128314-03 Pouchette - Espresso - One Size",
+          "CHIMI300991071B314-03 Sunglasses - Black - One Size",
+          "CHIMI3010111947314-03 Sunglasses - Ecru - One Size",
+          "CHIMI3010014733314-03 Sunglasses - Tortoise - One Size",
+          "CHIMI30078102C8314-04 Core Sunglasses - Green - One Size",
+          "CHIMI3007710192314-04 Core Sunglasses - Grey - One Size",
+          "CHIMI300751071B314-04 Sunglasses - Black - One Size",
+          "CHIMI3007911409314-04 Sunglasses - Brown - One Size"
+        ],
+        "18 selected": [
+          "Select All",
+          "ADVANCED FOOTWEAR",
+          "BEAUTY",
+          "CASUALS",
+          "COLLECTIONS",
+          "CONTEMPORARY FOOTWEAR",
+          "DESIGNER BOUTIQUE",
+          "HANDBAGS",
+          "ITEMS",
+          "JEWELRY"
+        ]
+      },
+      "Attribute": {
+        "Department": [
+          "32 selected",
+          "Select All",
+          "ACCESSORIES",
+          "BAGS",
+          "BATH&BODY",
+          "BELTS",
+          "BOTTOMS",
+          "COLD WEATHER",
+          "DRESSES",
+          "FOOTWEAR"
+        ],
+        "Class": [
+          "178 selected",
+          "Select All",
+          "ACTIVE",
+          "ANKLET",
+          "AVIATOR",
+          "BABY BAGS",
+          "BACKPACK",
+          "BATH&BODY SETS",
+          "BATH&SHOWER",
+          "BEAUTY TOOLS"
+        ],
+        "Cluster": [
+          "3 selected",
+          "Select All",
+          "A",
+          "B",
+          "C"
+        ],
+        "Season": [
+          "19 selected",
+          "Select All",
+          "CARRY OVER",
+          "FALL 24",
+          "FALL 25",
+          "FALL 26",
+          "HOLIDAY 24",
+          "HOLIDAY 25",
+          "NA",
+          "NO SEASON"
+        ],
+        "Replen": [
+          "9 selected",
+          "Select All",
+          "ATS",
+          "CARRY OVER",
+          "FALL SEASONAL",
+          "FUTURE REPLEN",
+          "N/A",
+          "RECUT",
+          "REPLEN",
+          "SPRING SEASONAL"
+        ],
+        "Attribute": [
+          "Department",
+          "32 selected",
+          "Class",
+          "178 selected",
+          "Cluster",
+          "3 selected",
+          "Season",
+          "19 selected",
+          "Replen",
+          "9 selected"
+        ]
+      },
+      "view": {
+        "view": [
+          "Saved Filter",
+          "My Saved Filters",
+          "test",
+          "test",
+          "rohan_init",
+          "Attribute / Department",
+          "ACCESSORIES",
+          "Attribute / Class",
+          "EYE MASKS",
+          "GLOVES"
+        ]
+      },
+      "Search In:": {
+        "Search In:": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ]
+      },
+      "Select": {
+        "Select": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ]
+      },
+      "All": {
+        "All": [
+          "Role",
+          "Brand",
+          "Style",
+          "Brand Style Color",
+          "SKU",
+          "Department",
+          "Class",
+          "Cluster",
+          "Season",
+          "Replen"
+        ]
+      }
+    },
+    "discovered_screen_components": {
+      "dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-0": {
+        "Filter": {
+          "measures": [
+            "Product (context card)",
+            "Search In:",
+            "Match List",
+            "Press enter to search",
+            "Retain Previous Selection",
+            "Hierarchy",
+            "Attribute",
+            "Aggregate Values"
+          ],
+          "controls": [
+            "Saved Filters (view)",
+            "Save Filter",
+            "Search In: All (dropdown)",
+            "Match List (toggle)"
+          ],
+          "updated_at": "2026-11-24T07:28:47.941299+00:00"
+        },
+        "Home | Alerts | Forecast Analysis | Product Details | Export | FVA": {
+          "measures": [],
+          "controls": [
+            "Home",
+            "Alerts",
+            "Forecast Analysis",
+            "Product Details",
+            "Export"
+          ],
+          "updated_at": "2026-11-24T13:52:50.424992+00:00"
+        }
+      },
+      "dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-1": {
+        "Alerts Summary": {
+          "measures": [
+            "Product",
+            "Statistical Bias",
+            "Statistical WAPE",
+            "Stability Unit Diff",
+            "Stability",
+            "Product Count",
+            "Bias Unit Diff"
+          ],
+          "controls": [
+            "Sort Column: Statistical Bias",
+            "Column Filter: Product",
+            "Columns",
+            "Drill Down: Parent Node",
+            "Multi Select",
+            "Statistical WAPE (column header)",
+            "Row select: AALEV-Aaron Levine",
+            "Next Page",
+            "Page Size"
+          ],
+          "updated_at": "2026-11-25T04:49:38.261089+00:00"
+        },
+        "Filter — Alerts * (All Alerts)": {
+          "measures": [],
+          "controls": [
+            "View Filter Summary",
+            "Reapply Filters",
+            "All",
+            "Press enter to search",
+            "Product"
+          ],
+          "updated_at": "2026-11-25T04:47:15.416845+00:00"
+        }
+      },
+      "dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-2": {
+        "Products": {
+          "measures": [
+            "Product",
+            "R4W Demand",
+            "R4W Demand LY",
+            "R4W YoY",
+            "R12W Demand",
+            "R12W Demand LY",
+            "R12W YoY"
+          ],
+          "controls": [
+            "Sort Column: R4W Demand",
+            "Column Filter: Product",
+            "Columns",
+            "Drill Down: ADVANCED FOOTWEAR 9,289 7,439 24.87 % 35,057 24,95",
+            "Row radio (Product select)",
+            "Header Filter (funnel)",
+            "Press enter to search",
+            "Columns",
+            "Page Size"
+          ],
+          "updated_at": "2026-11-25T04:52:47.146440+00:00"
+        }
+      }
+    },
+    "verified_causal_triggers": [],
+    "verified_business_invariants": [
+      "[Alerts Summary ▸ Next Page] Navigating to the next page should update the page index and row window while keeping visible rows within the page size bounds.",
+      "[Alerts Summary ▸ Multi Select] When 'Multi Select' is ON, rows render multi-select checkboxes and a header 'Select All' checkbox; when OFF, single-select radios are shown and no 'Select All'.",
+      "[Alerts Summary ▸ Next Page] Advancing to the next page updates the page index and displays a new row window while keeping visible rows within the page size bounds.",
+      "[Products ▸ Row radio (Product select)] Selecting a product hierarchy node should mount/synchronize the downstream Weekly Summary for that context.",
+      "[Products ▸ Page Size] Selecting a larger Page Size increases the maximum rows per page but cannot exceed the total available rows; if total_rows < selected_page_size, visible rows remain at total_rows."
+    ],
+    "supervisor_learned_rules": [
+      "Missed feature at (222,733): Missed Apply Filter"
+    ],
+    "evolution_changelog": [
+      "[2026-11-24 07:08:38 UTC] Discovered tab(s): ['Alerts', 'Product Details', 'Export', 'FVA']",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Saved Filters' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Save Filter' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Product' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Search In' (Options: ['All'])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Match List' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Press enter to search' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Retain Previous Selection' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Hierarchy' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Attribute' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Aggregate Values' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Reset' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Apply Filters' (Options: [])",
+      "[2026-11-24 07:11:47 UTC] Mapped hierarchy 'Filter ▸ Apply Filters ^ (target tab menu)' (Options: ['Home', 'Alerts', 'Forecast Analysis', 'Product Details'])",
+      "[2026-11-24 07:13:12 UTC] Mapped hierarchy 'Filter ▸ Product (context card)' (Options: [])",
+      "[2026-11-24 07:13:12 UTC] Mapped hierarchy 'Filter ▸ Search In: All' (Options: ['All'])",
+      "[2026-11-24 07:13:12 UTC] Mapped hierarchy 'Filter ▸ Apply Filters ^' (Options: [])",
+      "[2026-11-24 07:28:47 UTC] Updated component 'Filter' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-0' (8 measures, 4 controls)",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ view' (Options: ['Saved Filter', 'My Saved Filters 2', 'My Saved Filters 2', 'My Saved Filters'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ All' (Options: [])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Product All All All' (Options: ['Product All'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Search In:' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Select' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Match List' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Hierarchy' (Options: [])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Hierarchy Role Brand Style Brand Style Color SKU' (Options: ['Select All', 'ONESK-111SKIN', 'NINNN-19/99', 'PHLII-3.1 Phillip Lim'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Role' (Options: ['18 selected', 'ADVANCED FOOTWEAR', 'BEAUTY', 'CASUALS'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Brand' (Options: ['Select All', 'ONESK-111SKIN', 'NINNN-19/99', 'PHLII-3.1 Phillip Lim'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Style' (Options: ['Select All', 'CHIMI30092-02 Sunglasses', 'SCLOV30719-03 Pouchette', 'CHIMI30099-03 Sunglasses'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Brand Style Color' (Options: ['Select All', 'CHIMI3009211409-02 Sunglasses - Brown', 'SCLOV3071913128-03 Pouchette - Espresso', 'CHIMI300991071B-03 Sunglasses - Black'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ SKU' (Options: ['Select All', 'CHIMI3009211409314-02 Sunglasses - Brown - One Size', 'SCLOV3071913128314-03 Pouchette - Espresso - One Size', 'CHIMI300991071B314-03 Sunglasses - Black - One Size'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Attribute' (Options: [])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Attribute Department Class Cluster Season Replen' (Options: ['178 selected', 'Select All', 'ACTIVE', 'ANKLET'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Department' (Options: ['32 selected', 'ACCESSORIES', 'BAGS', 'BATH&BODY'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Class' (Options: ['Select All', 'ACTIVE', 'ANKLET', 'AVIATOR'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Cluster' (Options: ['Cluster 3 selected Select All A B C', '3 selected', 'Select All A B C', 'Select All'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Season' (Options: ['19 selected', 'Select All', 'CARRY OVER', 'FALL 24'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Replen' (Options: ['9 selected', 'Select All', 'ATS', 'CARRY OVER'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Apply Filters' (Options: [])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Product All View Filter Summary Reapply Filters' (Options: [])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ View Filter Summary' (Options: ['Summary No Filter Applied', 'Product All Hide Filter Summary Reapply Filters', 'Summary', 'Hide Filter Summary'])",
+      "[2026-11-24 13:44:29 UTC] Mapped hierarchy 'Left Global Filter Sidebar ▸ Reapply Filters' (Options: [])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'Workcloud Demand Analysis RH ▸ Home Workcloud Demand Analysis' (Options: [])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'Alerts ▸ Alerts' (Options: ['Filter Alerts All Alerts', 'Filter Alerts All Alerts', 'Filter', 'Alerts All Alerts'])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'Forecast Analysis ▸ Forecast Analysis' (Options: ['Products', 'R12W Demand LY', 'R26W Demand LY', 'R4W Demand'])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'Product Details ▸ Product Details' (Options: ['Start Week / End Week', 'Event All Events', 'Event', 'Alerts All Alerts'])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'Export ▸ Export' (Options: ['Event All', 'Total By', 'Measures', 'Measure All Measures'])",
+      "[2026-11-24 13:45:30 UTC] Mapped hierarchy 'FVA ▸ FVA' (Options: ['Loading...'])",
+      "[2026-11-24 13:52:50 UTC] Updated component 'Home | Alerts | Forecast Analysis | Product Details | Export | FVA' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-0' (0 measures, 5 controls)",
+      "[2026-11-24 17:37:29 UTC] Discovered tab(s): ['Home', 'Forecast Analysis']",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Filter ▸ view' (Options: ['Saved Filter', 'My Saved Filters', 'test', 'test'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Filter ▸ Save' (Options: [])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Filter ▸ Search In:' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Filter ▸ Select' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Filter ▸ All' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Hierarchy ▸ Role' (Options: ['18 selected', 'Select All', 'ADVANCED FOOTWEAR', 'BEAUTY'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Hierarchy ▸ Brand' (Options: ['Select All', 'ONESK-111SKIN', 'NINNN-19/99', 'PHLII-3.1 Phillip Lim'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Hierarchy ▸ Style' (Options: ['Select All', 'CHIMI30092-02 Sunglasses', 'SCLOV30719-03 Pouchette', 'CHIMI30099-03 Sunglasses'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Hierarchy ▸ Brand Style Color' (Options: ['Select All', 'CHIMI3009211409-02 Sunglasses - Brown', 'SCLOV3071913128-03 Pouchette - Espresso', 'CHIMI300991071B-03 Sunglasses - Black'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Hierarchy ▸ SKU' (Options: ['Select All', 'CHIMI3009211409314-02 Sunglasses - Brown - One Size', 'SCLOV3071913128314-03 Pouchette - Espresso - One Size', 'CHIMI300991071B314-03 Sunglasses - Black - One Size'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Attribute ▸ Department' (Options: ['32 selected', 'Select All', 'ACCESSORIES', 'BAGS'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Attribute ▸ Class' (Options: ['178 selected', 'Select All', 'ACTIVE', 'ANKLET'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Attribute ▸ Cluster' (Options: ['3 selected', 'Select All', 'A', 'B'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Attribute ▸ Season' (Options: ['19 selected', 'Select All', 'CARRY OVER', 'FALL 24'])",
+      "[2026-11-24 17:55:01 UTC] Mapped hierarchy 'Attribute ▸ Replen' (Options: ['9 selected', 'Select All', 'ATS', 'CARRY OVER'])",
+      "[2026-11-24 17:58:31 UTC] Verified business invariant: [Alerts Summary ▸ Next Page] Navigating to the next page should update the page index and row window while keeping visible rows within the page size bounds.",
+      "[2026-11-24 17:58:31 UTC] Updated component 'Alerts Summary' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-1' (7 measures, 9 controls)",
+      "[2026-11-25 04:42:38 UTC] Mapped hierarchy 'view ▸ view' (Options: ['Saved Filter', 'My Saved Filters', 'test', 'test'])",
+      "[2026-11-25 04:42:38 UTC] Mapped hierarchy 'Search In: ▸ Search In:' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-25 04:42:38 UTC] Mapped hierarchy 'Select ▸ Select' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-25 04:42:38 UTC] Mapped hierarchy 'All ▸ All' (Options: ['Role', 'Brand', 'Style', 'Brand Style Color'])",
+      "[2026-11-25 04:43:45 UTC] Saved supervisor guidance: 'Missed feature at (222,733): Missed Apply Filter'",
+      "[2026-11-25 04:44:22 UTC] Mapped hierarchy 'Hierarchy ▸ 18 selected' (Options: ['Select All', 'ADVANCED FOOTWEAR', 'BEAUTY', 'CASUALS'])",
+      "[2026-11-25 04:44:22 UTC] Mapped hierarchy 'Filter ▸ Attribute' (Options: ['Attribute'])",
+      "[2026-11-25 04:44:22 UTC] Mapped hierarchy 'Attribute ▸ Attribute' (Options: ['Department', '32 selected', 'Class', '178 selected'])",
+      "[2026-11-25 04:47:15 UTC] Updated component 'Filter — Alerts * (All Alerts)' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-1' (0 measures, 5 controls)",
+      "[2026-11-25 04:48:50 UTC] Verified business invariant: [Alerts Summary ▸ Multi Select] When 'Multi Select' is ON, rows render multi-select checkboxes and a header 'Select All' checkbox; when OFF, single-select radios are shown and no 'Select All'.",
+      "[2026-11-25 04:49:33 UTC] Verified business invariant: [Alerts Summary ▸ Next Page] Advancing to the next page updates the page index and displays a new row window while keeping visible rows within the page size bounds.",
+      "[2026-11-25 04:49:38 UTC] Updated component 'Alerts Summary' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-1' (7 measures, 9 controls)",
+      "[2026-11-25 04:51:30 UTC] Verified business invariant: [Products ▸ Row radio (Product select)] Selecting a product hierarchy node should mount/synchronize the downstream Weekly Summary for that context.",
+      "[2026-11-25 04:52:47 UTC] Verified business invariant: [Products ▸ Page Size] Selecting a larger Page Size increases the maximum rows per page but cannot exceed the total available rows; if total_rows < selected_page_size, visible rows remain at total_rows.",
+      "[2026-11-25 04:52:47 UTC] Updated component 'Products' on 'dp_demand-planning_executive-dashboard__workbookId-6_tabIndex-2' (7 measures, 9 controls)"
+    ]
+  }
+}
