@@ -195,7 +195,7 @@ def print_layer1_summary(report: Dict[str, Any]) -> None:
 async def main() -> None:
     target_url = os.getenv(
         "DA_TARGET_URL",
-        "https://qa.shopbop.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=2",
+        "https://stage.wba.esp.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=8&tabIndex=1",
     )
     user_data_dir = os.path.abspath(
         os.getenv("DA_USER_DATA_DIR", "./workspaces/shopbop/outputs/auth_profile")
