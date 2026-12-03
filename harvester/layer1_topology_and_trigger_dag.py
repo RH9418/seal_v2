@@ -786,34 +786,36 @@ class Layer1TopologyAndTriggerDAGEngine:
         ts_sec: Dict[str, Any],
     ) -> List[Dict[str, Any]]:
         """
-        Scans a `TIME_SERIES_GRID` for strict `Promos` / `LY Promos` cell flags,
-        including horizontal scroll positions (`0.0`, `0.5`, `1.0`, `0.0`) in case
-        promotional weeks sit outside the initial horizontal viewport.
+        Scans a `TIME_SERIES_GRID` for strict `Promo` / `Promos` / `LY Promos` cell flags
+        across horizontal scroll fractions (`0.0`, `0.35`, `0.70`, `1.0`).
+        IMPORTANT: When a Promo flag is found at a given horizontal scroll fraction,
+        keeps the grid at that exact scroll position so clicking its `uid`/`bbox` hits
+        the live flag cell directly!
         """
         ts_uid = ts_sec["section_uid"]
         ts_title = ts_sec["title"]
         ts_scope = ts_sec.get("section_scope_selector") or ""
 
+        await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.75)
         await self.page.evaluate(
             f"window.__DARulesEngine.scrollSectionIntoWorkspaceView({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)})"
         )
-        await asyncio.sleep(0.25)
+        await asyncio.sleep(0.35)
 
-        flags = await self.page.evaluate(
-            f"window.__DARulesEngine.findClickableTimeSeriesCellFlags({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)})"
-        ) or []
-        interactive = [f for f in flags if f.get("is_likely_interactive_trigger")]
-        if interactive:
-            return interactive
+        for h_frac in (0.0, 0.35, 0.70, 1.0):
+            if h_frac > 0.0:
+                scrolled = await self.page.evaluate(
+                    f"window.__DARulesEngine.scrollGridCenterViewportToFraction({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)}, {h_frac})"
+                )
+                if not scrolled:
+                    break
+                await asyncio.sleep(0.35)
+            else:
+                await self.page.evaluate(
+                    f"window.__DARulesEngine.scrollGridCenterViewportToFraction({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)}, 0.0)"
+                )
+                await asyncio.sleep(0.30)
 
-        # Check horizontal scroll positions in case promo weeks are further right
-        for h_frac in (0.5, 1.0):
-            scrolled = await self.page.evaluate(
-                f"window.__DARulesEngine.scrollGridCenterViewportToFraction({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)}, {h_frac})"
-            )
-            if not scrolled:
-                break
-            await asyncio.sleep(0.25)
             flags = await self.page.evaluate(
                 f"window.__DARulesEngine.findClickableTimeSeriesCellFlags({json.dumps(ts_uid)}, {json.dumps(ts_title)}, {json.dumps(ts_scope)})"
             ) or []
@@ -834,32 +836,32 @@ class Layer1TopologyAndTriggerDAGEngine:
         col_info: Dict[str, Any],
     ) -> bool:
         """
-        Clicks a single metric column header in the master grid until its sort state
-        transitions to `desc` (waiting for the single-column sort GraphQL reload after each click).
+        Clicks a metric column header in the master grid STRICTLY ONCE (never clicking
+        2 or 3 times in a loop, which flips the column to ascending order!) and waits
+        for the sort GraphQL & DOM reload to finish completely.
         """
         col_key = col_info.get("col_id") or col_info.get("header_text") or ""
-        for click_num in range(1, 4):
-            live_col = await self.page.evaluate(
-                f"window.__DARulesEngine.inspectColumnSortState({json.dumps(master_uid)}, {json.dumps(master_title)}, {json.dumps(master_scope)}, {json.dumps(col_key)})"
-            ) or {}
-            if live_col.get("sort_state") == "desc":
-                return True
+        live_col = await self.page.evaluate(
+            f"window.__DARulesEngine.inspectColumnSortState({json.dumps(master_uid)}, {json.dumps(master_title)}, {json.dumps(master_scope)}, {json.dumps(col_key)})"
+        ) or {}
 
-            target_uid = live_col.get("click_target_uid") or col_info.get("click_target_uid") or col_info.get("header_uid")
-            target_bbox = live_col.get("bbox") or col_info.get("bbox")
+        target_uid = (
+            live_col.get("click_target_uid")
+            or col_info.get("click_target_uid")
+            or col_info.get("header_uid")
+        )
+        target_bbox = live_col.get("bbox") or col_info.get("bbox")
 
-            await click_by_uid_with_retry(self.page, target_uid, bbox=target_bbox, max_attempts=2)
-            await wait_for_network_and_dom_quiescence(
-                self.page, self.oracle, quiet_window_sec=0.65, max_wait_sec=9.0
-            )
+        # STRICT SINGLE CLICK ON COLUMN HEADER
+        clicked = await click_by_uid_with_retry(
+            self.page, target_uid, bbox=target_bbox, max_attempts=1
+        )
+        await wait_for_network_and_dom_quiescence(
+            self.page, self.oracle, quiet_window_sec=0.85
+        )
+        await asyncio.sleep(0.45)
+        return clicked
 
-            after_col = await self.page.evaluate(
-                f"window.__DARulesEngine.inspectColumnSortState({json.dumps(master_uid)}, {json.dumps(master_title)}, {json.dumps(master_scope)}, {json.dumps(col_key)})"
-            ) or {}
-            if after_col.get("sort_state") == "desc":
-                return True
-
-        return False
 
     async def _hunt_for_promo_flag_via_master_grid(
         self,

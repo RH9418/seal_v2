@@ -62,6 +62,7 @@ playwright/.cache/
 Thumbs.db
 *.backup.py
 *.bak
+.auth_profile/
 *.log
 
 

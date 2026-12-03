@@ -4610,10 +4610,10 @@
 
 /**
  * FILE: harvester/layer3_dom_delta_engine.js
- * SEAL v2 — Layer 3 Client-Agnostic Atomic Scene-Graph Sensor (v11.2)
- * Compatible across Shopbop & WBA UI designs with ZERO hardcoded domain word lists,
+ * SEAL v2 — Layer 3 Client-Agnostic Atomic Scene-Graph Sensor (v11.5)
+ * Compatible across all client UI designs with ZERO hardcoded domain word lists,
  * ZERO viewport pixel cutoffs, structural Card-Header Accordion protection,
- * strict Promo-Row Flag detection, and cross-UI Pagination & Rows-per-Page discovery.
+ * strict visible-only Column Filter Funnel detection, and thorough Promo-Row Flag targeting.
  */
 window.__DALayer3Engine = (function () {
   let uidCounter = 1;
@@ -4649,6 +4649,9 @@ window.__DALayer3Engine = (function () {
 
   function isVisible(el) {
     if (!el || el.nodeType !== 1) return false;
+    if (el.classList.contains("ag-hidden") || el.closest(".ag-hidden")) {
+      return false;
+    }
     const style = window.getComputedStyle(el);
     if (
       style.display === "none" ||
@@ -4670,7 +4673,7 @@ window.__DALayer3Engine = (function () {
     let maxY = r0.width >= 10 && r0.height >= 10 ? r0.bottom : -Infinity;
 
     const children = cardEl.querySelectorAll(
-      ".card, .grid-container, .ag-root-wrapper, .card-header, .header-container, ag-charts-angular, svg, .pagination-container, esp-pagination, div, span"
+      ".card, .grid-container, .ag-root-wrapper, .card-header, .header-container, ag-charts-angular, svg, .pagination-container, esp-pagination, div.title, span.chevron, div, span"
     );
     children.forEach((ch) => {
       if (!isVisible(ch)) return;
@@ -4698,7 +4701,7 @@ window.__DALayer3Engine = (function () {
   function isComponentHostVisible(cardEl) {
     if (!cardEl || cardEl.nodeType !== 1) return false;
     const vb = computeVisualCardBounds(cardEl);
-    return vb.width >= 40 && vb.height >= 20;
+    return vb.width >= 40 && vb.height >= 16;
   }
 
   function cleanText(el) {
@@ -5029,7 +5032,13 @@ window.__DALayer3Engine = (function () {
       if (direction === "LEFT_ORIGIN") {
         vp.scrollLeft = 0;
       } else if (direction === "RIGHT_STEP") {
-        vp.scrollLeft = (vp.scrollLeft || 0) + (pixelOffset || 450);
+        vp.scrollLeft = Math.min(
+          m,
+          (vp.scrollLeft || 0) + (pixelOffset || 450)
+        );
+      } else if (direction === "RIGHT_FRACTION") {
+        const frac = Math.max(0, Math.min(1, Number(pixelOffset) || 0));
+        vp.scrollLeft = Math.round(m * frac);
       } else if (direction === "RIGHT_MAX") {
         vp.scrollLeft = m;
       } else if (typeof pixelOffset === "number") {
@@ -5042,6 +5051,53 @@ window.__DALayer3Engine = (function () {
       scrollLeft: Math.round(newLeft),
       maxScrollLeft: Math.round(maxScroll),
     };
+  }
+
+  function scrollAllWorkspaceContainersToBottom() {
+    window.scrollTo(0, document.body.scrollHeight);
+    const candidates = Array.from(
+      document.querySelectorAll("div, main, section")
+    ).filter((el) => {
+      if (!isVisible(el)) return false;
+      if (
+        el.closest(
+          "esp-simple-side-filter-panel-v1, .ag-root-wrapper, .ag-body-viewport"
+        )
+      ) {
+        return false;
+      }
+      const r = el.getBoundingClientRect();
+      return (
+        r.width >= 350 &&
+        r.height >= 180 &&
+        el.scrollHeight > el.clientHeight + 30
+      );
+    });
+    candidates.forEach((sc) => {
+      try {
+        sc.scrollTop = sc.scrollHeight;
+      } catch (e) {}
+    });
+    // Also auto-expand any newly mounted collapsed card at the bottom of the workspace
+    const cards = Array.from(
+      document.querySelectorAll(
+        "esp-grid-container, esp-complex-filter, esp-chart-container, esp-card-component"
+      )
+    );
+    cards.forEach((c) => {
+      const trig = findCardUnfoldTrigger(c);
+      if (trig) {
+        const ch = c.querySelector(
+          "div.title span.chevron, .card-title span.chevron, span.chevron.collapsed, span.chevron"
+        );
+        if (ch && isVisible(ch)) {
+          try {
+            ch.click();
+          } catch (e) {}
+        }
+      }
+    });
+    return candidates.length;
   }
 
   function getVisualGridRows(cardEl) {
@@ -5078,7 +5134,11 @@ window.__DALayer3Engine = (function () {
     return /^[-+]?[$€£]?[\d,]+(\.\d+)?\s*%?$/.test(String(str).trim());
   }
 
-  function classifyGridArchetypeAndAnchor(cardUid) {
+  /**
+   * 100% Structural & Data-Driven Grid Archetype & Anchor Resolution.
+   * NOTE: Does NOT forcibly reset horizontal scroll unless `resetScroll === true`.
+   */
+  function classifyGridArchetypeAndAnchor(cardUid, resetScroll) {
     const cardEl = document.querySelector(`[data-seal-uid="${cardUid}"]`);
     if (!cardEl) {
       return {
@@ -5099,7 +5159,9 @@ window.__DALayer3Engine = (function () {
       };
     }
 
-    scrollGridHorizontally(cardUid, "LEFT_ORIGIN", 0);
+    if (resetScroll === true) {
+      scrollGridHorizontally(cardUid, "LEFT_ORIGIN", 0);
+    }
 
     const headerCells = Array.from(
       cardEl.querySelectorAll(".ag-header-cell")
@@ -5108,18 +5170,21 @@ window.__DALayer3Engine = (function () {
       (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
     );
 
-    const headers = headerCells.map((h, i) => ({
-      index: i,
-      col_id: h.getAttribute("col-id") || `col_${i}`,
-      title: extractCleanHeaderTitle(h),
-      left: Math.round(h.getBoundingClientRect().left),
-      sort_state: h.getAttribute("aria-sort") || "none",
-      bbox: bboxOf(
-        h.querySelector(".ag-header-cell-text, .ag-header-cell-label") || h
-      ),
-      is_pinned_left: Boolean(h.closest(".ag-pinned-left-header")),
-      is_auto_group: (h.getAttribute("col-id") || "").includes("AutoColumn"),
-    }));
+    const headers = headerCells.map((h, i) => {
+      const clickTarget =
+        h.querySelector(".ag-header-cell-text, .ag-header-cell-label") || h;
+      return {
+        index: i,
+        col_id: h.getAttribute("col-id") || `col_${i}`,
+        title: extractCleanHeaderTitle(h),
+        left: Math.round(h.getBoundingClientRect().left),
+        sort_state: h.getAttribute("aria-sort") || "none",
+        header_uid: ensureSealUid(clickTarget),
+        bbox: bboxOf(clickTarget),
+        is_pinned_left: Boolean(h.closest(".ag-pinned-left-header")),
+        is_auto_group: (h.getAttribute("col-id") || "").includes("AutoColumn"),
+      };
+    });
 
     if (headers.length === 0) {
       return {
@@ -5214,20 +5279,25 @@ window.__DALayer3Engine = (function () {
     const cellLabel = cleanText(targetEl) || cleanText(topCell);
 
     const rowSelectorInput = topCell.querySelector(
-      "input[type='radio'], input[type='checkbox'], .ag-selection-checkbox, .ag-checkbox-input"
+      "input[type='radio'], input[type='checkbox'], .ag-selection-checkbox, .ag-checkbox-input, .custom-radio, .custom-checkbox"
     );
-    const rowSelectorUid = rowSelectorInput
-      ? ensureSealUid(rowSelectorInput)
+    const rowSelectorClickTarget = rowSelectorInput
+      ? rowSelectorInput.closest(
+          ".ag-selection-checkbox, .custom-radio, .custom-checkbox, label"
+        ) || rowSelectorInput
+      : null;
+    const rowSelectorUid = rowSelectorClickTarget
+      ? ensureSealUid(rowSelectorClickTarget)
       : "";
     const rowSelectorBbox =
-      rowSelectorInput && isVisible(rowSelectorInput)
-        ? bboxOf(rowSelectorInput)
+      rowSelectorClickTarget && isVisible(rowSelectorClickTarget)
+        ? bboxOf(rowSelectorClickTarget)
         : null;
     const rowSelectorChecked = rowSelectorInput
       ? Boolean(rowSelectorInput.checked) ||
         rowSelectorInput.getAttribute("aria-checked") === "true" ||
-        Boolean(rowSelectorInput.closest(".ag-checked"))
-      : false;
+        Boolean(rowSelectorInput.closest(".ag-checked, .ag-row-selected"))
+      : Boolean(topCell.closest(".ag-row-selected"));
 
     const cardApplyBtn = Array.from(
       cardEl.querySelectorAll("button, .btn")
@@ -5264,13 +5334,18 @@ window.__DALayer3Engine = (function () {
   }
 
   /**
-   * Strictly locates a clickable Promo/Event indicator icon inside a Time-Series Grid (`Weekly Summary`),
-   * prioritizing the dedicated `Promo` row so non-promo chevrons in row 0 are never mistaken for promo flags!
+   * Thoroughly locates a clickable Promo/Event indicator icon inside a Time-Series Grid
+   * (`Weekly Summary`). Matches the `Promo` / `Promos` / `LY Promos` row by `row-index`
+   * across `.ag-pinned-left-cols-container` and `.ag-center-cols-container` (as well as
+   * visual Y-alignment), scrolls the row into vertical view if needed, and returns the
+   * exact inner icon/flag element without resetting the horizontal scroll position!
    */
   function findPromoFlagTargetInCard(cardUid) {
     const cardEl = document.querySelector(`[data-seal-uid="${cardUid}"]`);
     if (!cardEl) return null;
 
+    // If the vertical body viewport is scrolled above the Promo row, scroll it down so bottom rows are rendered
+    const bodyVp = cardEl.querySelector(".ag-body-viewport");
     const headerCells = Array.from(
       cardEl.querySelectorAll(".ag-header-cell")
     ).filter(isVisible);
@@ -5283,27 +5358,141 @@ window.__DALayer3Engine = (function () {
       colIdToTitle[cid] = extractCleanHeaderTitle(h) || cid;
     });
 
-    const visualRows = getVisualGridRows(cardEl);
-    let hasPromoRow = false;
+    // Find all Promo rows by inspecting both pinned-left rows and visual rows
+    const promoRowIndices = new Set();
+    const promoRowLabelsByIndex = {};
+    const allRowEls = Array.from(
+      cardEl.querySelectorAll(".ag-row[row-index], [role='row'][row-index]")
+    ).filter(isVisible);
 
-    // Pass 1: Look strictly inside the `Promo` row
+    allRowEls.forEach((rEl) => {
+      const rIdx = rEl.getAttribute("row-index");
+      if (rIdx === null) return;
+      const firstCell = rEl.querySelector(".ag-cell");
+      const txt = cleanText(firstCell || rEl).toLowerCase().trim();
+      if (
+        txt === "promo" ||
+        txt === "promos" ||
+        txt === "ly promo" ||
+        txt === "ly promos" ||
+        /^promo\b/i.test(txt)
+      ) {
+        promoRowIndices.add(rIdx);
+        promoRowLabelsByIndex[rIdx] = cleanText(firstCell || rEl);
+      }
+    });
+
+    // If Promo row wasn't visible yet and vertical scroll is available, scroll vertical viewport to bottom
+    if (
+      promoRowIndices.size === 0 &&
+      bodyVp &&
+      bodyVp.scrollHeight > bodyVp.clientHeight + 10
+    ) {
+      bodyVp.scrollTop = bodyVp.scrollHeight;
+      const rowsAfterScroll = Array.from(
+        cardEl.querySelectorAll(".ag-row[row-index], [role='row'][row-index]")
+      ).filter(isVisible);
+      rowsAfterScroll.forEach((rEl) => {
+        const rIdx = rEl.getAttribute("row-index");
+        if (rIdx === null) return;
+        const firstCell = rEl.querySelector(".ag-cell");
+        const txt = cleanText(firstCell || rEl).toLowerCase().trim();
+        if (
+          txt === "promo" ||
+          txt === "promos" ||
+          txt === "ly promo" ||
+          txt === "ly promos" ||
+          /^promo\b/i.test(txt)
+        ) {
+          promoRowIndices.add(rIdx);
+          promoRowLabelsByIndex[rIdx] = cleanText(firstCell || rEl);
+        }
+      });
+    }
+
+    let hasPromoRow = promoRowIndices.size > 0;
+
+    // 1. Check center cells matching `row-index` of the Promo row(s)
+    for (const rIdx of promoRowIndices) {
+      const centerRow = cardEl.querySelector(
+        `.ag-center-cols-container .ag-row[row-index="${rIdx}"], .ag-center-cols-clipper .ag-row[row-index="${rIdx}"]`
+      );
+      const candidateCells = centerRow
+        ? Array.from(centerRow.querySelectorAll(".ag-cell")).filter(isVisible)
+        : [];
+
+      candidateCells.sort(
+        (a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left
+      );
+
+      for (let cIdx = 0; cIdx < candidateCells.length; cIdx++) {
+        const cell = candidateCells[cIdx];
+        const colId = cell.getAttribute("col-id") || `col_${cIdx}`;
+        const colTitle = colIdToTitle[colId] || colId;
+
+        const flagIcon = cell.querySelector(
+          "i[class*='zeb-'], span[class*='zeb-'], svg, img, [class*='promo'], [class*='flag'], span.pointer, i.pointer, a"
+        );
+        if (flagIcon && isVisible(flagIcon)) {
+          try {
+            flagIcon.scrollIntoView({ block: "nearest", inline: "nearest" });
+          } catch (e) {}
+          return {
+            found: true,
+            has_promo_row: true,
+            uid: ensureSealUid(flagIcon),
+            cell_uid: ensureSealUid(cell),
+            row_label: promoRowLabelsByIndex[rIdx] || "Promo",
+            col_id: colId,
+            col_title: colTitle,
+            bbox: bboxOf(flagIcon),
+          };
+        }
+        const cellTxt = cleanText(cell);
+        if (cellTxt !== "" && cellTxt !== "0" && cellTxt !== "-") {
+          const innerTarget =
+            cell.querySelector("span, div, i, a") || cell;
+          try {
+            innerTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+          } catch (e) {}
+          return {
+            found: true,
+            has_promo_row: true,
+            uid: ensureSealUid(innerTarget),
+            cell_uid: ensureSealUid(cell),
+            row_label: promoRowLabelsByIndex[rIdx] || "Promo",
+            col_id: colId,
+            col_title: colTitle,
+            bbox: bboxOf(innerTarget),
+          };
+        }
+      }
+    }
+
+    // 2. Fallback: visual row bucket alignment
+    const visualRows = getVisualGridRows(cardEl);
     for (const rowCells of visualRows) {
       if (rowCells.length === 0) continue;
       const rowHeaderLabel = cleanText(rowCells[0]).toLowerCase().trim();
-      if (rowHeaderLabel === "promo" || rowHeaderLabel.startsWith("promo")) {
+      if (
+        rowHeaderLabel === "promo" ||
+        rowHeaderLabel === "promos" ||
+        rowHeaderLabel.startsWith("promo")
+      ) {
         hasPromoRow = true;
         for (let cIdx = 1; cIdx < rowCells.length; cIdx++) {
           const cell = rowCells[cIdx];
           const colId = cell.getAttribute("col-id") || `col_${cIdx}`;
           const colTitle = colIdToTitle[colId] || colId;
           const flagIcon = cell.querySelector(
-            "svg, img, i[class*='zeb-'], span[class*='zeb-'], [class*='promo'], [class*='flag'], .pointer"
+            "i[class*='zeb-'], span[class*='zeb-'], svg, img, [class*='promo'], [class*='flag'], span.pointer, i.pointer, a"
           );
           if (flagIcon && isVisible(flagIcon)) {
             return {
               found: true,
               has_promo_row: true,
               uid: ensureSealUid(flagIcon),
+              cell_uid: ensureSealUid(cell),
               row_label: cleanText(rowCells[0]),
               col_id: colId,
               col_title: colTitle,
@@ -5316,6 +5505,7 @@ window.__DALayer3Engine = (function () {
               found: true,
               has_promo_row: true,
               uid: ensureSealUid(cell),
+              cell_uid: ensureSealUid(cell),
               row_label: cleanText(rowCells[0]),
               col_id: colId,
               col_title: colTitle,
@@ -6320,7 +6510,7 @@ window.__DALayer3Engine = (function () {
       regions.TOP_BAR.push(desc);
     });
 
-    // 2. COLUMN_HEADERS
+    // 2. COLUMN_HEADERS — Strict check so hidden `.ag-hidden` filter placeholders on date columns are NEVER registered!
     const headerCells = Array.from(
       cardEl.querySelectorAll(".ag-header-cell")
     ).filter(isVisible);
@@ -6353,9 +6543,21 @@ window.__DALayer3Engine = (function () {
       claimCenter(labelDesc.bbox);
       regions.COLUMN_HEADERS.push(labelDesc);
 
-      const filterIcon = hCell.querySelector(
-        ".ag-header-icon.ag-header-cell-filter-button, [ref='eFilterButton'], .filter-icon, span[class*='filter']"
-      );
+      // Only register a filter funnel if the filter button is genuinely enabled (not `.ag-hidden` or `display:none` on wrapper)
+      const filterCandidates = Array.from(
+        hCell.querySelectorAll(
+          ".ag-header-icon.ag-header-cell-filter-button, [ref='eFilterButton'], .filter-icon, span[class*='zeb-filter']"
+        )
+      ).filter((fEl) => {
+        if (fEl.classList.contains("ag-hidden") || fEl.closest(".ag-hidden")) {
+          return false;
+        }
+        const st = window.getComputedStyle(fEl);
+        if (st.display === "none") return false;
+        return true;
+      });
+
+      const filterIcon = filterCandidates[0] || null;
       if (filterIcon) {
         const fUid = ensureSealUid(filterIcon);
         const fBbox = bboxOf(filterIcon);
@@ -6399,8 +6601,8 @@ window.__DALayer3Engine = (function () {
       }
     });
 
-    // 3. DATA_ROWS
-    const archetypeInfo = classifyGridArchetypeAndAnchor(cardUid);
+    // 3. DATA_ROWS (Pass `false` so `classifyGridArchetypeAndAnchor` does not reset horizontal scroll)
+    const archetypeInfo = classifyGridArchetypeAndAnchor(cardUid, false);
     const visualRows = getVisualGridRows(cardEl);
 
     if (visualRows.length > 0) {
@@ -6497,7 +6699,7 @@ window.__DALayer3Engine = (function () {
       });
     }
 
-    // 4. BOTTOM_BAR (Universal across UI 1 `.ag-paging-panel` and UI 2 `Showing X out of Y | Rows per page` footers)
+    // 4. BOTTOM_BAR
     const footerContainers = Array.from(
       cardEl.querySelectorAll(
         ".ag-paging-panel, .pagination-container, esp-pagination, ngb-pagination, .card-footer, .grid-footer, .footer-container, .pagination-pager, .pagination, [class*='pagination'], [class*='paging']"
@@ -6551,7 +6753,6 @@ window.__DALayer3Engine = (function () {
       ).filter(isVisible);
 
       fTargets.forEach((el) => {
-        // Prefer inner clickable `a` or `button` inside `li.page-item` if present
         if (
           el.tagName.toLowerCase() === "li" &&
           el.querySelector("a, button")
@@ -6574,7 +6775,6 @@ window.__DALayer3Engine = (function () {
       });
     });
 
-    // Sort BOTTOM_BAR controls left-to-right so page numbers & arrows are ordered deterministically
     regions.BOTTOM_BAR.sort((a, b) => a.bbox.x - b.bbox.x);
 
     // 5. UNCLAIMED_NOVEL_CONTROLS
@@ -6987,6 +7187,7 @@ window.__DALayer3Engine = (function () {
     classifyGridArchetypeAndAnchor: classifyGridArchetypeAndAnchor,
     findPromoFlagTargetInCard: findPromoFlagTargetInCard,
     scrollGridHorizontally: scrollGridHorizontally,
+    scrollAllWorkspaceContainersToBottom: scrollAllWorkspaceContainersToBottom,
     inspectOpenContextMenu: inspectOpenContextMenu,
     inspectWorkspaceTabsAndGlobalFilter: inspectWorkspaceTabsAndGlobalFilter,
     inspectResidualOpenStates: inspectResidualOpenStates,
@@ -6997,3 +7198,5 @@ window.__DALayer3Engine = (function () {
     resolveLiveElementCenter: resolveLiveElementCenter,
   };
 })();
+
+

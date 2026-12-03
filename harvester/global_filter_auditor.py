@@ -1106,23 +1106,23 @@
 
 
 
+# FILE: harvester/global_filter_auditor.py
 """
-SEAL v2 — harvester/global_filter_auditor.py (v8.0)
+SEAL v2 — harvester/global_filter_auditor.py (v8.1)
 ================================================================================
 Exhaustive, Non-Destructive Global Filter Sidebar (`<esp-simple-side-filter-panel-v1>`)
 and Active Context Pill Bar (`<aeap-simple-active-toolbar>`) Auditor + Agent 2 Supervisor.
 
-Key Capabilities:
+Key Capabilities & v8.1 Upgrades:
+  - Unbounded `wait_for_quiescence`: Never cuts off slow backend operations at 5s/10s;
+    waits until all loaders/spinners in the DOM have genuinely completed.
+  - Dimension Transition Hygiene (`reset_and_apply_global_filters_in_sidebar`):
+    Always clicks `Reset` and `Apply Filters` (or `Reapply Filters`) and waits for
+    quiescence before moving to the next Dimension Tab (and after Stage 6 LAW_08).
   - Enforces Closed-Loop State Verification for every Level-1 Accordion,
     Level-2 Sub-Accordion, and Custom Checkbox (`Select All`, Options, `Aggregate Values`).
   - Builds a `canonical_control_registry` mapping immutable `control_id` keys
     to their verified scoped locator bundles, bounding boxes, and `dom_containment_ancestors`.
-  - Records `already_verified_mechanics` so downstream behavioral agents never
-    waste steps re-testing basic accordion expansion or dropdown opening.
-  - Captures the `causal_birth_trace` for any persistent controls that mount
-    after committing a filter (e.g., `View Filter Summary`, `Reapply Filters`,
-    or unaggregated pill chevrons).
-  - Includes `run_agent2_global_filter_supervisor` (Agent 2: Known-Feature Supervisor).
 ================================================================================
 """
 
@@ -1157,18 +1157,62 @@ def _make_control_id(section: str, role: str, label: str, parents: Optional[List
     return cleaned[:80]
 
 
-async def wait_for_quiescence(page: Page, max_wait_sec: float = 5.0) -> None:
+async def wait_for_quiescence(page: Page, settle_sec: float = 0.35) -> None:
+    """
+    Waits WITHOUT an arbitrary max_wait_sec timeout while the application is busy.
+    Polls `window.__DARulesEngine.isLoaderVisible()` and common spinner/overlay
+    selectors until the application is quiet for 3 consecutive checks.
+    """
     await asyncio.sleep(0.25)
-    t0 = time.time()
-    while (time.time() - t0) < max_wait_sec:
+    quiet_streak = 0
+    while True:
         try:
-            busy = await page.evaluate("window.__DARulesEngine.isLoaderVisible()")
-            if not busy:
-                break
+            busy = await page.evaluate(
+                """() => {
+                    if (window.__DARulesEngine && typeof window.__DARulesEngine.isLoaderVisible === 'function') {
+                        if (window.__DARulesEngine.isLoaderVisible()) return true;
+                    }
+                    const selectors = [
+                        '.ag-overlay-loading-center',
+                        '.ag-overlay-loading-wrapper:not(.ag-hidden)',
+                        'esp-loader',
+                        '.spinner',
+                        '.loading-indicator',
+                        '.ngx-spinner-overlay',
+                        '[class*="loader-overlay"]',
+                        '[class*="loading-spinner"]'
+                    ];
+                    for (const sel of selectors) {
+                        const els = document.querySelectorAll(sel);
+                        for (const el of els) {
+                            const st = window.getComputedStyle(el);
+                            const r = el.getBoundingClientRect();
+                            if (
+                                st.display !== 'none' &&
+                                st.visibility !== 'hidden' &&
+                                parseFloat(st.opacity || '1') > 0.05 &&
+                                r.width > 4 &&
+                                r.height > 4
+                            ) {
+                                return true;
+                            }
+                        }
+                    }
+                    return false;
+                }"""
+            )
         except Exception:
-            break
-        await asyncio.sleep(0.20)
-    await asyncio.sleep(0.20)
+            busy = False
+
+        if not busy:
+            quiet_streak += 1
+            if quiet_streak >= 3:
+                break
+        else:
+            quiet_streak = 0
+        await asyncio.sleep(0.25)
+
+    await asyncio.sleep(settle_sec)
 
 
 async def click_by_uid(page: Page, uid: Optional[str]) -> bool:
@@ -1193,6 +1237,70 @@ async def click_by_uid(page: Page, uid: Optional[str]) -> bool:
         return False
 
 
+async def reset_and_apply_global_filters_in_sidebar(
+    page: Page,
+    reason: str = "",
+) -> Dict[str, Any]:
+    """
+    Ensures Global Filters are cleanly reset AND applied before switching dimensions
+    or concluding a test stage:
+      1. Collapses any open Level-2 sub-accordions.
+      2. Re-extracts the footer controls (`Reset` and `Apply Filters`) live.
+      3. Clicks `Reset` (if present and not disabled) and waits for full quiescence.
+      4. Re-extracts `Apply Filters` (and checks the top pill bar for `Reapply Filters`).
+      5. Clicks `Apply Filters` (if enabled) or `Reapply Filters` (if mounted) and waits
+         for full application quiescence so the reset state is committed to the backend.
+    """
+    await page.evaluate("window.__DARulesEngine.collapseAllOpenSubAccordionsInSidebar()")
+    await asyncio.sleep(0.20)
+
+    shell_now = await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}
+    footer_now = shell_now.get("footer_controls") or {}
+    reset_btn = footer_now.get("reset_button")
+
+    reset_clicked = False
+    apply_clicked = False
+
+    if reset_btn and reset_btn.get("uid") and not reset_btn.get("disabled"):
+        reset_clicked = await click_by_uid(page, reset_btn["uid"])
+        await wait_for_quiescence(page, settle_sec=0.50)
+
+    # Re-query footer after clicking Reset in case Apply Filters became enabled
+    shell_after_reset = await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}
+    footer_after = shell_after_reset.get("footer_controls") or {}
+    apply_btn = footer_after.get("apply_filters_button")
+
+    if apply_btn and apply_btn.get("uid") and not apply_btn.get("disabled"):
+        apply_clicked = await click_by_uid(page, apply_btn["uid"])
+        await wait_for_quiescence(page, settle_sec=0.65)
+    else:
+        # Check if `Reapply Filters` link is mounted in the Active Context Pill Bar
+        pill_bar = await page.evaluate("window.__DARulesEngine.inspectActiveContextPillBar()") or {}
+        reapply_act = next(
+            (
+                a
+                for a in (pill_bar.get("toolbar_actions") or [])
+                if "reapply" in str(a.get("label") or "").lower()
+            ),
+            None,
+        )
+        if reapply_act and reapply_act.get("uid"):
+            apply_clicked = await click_by_uid(page, reapply_act["uid"])
+            await wait_for_quiescence(page, settle_sec=0.65)
+
+    if reset_clicked or apply_clicked:
+        print(
+            f"   🔄 [Global Filter Reset & Apply ({reason})]: "
+            f"ResetClicked={reset_clicked} | ApplyClicked={apply_clicked}"
+        )
+
+    return {
+        "reason": reason,
+        "reset_clicked": reset_clicked,
+        "apply_clicked": apply_clicked,
+    }
+
+
 async def set_level1_accordion_expanded_verified(page: Page, l1_label: str, want_expanded: bool) -> Dict[str, Any]:
     """
     Closed-Loop Level-1 Accordion State Setter:
@@ -1210,7 +1318,7 @@ async def set_level1_accordion_expanded_verified(page: Page, l1_label: str, want
         if not target_uid:
             continue
         await click_by_uid(page, target_uid)
-        await wait_for_quiescence(page, 2.5)
+        await wait_for_quiescence(page)
         after = await page.evaluate(f"window.__DARulesEngine.inspectLevel1AccordionLive({json.dumps(l1_label)})") or {}
         if bool(after.get("is_expanded")) == want_expanded:
             return after
@@ -1227,8 +1335,8 @@ async def set_sub_accordion_expanded_verified(
     """
     Closed-Loop Level-2 Sub-Accordion State Setter:
     Re-queries `<esp-filter-sub-accordion-v1>` live by `sub_label`, clicks the
-    exact open/close target if `is_expanded !== want_expanded`, polls up to 2.5s
-    for lazy-loaded options to mount, and verifies `is_expanded === want_expanded`.
+    exact open/close target if `is_expanded !== want_expanded`, waits for any
+    lazy-loaded options loader to finish, and verifies `is_expanded === want_expanded`.
     """
     state = await page.evaluate(
         f"window.__DARulesEngine.inspectSubAccordionLive({json.dumps(parent_label)}, {json.dumps(sub_label)})"
@@ -1246,14 +1354,7 @@ async def set_sub_accordion_expanded_verified(
         if not cand_uid:
             continue
         await click_by_uid(page, cand_uid)
-        for _ in range(8):
-            await asyncio.sleep(0.28)
-            busy = await page.evaluate("window.__DARulesEngine.isLoaderVisible()")
-            after = await page.evaluate(
-                f"window.__DARulesEngine.inspectSubAccordionLive({json.dumps(parent_label)}, {json.dumps(sub_label)})"
-            ) or {}
-            if not busy and bool(after.get("is_expanded")) == want_expanded:
-                return after
+        await wait_for_quiescence(page, settle_sec=0.30)
         after_final = await page.evaluate(
             f"window.__DARulesEngine.inspectSubAccordionLive({json.dumps(parent_label)}, {json.dumps(sub_label)})"
         ) or {}
@@ -1348,7 +1449,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
     }
 
     print("\n" + "═" * 94)
-    print("🔬 STARTING INCREMENT 2: EXHAUSTIVE GLOBAL FILTER SIDEBAR & ACTIVE PILL BAR AUDIT (v8.0)")
+    print("🔬 STARTING INCREMENT 2: EXHAUSTIVE GLOBAL FILTER SIDEBAR & ACTIVE PILL BAR AUDIT (v8.1)")
     print("═" * 94)
 
     # -------------------------------------------------------------------------
@@ -1366,7 +1467,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
         shot_before = shots_dir / "gf_01_sidebar_closed_before.jpg"
         await page.screenshot(path=str(shot_before), type="jpeg", quality=85)
         await click_by_uid(page, init_state["toggle_icon_uid"])
-        await wait_for_quiescence(page, 3.0)
+        await wait_for_quiescence(page)
         after_open = await page.evaluate("window.__DARulesEngine.inspectGlobalFilterSidebarState()") or {}
         report["toggle_reachability_verified"] = bool(after_open.get("is_open"))
         report["causal_reachability_chain"] = [
@@ -1439,7 +1540,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
         before_dom = await page.evaluate("window.__DARulesEngine.snapshotVisibleDomState()")
         ok = await click_by_uid(page, ctrl["uid"])
         if ok:
-            await wait_for_quiescence(page, 3.0)
+            await wait_for_quiescence(page)
             diff = await page.evaluate(f"window.__DARulesEngine.diffFloatingOverlayOrModal({json.dumps(before_dom)})") or {"detected": False}
             if diff.get("detected"):
                 await page.evaluate(
@@ -1458,7 +1559,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
             closed = await page.evaluate("window.__DARulesEngine.closeOpenModalOrDropdown()")
             if not closed:
                 await page.keyboard.press("Escape")
-            await wait_for_quiescence(page, 2.0)
+            await wait_for_quiescence(page)
 
     # -------------------------------------------------------------------------
     # STAGE 3: Search & Scope Controls (`Search In`, Search Input, Match List, Retain Selection)
@@ -1552,9 +1653,27 @@ async def run_exhaustive_global_filter_and_pill_audit(
             locators=d_tab.get("locators"),
             already_verified_mechanics=["ACTIVATE_TAB"],
         )
-        if d_idx > 1 or not d_tab.get("is_selected"):
+
+        # Always Reset & Apply Filters before moving to another Dimension Tab!
+        if d_idx > 1:
+            await reset_and_apply_global_filters_in_sidebar(
+                page, reason=f"Before switching to Dimension '{d_label}'"
+            )
+            # Re-fetch dimension tab UID live in case Reset/Apply re-rendered the tab strip
+            live_shell_for_tab = await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}
+            live_dim_tab = next(
+                (
+                    dt
+                    for dt in (live_shell_for_tab.get("dimension_tabs") or [])
+                    if dt.get("label") == d_label
+                ),
+                d_tab,
+            )
+            await click_by_uid(page, live_dim_tab["uid"])
+            await wait_for_quiescence(page)
+        elif not d_tab.get("is_selected"):
             await click_by_uid(page, d_tab["uid"])
-            await wait_for_quiescence(page, 2.5)
+            await wait_for_quiescence(page)
 
         fresh_shell = await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}
         l1_accordions = fresh_shell.get("level_1_accordions") or []
@@ -1671,8 +1790,20 @@ async def run_exhaustive_global_filter_and_pill_audit(
         report["dimension_waterfalls"][d_label] = dim_waterfall_tree
 
     if len(dim_tabs) > 1:
-        await click_by_uid(page, dim_tabs[0]["uid"])
-        await wait_for_quiescence(page, 2.0)
+        await reset_and_apply_global_filters_in_sidebar(
+            page, reason=f"Before returning to first Dimension '{dim_tabs[0]['label']}'"
+        )
+        live_shell_return = await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}
+        first_dt = next(
+            (
+                dt
+                for dt in (live_shell_return.get("dimension_tabs") or [])
+                if dt.get("label") == dim_tabs[0]["label"]
+            ),
+            dim_tabs[0],
+        )
+        await click_by_uid(page, first_dt["uid"])
+        await wait_for_quiescence(page)
 
     # -------------------------------------------------------------------------
     # STAGE 5: Footer Controls & Split-Apply Caret Cross-Tab Menu
@@ -1852,7 +1983,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
             if apply_btn and apply_btn.get("uid"):
                 before_commit_snap = await page.evaluate("window.__DARulesEngine.snapshotFullPageInteractiveState()")
                 await click_by_uid(page, apply_btn["uid"])
-                await wait_for_quiescence(page, 6.0)
+                await wait_for_quiescence(page, settle_sec=0.65)
                 commit_diff = await page.evaluate(
                     f"window.__DARulesEngine.diffFullPageInteractiveState({json.dumps(before_commit_snap)})"
                 ) or {}
@@ -1941,7 +2072,7 @@ async def run_exhaustive_global_filter_and_pill_audit(
                         "causal_birth_trace": birth_spine,
                     })
                     await click_by_uid(page, stepping_pill["right_chevron_uid"])
-                    await wait_for_quiescence(page, 5.0)
+                    await wait_for_quiescence(page, settle_sec=0.65)
                     pill_stepped = await page.evaluate("window.__DARulesEngine.inspectActiveContextPillBar()") or {}
                     stepped_text_after_chevron = [p["text"] for p in pill_stepped.get("pills", [])]
 
@@ -1962,12 +2093,9 @@ async def run_exhaustive_global_filter_and_pill_audit(
                     f"Mounted Toolbar Links: {[a['label'] for a in toolbar_actions_after]}"
                 )
 
-                fresh_footer_reset = (await page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()") or {}).get("footer_controls") or {}
-                reset_btn = fresh_footer_reset.get("reset_button")
-                if reset_btn and reset_btn.get("uid"):
-                    await click_by_uid(page, reset_btn["uid"])
-                    await wait_for_quiescence(page, 5.0)
-                    print("   🔄 Restored Global Filter & Active Context Pills to baseline via `Reset`.")
+                await reset_and_apply_global_filters_in_sidebar(
+                    page, reason="Restore Global Filter & Active Context Pills after Stage 6 LAW_08"
+                )
 
         await set_sub_accordion_expanded_verified(page, l1_first_label, l2_first_label, want_expanded=False)
 
