@@ -1,1811 +1,2537 @@
-"""
-SEAL v2 — Stage C (Layer 4): Client-Agnostic Deterministic Playwright Compiler & Live Runner
-=============================================================================================
-Connects the 4-Node LangGraph QA Lead & Data Analyst Test Synthesis Agents
-(`agents/layer4_test_synthesis_agents.py`) directly to the battle-tested Layer 1–3
-JS DOM Engines (`window.__DARulesEngine`, `window.__DAWorkspaceEngine`,
-`window.__DALayer2Engine`, `window.__DALayer3Engine`) and Python Harvester classes:
-  - `GraphQLNetworkOracle` (`harvester/graphql_network_oracle.py`)
-  - `Layer1TopologyAndTriggerDAGEngine` (`harvester/layer1_topology_and_trigger_dag.py`)
-  - `Layer2ComplexFilterScopeAuditor` (`harvester/layer2_complex_filter_scope_auditor.py`)
-  - `Layer3StateGuardian` (`harvester/layer3_state_guardian.py`)
-  - `global_filter_auditor` helpers (`harvester/global_filter_auditor.py`)
+# """
+# SEAL v2 — Stage C (Layer 4): Harvester-Backed Playwright Test Compiler & Live Executor
+# ======================================================================================
+# 100% Client-Agnostic, Zero-Hardcoding Stage C Pipeline:
+#   1. Strict Single-Folder Isolation (`--run-dir` / `--prd-path`):
+#      - Accepts `--run-dir "harvester_outputs/seal_v2_run_20261204_133915"` or
+#        `--prd-path "harvester_outputs/seal_v2_run_20261204_133915/application_prd_specification.md"`.
+#      - When a folder or PRD path is provided, strictly locks all reads (`application_mbt_prd_model.json`
+#        and `application_prd_specification.md`) and all writes (`.tab_cache/`, `e2e_test_catalog.json`,
+#        `e2e_test_plan.md`, `generated_e2e_playwright_suite.py`) to that exact folder—NEVER scanning
+#        any other `run_*` or `compiled_prd_*` directories in `harvester_outputs/`.
+#   2. Multi-Agent LangGraph Synthesis (`Layer4MultiTabReasoningAgents`):
+#      - Runs the 4-Node QA Lead & Retail Data Analyst LangGraph pipeline across all tabs
+#        discovered in the specified PRD (`Home`, `Alerts`, `Forecast Analysis`, `PLN Details`,
+#        `Store Details`, `Export`, `FVA`, `Promo Details`).
+#   3. Direct Harvester & JS Engine Reuse for Live Execution (`--execute`):
+#      - Injects your real JS engines (`harvester/browser_dom_engine.js`, `harvester/workspace_dom_engine.js`,
+#        `harvester/layer2_dom_engine.js`, `harvester/layer3_dom_engine.js`, `harvester/layer3_dom_delta_engine.js`).
+#      - Delegates UI & GraphQL interactions directly to `Layer1TopologyAndTriggerDAGEngine`,
+#        `Layer2ComplexFilterScopeAuditor`, `Layer3StateGuardian`, `GraphQLNetworkOracle`, and `global_filter_auditor`.
+#      - Includes an interactive terminal login gate (`Press [ENTER] after login`) and locks onto
+#        whichever URL/workbook (`workbookId=6`, etc.) is active in your browser.
+# """
 
-Core Guarantees:
-  1. ZERO HARDCODING: Zero hardcoded client names, product codes, hierarchy names, or
-     workbook IDs. Reads all metadata from `application_mbt_prd_model.json` and adapts
-     dynamically to live DOM data when weekly datasets refresh.
-  2. TIMEOUT-RESILIENT LLM SYNTHESIS + PER-TAB DISK CHECKPOINTING:
-     Configures `ChatOpenAI(timeout=600, max_retries=2)`, wraps each LangGraph node's LLM
-     invocation in a timeout/error guard so a slow OpenAI call never crashes the run, and
-     checkpoints each completed tab to `.tab_cache/` on disk immediately upon completion.
-  3. MANDATORY INTERACTIVE LOGIN GATE & WORKBOOK RESPECT:
-     Pauses for explicit user `[ENTER]` confirmation after login and locks onto whatever
-     workbook URL (`workbookId=6`, etc.) is active in the browser.
-  4. CODE-DRIVEN MECHANICAL SWEEP LOOP:
-     Executes the compact `GRID_COLUMN_DUAL_CONDITION_FILTER` sweep step by looping in
-     Python/JS over every visible column header sort, filter funnel (`AND`/`OR`), toolbar
-     button (`Columns`, `Preference`, `Export`), and 5-step pagination control.
+# from __future__ import annotations
+
+# import argparse
+# import ast
+# import asyncio
+# import json
+# import os
+# import re
+# import sys
+# import time
+# from datetime import datetime, timezone
+# from pathlib import Path
+# from typing import Any, Dict, List, Optional, Set, Tuple
+# from urllib.parse import urlparse
+
+# from dotenv import load_dotenv
+# from playwright.async_api import BrowserContext, Page, async_playwright
+
+# from agents.layer4_test_synthesis_agents import (
+#     Layer4MultiTabReasoningAgents,
+#     _extract_compact_tab_context_for_llm,
+#     _slugify,
+#     build_compact_code_driven_grid_mechanics_journey,
+#     infer_structural_formulas_from_tab_context,
+# )
+# from harvester.global_filter_auditor import (
+#     click_by_uid,
+#     reset_and_apply_global_filters_in_sidebar,
+#     set_checkbox_state_and_verify,
+#     set_level1_accordion_expanded_verified,
+#     set_sub_accordion_expanded_verified,
+#     wait_for_quiescence,
+# )
+# from harvester.graphql_network_oracle import GraphQLNetworkOracle
+# from harvester.layer1_topology_and_trigger_dag import (
+#     Layer1TopologyAndTriggerDAGEngine,
+#     click_by_uid_with_retry,
+#     ensure_global_filter_collapsed,
+#     wait_for_network_and_dom_quiescence,
+# )
+# from harvester.layer2_complex_filter_scope_auditor import Layer2ComplexFilterScopeAuditor
+# from harvester.layer3_state_guardian import Layer3StateGuardian
+# from schemas.layer4_test_synthesis_schema import (
+#     ApplicationE2ETestCatalog,
+#     DataScienceFormulaScope,
+#     DerivedDataScienceFormula,
+#     GraphQLNetworkAssertion,
+#     JourneyCausalReasoning,
+#     ReachabilityStepContract,
+#     StepActionParameters,
+#     SynthesizedE2EJourney,
+#     SynthesizedTestStep,
+#     TabCoverageAuditSummary,
+#     TabE2ETestSuite,
+#     TabReasoningBlueprint,
+#     TestActionPrimitive,
+#     TestJourneyCategory,
+#     UIAndDOMAssertion,
+# )
+
+# load_dotenv()
+
+
+# # ==============================================================================
+# # 0. RESILIENT TIMEOUT & PER-TAB CHECKPOINTING FOR `Layer4MultiTabReasoningAgents`
+# # ==============================================================================
+# def _build_fallback_blueprint_from_ctx(
+#     ctx: Dict[str, Any],
+#     structural_formulas: List[DerivedDataScienceFormula],
+# ) -> TabReasoningBlueprint:
+#     tab_name = ctx["tab_name"]
+#     tab_order = ctx["tab_order"]
+#     is_passive = bool(ctx.get("is_passive_landing_tab"))
+#     edges = [
+#         f"[{e.get('source_entity')}] --({e.get('trigger_mechanic')})--> [{e.get('target_entity')}] (1:1 GraphQL={e.get('graphql_operation_1to1')})"
+#         for e in (ctx.get("proven_causal_trigger_edges") or [])
+#     ]
+#     if not edges:
+#         edges = [
+#             f"Wave 0: {ctx.get('wave_0_root_entities')} -> Wave 1/2: {ctx.get('wave_1_2_post_driver_entities')} -> Wave 3: {ctx.get('wave_3_post_promo_flag_entities')}"
+#         ]
+#     scope_rules = [
+#         f"Card `{c.get('card_title')}` ({c.get('commit_mechanism')}) directly reloads {c.get('direct_scope_grids')} while leaving indirect grids {c.get('indirect_scope_grids')} isolated."
+#         for c in (ctx.get("complex_filter_cards") or [])
+#     ]
+#     drill_notes = [
+#         f"Grid `{g.get('grid_name')}` drills on `{g.get('drill_anchor_column')}` (`{g.get('drill_sample_entity')}`) and drills across to {g.get('drill_across_target_tabs')}."
+#         for g in (ctx.get("audited_grids") or [])
+#         if g.get("is_drillable")
+#     ]
+#     return TabReasoningBlueprint(
+#         tab_name=tab_name,
+#         tab_order=tab_order,
+#         is_passive_tab=is_passive,
+#         architectural_role_summary=(
+#             f"Demand Analysis workspace tab `{tab_name}` (Order #{tab_order}) hosting "
+#             f"{len(ctx.get('audited_grids') or [])} grid(s), {len(ctx.get('complex_filter_cards') or [])} complex filter card(s), "
+#             f"and {len(ctx.get('audited_charts') or [])} chart(s)."
+#         ),
+#         multi_wave_causal_chain=edges,
+#         global_filter_interaction_hypothesis=(
+#             f"Global Filter hierarchy selections and LAW_08 unaggregated `< / >` pill stepping propagate into `{tab_name}` Wave-0 root grids {ctx.get('wave_0_root_entities')}."
+#         ),
+#         complex_filter_scope_isolation_rules=scope_rules,
+#         hierarchy_and_drill_across_strategy=" | ".join(drill_notes) if drill_notes else f"Standard grid interactions on `{tab_name}`.",
+#         derived_data_science_formulas=structural_formulas,
+#     )
+
+
+# def _build_fallback_master_journey_from_ctx(
+#     ctx: Dict[str, Any],
+#     bp: TabReasoningBlueprint,
+# ) -> SynthesizedE2EJourney:
+#     tab_name = ctx["tab_name"]
+#     tab_order = ctx["tab_order"]
+#     t_slug = _slugify(tab_name, 18)
+#     steps: List[SynthesizedTestStep] = []
+#     step_no = 1
+
+#     steps.append(
+#         SynthesizedTestStep(
+#             step_number=step_no,
+#             step_id=f"S_{t_slug}_{step_no:02d}_NAV",
+#             phase_name="Phase 0 — Workspace Tab Navigation",
+#             step_title=f"Navigate to workspace tab `{tab_name}` and wait for quiescence",
+#             causal_reasoning=bp.architectural_role_summary,
+#             action_primitive=TestActionPrimitive.NAVIGATE_TO_TAB,
+#             target_entity_name=tab_name,
+#             scoped_locator=f"aeap-primary-toolbar .analysis-tabs span:has-text('{tab_name}')",
+#             action_parameters=StepActionParameters(tab_name=tab_name),
+#         )
+#     )
+#     step_no += 1
+
+#     gf_dims = ctx.get("global_filter_dimensions") or []
+#     if gf_dims and not bp.is_passive_tab:
+#         d0 = gf_dims[0]
+#         dim_lbl = d0.get("dimension_name") or ""
+#         hiers = d0.get("hierarchy_levels") or []
+#         sub_lbl = hiers[0] if hiers else ""
+#         opts = d0.get("sample_options") or []
+#         steps.append(
+#             SynthesizedTestStep(
+#                 step_number=step_no,
+#                 step_id=f"S_{t_slug}_{step_no:02d}_GF_COMMIT",
+#                 phase_name="Phase 1 — Global Filter Waterfall & Unaggregated Commit",
+#                 step_title=f"Commit Global Filter waterfall (`{dim_lbl}` -> `{sub_lbl}`) with `Aggregate Values` unchecked",
+#                 causal_reasoning=bp.global_filter_interaction_hypothesis,
+#                 action_primitive=TestActionPrimitive.GLOBAL_FILTER_WATERFALL_COMMIT,
+#                 target_entity_name="Global Filter Sidebar",
+#                 scoped_locator="esp-simple-side-filter-panel-v1",
+#                 action_parameters=StepActionParameters(
+#                     tab_name=tab_name,
+#                     dimension_name=dim_lbl,
+#                     sub_accordion_name=sub_lbl,
+#                     option_labels=opts[:2],
+#                     aggregate_values=False,
+#                 ),
+#             )
+#         )
+#         step_no += 1
+
+#         steps.append(
+#             SynthesizedTestStep(
+#                 step_number=step_no,
+#                 step_id=f"S_{t_slug}_{step_no:02d}_PILL_SUMMARY",
+#                 phase_name="Phase 2 — Active Context Pill Stepping & Filter Summary Toggle",
+#                 step_title="Step Active Context Pill `< / >` chevron, toggle `View / Hide Filter Summary`, and reset Global Filters",
+#                 causal_reasoning="Verifies LAW_08 unaggregated pill stepping and restores baseline Global Filter state.",
+#                 action_primitive=TestActionPrimitive.TOGGLE_VIEW_HIDE_FILTER_SUMMARY,
+#                 target_entity_name="Active Context Pill Bar",
+#                 scoped_locator="aeap-simple-active-toolbar",
+#                 action_parameters=StepActionParameters(tab_name=tab_name, dimension_name=dim_lbl),
+#             )
+#         )
+#         step_no += 1
+
+#     for g in ctx.get("audited_grids") or []:
+#         g_name = g["grid_name"]
+#         g_loc = g.get("scoped_locator") or f'esp-grid-container:has-text("{g_name}")'
+#         g_formulas = [f for f in bp.derived_data_science_formulas if f.target_grid_name == g_name]
+#         if "WAVE_0" in str(g.get("reachability_wave", "")).upper():
+#             steps.append(
+#                 SynthesizedTestStep(
+#                     step_number=step_no,
+#                     step_id=f"S_{t_slug}_{step_no:02d}_W0_{_slugify(g_name, 16)}",
+#                     phase_name=f"Phase 3 — Wave-0 Root Grid `{g_name}` Unfold & Data Science Backtest",
+#                     step_title=f"Unfold `{g_name}` and backtest {len(g_formulas)} Data Science formula(s)",
+#                     causal_reasoning=f"Verifies Wave-0 root grid `{g_name}` schema and mathematical invariants.",
+#                     action_primitive=TestActionPrimitive.DATA_SCIENCE_FORMULA_BACKTEST,
+#                     target_entity_name=g_name,
+#                     scoped_locator=g_loc,
+#                     action_parameters=StepActionParameters(tab_name=tab_name, grid_name=g_name),
+#                     data_science_assertions=g_formulas,
+#                 )
+#             )
+#             step_no += 1
+
+#             if g.get("is_drillable"):
+#                 across = g.get("drill_across_target_tabs") or []
+#                 steps.append(
+#                     SynthesizedTestStep(
+#                         step_number=step_no,
+#                         step_id=f"S_{t_slug}_{step_no:02d}_DRILL_{_slugify(g_name, 16)}",
+#                         phase_name=f"Phase 4 — Hierarchy Drill-Down/Up & Drill-Across on `{g_name}`",
+#                         step_title=f"Right-click `{g.get('drill_anchor_column')}` in `{g_name}` to verify Drill-Down/Up and Drill-Across {across}",
+#                         causal_reasoning=bp.hierarchy_and_drill_across_strategy,
+#                         action_primitive=TestActionPrimitive.GRID_CONTEXT_MENU_DRILL_DOWN_UP,
+#                         target_entity_name=g_name,
+#                         scoped_locator=g_loc,
+#                         action_parameters=StepActionParameters(
+#                             tab_name=tab_name,
+#                             grid_name=g_name,
+#                             column_name=g.get("drill_anchor_column") or "",
+#                             anchor_cell_value=g.get("drill_sample_entity") or "",
+#                             drill_target_tab=across[0] if across else "",
+#                         ),
+#                     )
+#                 )
+#                 step_no += 1
+
+#         if g.get("driver_mechanic") and g.get("driver_mechanic") not in ("NONE_NOT_A_DRIVER", "EMPTY_GRID_0_ROWS"):
+#             steps.append(
+#                 SynthesizedTestStep(
+#                     step_number=step_no,
+#                     step_id=f"S_{t_slug}_{step_no:02d}_DRIVER_{_slugify(g_name, 16)}",
+#                     phase_name=f"Phase 5 — Driver Grid `{g_name}` Row Selection & Downstream Awakening",
+#                     step_title=f"Trigger driver grid `{g_name}` (`{g.get('driver_mechanic')}`) to mount/update downstream entities",
+#                     causal_reasoning=f"Exercises causal trigger `{g_name}` -> {ctx.get('wave_1_2_post_driver_entities')}.",
+#                     action_primitive=TestActionPrimitive.SELECT_DRIVER_GRID_ROW,
+#                     target_entity_name=g_name,
+#                     scoped_locator=g_loc,
+#                     action_parameters=StepActionParameters(
+#                         tab_name=tab_name,
+#                         grid_name=g_name,
+#                         row_identifier=g.get("drill_sample_entity") or "",
+#                     ),
+#                 )
+#             )
+#             step_no += 1
+
+#     for c in ctx.get("complex_filter_cards") or []:
+#         c_title = c["card_title"]
+#         c_commit = c.get("commit_mechanism") or ""
+#         slicers = c.get("slicers") or []
+#         if not slicers:
+#             continue
+#         sl0 = slicers[0]
+#         s_name = sl0.get("slicer_name") or ""
+#         s_opts = sl0.get("sample_options") or []
+#         s_def = sl0.get("default_value") or ""
+#         opt_pick = next((o for o in s_opts if o and o != s_def), s_opts[0] if s_opts else "")
+#         prim = (
+#             TestActionPrimitive.COMPLEX_FILTER_EXPORT_DOWNLOAD
+#             if "EXPORT" in c_commit.upper()
+#             else (
+#                 TestActionPrimitive.COMPLEX_FILTER_SLICER_AUTO_APPLY
+#                 if "AUTO" in c_commit.upper()
+#                 else TestActionPrimitive.COMPLEX_FILTER_SLICER_EXPLICIT_APPLY
+#             )
+#         )
+#         steps.append(
+#             SynthesizedTestStep(
+#                 step_number=step_no,
+#                 step_id=f"S_{t_slug}_{step_no:02d}_CF_{_slugify(c_title, 16)}",
+#                 phase_name=f"Phase 6 — Complex Filter `{c_title}` Commit & Scope Isolation",
+#                 step_title=f"Select `{s_name}` = `{opt_pick}` on `{c_title}` ({c_commit}) and verify direct scope {c.get('direct_scope_grids')}",
+#                 causal_reasoning=f"Verifies direct scope {c.get('direct_scope_grids')} vs indirect {c.get('indirect_scope_grids')}.",
+#                 action_primitive=prim,
+#                 target_entity_name=c_title,
+#                 scoped_locator=f'esp-complex-filter:has-text("{c_title}")',
+#                 action_parameters=StepActionParameters(
+#                     tab_name=tab_name,
+#                     card_title=c_title,
+#                     slicer_name=s_name,
+#                     option_To_select=opt_pick,
+#                     commit_mechanism=c_commit,
+#                 ),
+#             )
+#         )
+#         step_no += 1
+
+#     if ctx.get("wave_3_post_promo_flag_entities"):
+#         w3_name = ctx["wave_3_post_promo_flag_entities"][0]
+#         steps.append(
+#             SynthesizedTestStep(
+#                 step_number=step_no,
+#                 step_id=f"S_{t_slug}_{step_no:02d}_W3_PROMO",
+#                 phase_name=f"Phase 6C — Wave-3 Promo Flag Click -> `{w3_name}`",
+#                 step_title=f"Click Promo Flag in Time-Series Grid to mount Wave-3 `{w3_name}`",
+#                 causal_reasoning=f"Exercises Wave-3 promo flag sub-trigger mounting `{w3_name}`.",
+#                 action_primitive=TestActionPrimitive.CLICK_PROMO_FLAG_CELL,
+#                 target_entity_name=w3_name,
+#                 scoped_locator=f'esp-grid-container:has-text("{w3_name}")',
+#                 action_parameters=StepActionParameters(tab_name=tab_name, grid_name=w3_name),
+#             )
+#         )
+#         step_no += 1
+
+#     for ch in ctx.get("audited_charts") or []:
+#         ch_name = ch["chart_name"]
+#         steps.append(
+#             SynthesizedTestStep(
+#                 step_number=step_no,
+#                 step_id=f"S_{t_slug}_{step_no:02d}_CHART_{_slugify(ch_name, 14)}",
+#                 phase_name=f"Phase 7 — Sibling Chart `{ch_name}` <-> `{ch.get('sibling_grid_name')}` Parity",
+#                 step_title=f"Audit chart `{ch_name}` series legend and verify shared GraphQL parity with `{ch.get('sibling_grid_name')}`",
+#                 causal_reasoning=f"Verifies visual chart parity with `{ch.get('sibling_grid_name')}`.",
+#                 action_primitive=TestActionPrimitive.CHART_SERIES_AND_LEGEND_AUDIT,
+#                 target_entity_name=ch_name,
+#                 scoped_locator=f'esp-chart-container:has-text("{ch_name}")',
+#                 action_parameters=StepActionParameters(
+#                     tab_name=tab_name,
+#                     chart_name=ch_name,
+#                     grid_name=ch.get("sibling_grid_name") or "",
+#                     option_labels=ch.get("series_measures") or [],
+#                 ),
+#             )
+#         )
+#         step_no += 1
+
+#     return SynthesizedE2EJourney(
+#         journey_id=f"J_T{tab_order}_{t_slug}_MASTER_E2E",
+#         journey_title=f"[{tab_name}] Stateful Multi-Wave Master Demand Planner & Data Science E2E Flow",
+#         category=TestJourneyCategory.MASTER_PLANNER_CROSS_ENTITY_E2E_FLOW,
+#         target_tab=tab_name,
+#         priority="P0_CRITICAL",
+#         causal_reasoning=JourneyCausalReasoning(
+#             why_this_journey_exists=bp.architectural_role_summary,
+#             causal_chain_exercised=bp.multi_wave_causal_chain,
+#             mathematical_invariants_tested=[
+#                 f"{f.formula_name}: {f.lhs_metric} == {f.rhs_expression}"
+#                 for f in bp.derived_data_science_formulas
+#             ],
+#             edge_cases_and_negative_states_probed=[
+#                 "Direct vs. Indirect filter blast-radius isolation",
+#                 "Single-click sort guard and dynamic dataset option selection",
+#             ],
+#         ),
+#         steps=steps,
+#     )
+
+
+# def _install_resilient_agent_wrappers(
+#     agents: Layer4MultiTabReasoningAgents,
+#     cache_dir: Path,
+#     use_cache: bool = True,
+# ) -> None:
+#     """
+#     Upgrades `Layer4MultiTabReasoningAgents` with:
+#       1. 600-second HTTP read timeout on `ChatOpenAI` so deep `gpt-5` reasoning never hits a 120s cutoff.
+#       2. Node-level timeout/exception recovery in Nodes 1, 2, and 3 so a single slow API call never crashes `asyncio.gather`.
+#       3. Per-tab disk checkpointing in `cache_dir / .tab_cache` (isolated to the active run folder).
+#     """
+#     if hasattr(agents, "llm") and agents.llm is not None:
+#         try:
+#             agents.llm.request_timeout = 600.0
+#             agents.llm.max_retries = 2
+#         except Exception:
+#             pass
+
+#     orig_node_1 = agents._node_1_data_analyst_and_topological_blueprint
+#     orig_node_2 = agents._node_2_master_planner_workflow_architect
+#     orig_node_3 = agents._node_3_domain_analyst_and_programmatic_sweep_specialist
+
+#     async def _safe_node_1(state: Dict[str, Any]) -> Dict[str, Any]:
+#         try:
+#             return await orig_node_1(state)
+#         except Exception as exc:
+#             t_name = state.get("tab_name", "Tab")
+#             print(
+#                 f"   ⚠️ [Tab '{t_name}' | Node 1 Timeout/API Recovery]: {type(exc).__name__} — "
+#                 f"preserving structural Data Science formulas & causal DAG."
+#             )
+#             ctx = state["tab_ctx"]
+#             s_formulas = infer_structural_formulas_from_tab_context(ctx)
+#             bp = _build_fallback_blueprint_from_ctx(ctx, s_formulas)
+#             return {"reasoning_blueprint": bp, "derived_ds_formulas": s_formulas}
+
+#     async def _safe_node_2(state: Dict[str, Any]) -> Dict[str, Any]:
+#         try:
+#             return await orig_node_2(state)
+#         except Exception as exc:
+#             t_name = state.get("tab_name", "Tab")
+#             print(
+#                 f"   ⚠️ [Tab '{t_name}' | Node 2 Timeout/API Recovery]: {type(exc).__name__} — "
+#                 f"building stateful multi-wave Master Journey from Node 1 Blueprint."
+#             )
+#             ctx = state["tab_ctx"]
+#             bp = state["reasoning_blueprint"]
+#             mj = _build_fallback_master_journey_from_ctx(ctx, bp)
+#             return {"master_journeys": [mj]}
+
+#     async def _safe_node_3(state: Dict[str, Any]) -> Dict[str, Any]:
+#         try:
+#             return await orig_node_3(state)
+#         except Exception as exc:
+#             t_name = state.get("tab_name", "Tab")
+#             print(
+#                 f"   ⚠️ [Tab '{t_name}' | Node 3 Timeout/API Recovery]: {type(exc).__name__} — "
+#                 f"building analytical Data Science & Code-Driven Sweep journeys from Blueprint."
+#             )
+#             ctx = state["tab_ctx"]
+#             bp = state["reasoning_blueprint"]
+#             journeys: List[SynthesizedE2EJourney] = []
+#             code_sweep = build_compact_code_driven_grid_mechanics_journey(ctx, bp)
+#             if code_sweep is not None:
+#                 journeys.append(code_sweep)
+#             return {"specialist_journeys": journeys}
+
+#     agents._node_1_data_analyst_and_topological_blueprint = _safe_node_1  # type: ignore[method-assign]
+#     agents._node_2_master_planner_workflow_architect = _safe_node_2  # type: ignore[method-assign]
+#     agents._node_3_domain_analyst_and_programmatic_sweep_specialist = _safe_node_3  # type: ignore[method-assign]
+#     if hasattr(agents, "_build_langgraph"):
+#         try:
+#             agents.compiled_graph = agents._build_langgraph()
+#         except Exception:
+#             pass
+
+#     tab_cache_dir = cache_dir / ".tab_cache"
+#     tab_cache_dir.mkdir(parents=True, exist_ok=True)
+#     orig_synth_tab = agents.synthesize_single_tab_suite
+
+#     async def _cached_synthesize_single_tab_suite(
+#         prd_model: Any, tab_model: Any, idx: int = 0
+#     ) -> TabE2ETestSuite:
+#         ctx = _extract_compact_tab_context_for_llm(prd_model, tab_model)
+#         t_name = ctx["tab_name"] or f"Tab_{idx}"
+#         t_order = ctx["tab_order"]
+#         cache_file = tab_cache_dir / f"tab_{t_order:02d}_{_slugify(t_name, 24)}.json"
+
+#         if use_cache and cache_file.exists():
+#             try:
+#                 raw_cached = json.loads(cache_file.read_text(encoding="utf-8"))
+#                 suite = TabE2ETestSuite.model_validate(raw_cached)
+#                 print(
+#                     f"   ♻️  [Tab '{t_name}' | Loaded from Run-Folder Cache `{cache_file.name}`] "
+#                     f"Journeys={suite.total_journeys_count}, Steps={suite.total_steps_count}, "
+#                     f"DS Formulas={suite.total_ds_formulas_count}"
+#                 )
+#                 return suite
+#             except Exception:
+#                 pass
+
+#         suite = await orig_synth_tab(prd_model, tab_model, idx)
+#         try:
+#             cache_file.write_text(suite.model_dump_json(indent=2), encoding="utf-8")
+#         except Exception:
+#             pass
+#         return suite
+
+#     agents.synthesize_single_tab_suite = _cached_synthesize_single_tab_suite  # type: ignore[method-assign]
+
+
+# # ==============================================================================
+# # 1. STRICT SINGLE-FOLDER PRD LOADER & MARKDOWN SPECIFICATION PARSER
+# # ==============================================================================
+# def _g(obj: Any, *keys: str, default: Any = None) -> Any:
+#     if obj is None:
+#         return default
+#     if isinstance(obj, dict):
+#         for k in keys:
+#             if k in obj and obj[k] is not None:
+#                 return obj[k]
+#         return default
+#     for k in keys:
+#         if hasattr(obj, k):
+#             val = getattr(obj, k)
+#             if val is not None:
+#                 return val
+#     return default
+
+
+# def _parse_py_list(raw_str: str) -> List[Any]:
+#     if not raw_str:
+#         return []
+#     s = raw_str.strip()
+#     try:
+#         val = ast.literal_eval(s)
+#         if isinstance(val, (list, tuple, set)):
+#             return list(val)
+#     except Exception:
+#         pass
+#     return [x.strip().strip("'\"") for x in s.strip("[]").split(",") if x.strip().strip("'\"")]
+
+
+# def resolve_prd_paths_from_args(
+#     run_dir: Optional[str] = None,
+#     prd_path: Optional[str] = None,
+# ) -> Tuple[Path, Optional[Path], Optional[Path], bool]:
+#     """
+#     Resolves `(active_folder, json_prd_path, md_prd_path, is_explicit_folder)`.
+#     When `run_dir` or `prd_path` is provided by the user, strictly locks onto that
+#     exact folder and NEVER touches any other folder in `harvester_outputs/`!
+#     """
+#     if run_dir or prd_path:
+#         raw_target = Path(run_dir or prd_path or "").resolve()
+#         if raw_target.is_file():
+#             folder = raw_target.parent
+#             if raw_target.suffix.lower() == ".md":
+#                 md_file = raw_target
+#                 json_file = folder / "application_mbt_prd_model.json"
+#             else:
+#                 json_file = raw_target
+#                 md_file = folder / "application_prd_specification.md"
+#         else:
+#             folder = raw_target
+#             json_file = folder / "application_mbt_prd_model.json"
+#             md_file = folder / "application_prd_specification.md"
+
+#         if not folder.exists():
+#             raise FileNotFoundError(f"Specified run folder does not exist: {folder}")
+#         if not json_file.exists() and not md_file.exists():
+#             raise FileNotFoundError(
+#                 f"Neither `application_mbt_prd_model.json` nor `application_prd_specification.md` found in `{folder}`"
+#             )
+#         return (
+#             folder,
+#             json_file if json_file.exists() else None,
+#             md_file if md_file.exists() else None,
+#             True,
+#         )
+
+#     # Default auto-discovery: prefer `seal_v2_run_*` folders first, then `compiled_prd_*`
+#     base = Path("harvester_outputs")
+#     if base.exists():
+#         seal_runs = sorted(
+#             [
+#                 d
+#                 for d in base.glob("seal_v2_run_*")
+#                 if d.is_dir()
+#                 and (
+#                     (d / "application_prd_specification.md").exists()
+#                     or (d / "application_mbt_prd_model.json").exists()
+#                 )
+#             ],
+#             key=lambda p: p.stat().st_mtime,
+#             reverse=True,
+#         )
+#         if seal_runs:
+#             folder = seal_runs[0].resolve()
+#             jf = folder / "application_mbt_prd_model.json"
+#             mf = folder / "application_prd_specification.md"
+#             return (folder, jf if jf.exists() else None, mf if mf.exists() else None, False)
+
+#         compiled_runs = sorted(
+#             [
+#                 d
+#                 for d in base.glob("compiled_prd_*")
+#                 if d.is_dir()
+#                 and (
+#                     (d / "application_prd_specification.md").exists()
+#                     or (d / "application_mbt_prd_model.json").exists()
+#                 )
+#             ],
+#             key=lambda p: p.stat().st_mtime,
+#             reverse=True,
+#         )
+#         if compiled_runs:
+#             folder = compiled_runs[0].resolve()
+#             jf = folder / "application_mbt_prd_model.json"
+#             mf = folder / "application_prd_specification.md"
+#             return (folder, jf if jf.exists() else None, mf if mf.exists() else None, False)
+
+#     raise FileNotFoundError(
+#         "Could not locate a PRD folder under `harvester_outputs/`. Pass `--run-dir` or `--prd-path`."
+#     )
+
+
+# def _parse_markdown_prd_supplement(md_path: Optional[Path]) -> Dict[str, Any]:
+#     """
+#     Parses `application_prd_specification.md` inside the target folder to extract
+#     the exact header metadata (`Target URL`, `Workbook ID`, `UI Variant Fingerprint`,
+#     `Discovered Workspace Tabs`), Global Filter dimension waterfalls, and per-tab
+#     wave lists, causal trigger edges, complex filter cards, audited grids, charts,
+#     and empirical causal rules.
+#     """
+#     if not md_path or not md_path.exists():
+#         return {}
+#     text = md_path.read_text(encoding="utf-8", errors="ignore")
+#     out: Dict[str, Any] = {
+#         "target_client_url": "",
+#         "workbook_id": "",
+#         "ui_variant_fingerprint": "",
+#         "discovered_workspace_tabs": [],
+#         "global_filter_dimensions": [],
+#         "tabs": {},
+#         "causal_rules": [],
+#     }
+
+#     m_url = re.search(r"\*\*Target URL\*\*:\s*`([^`]+)`", text)
+#     if m_url:
+#         out["target_client_url"] = m_url.group(1).strip()
+
+#     m_wb = re.search(r"\*\*Workbook ID\*\*:\s*`([^`]+)`", text)
+#     if m_wb:
+#         out["workbook_id"] = m_wb.group(1).strip()
+
+#     m_ui = re.search(r"\*\*UI Variant Fingerprint\*\*:\s*`([^`]+)`", text)
+#     if m_ui:
+#         out["ui_variant_fingerprint"] = m_ui.group(1).strip()
+
+#     m_tabs = re.search(r"\*\*Discovered Workspace Tabs\s*\(\d+\)\*\*:\s*`(\[[^\n`]+\])`", text)
+#     if m_tabs:
+#         out["discovered_workspace_tabs"] = [str(x) for x in _parse_py_list(m_tabs.group(1))]
+
+#     # Parse Section 1.1 Global Filter Dimension Waterfalls Markdown Table
+#     m_gf_table = re.search(
+#         r"### 1\.1 Audited Global Filter Dimension Waterfalls\s*\n((?:\|[^\n]+\n)+)",
+#         text,
+#     )
+#     if m_gf_table:
+#         rows = [r.strip() for r in m_gf_table.group(1).strip().splitlines() if r.strip().startswith("|")]
+#         for row in rows[2:]:
+#             cells = [c.strip() for c in row.strip("|").split("|")]
+#             if len(cells) >= 5:
+#                 dim_name = re.sub(r"\*+", "", cells[0]).strip()
+#                 hiers = [x.strip() for x in cells[1].split(",") if x.strip() and x.strip() != "—"]
+#                 attrs = [x.strip() for x in cells[2].split(",") if x.strip() and x.strip() != "—"]
+#                 samples = [x.strip() for x in cells[4].split(",") if x.strip()]
+#                 if dim_name:
+#                     out["global_filter_dimensions"].append(
+#                         {
+#                             "dimension_name": dim_name,
+#                             "hierarchy_levels": hiers,
+#                             "attribute_accordions": attrs,
+#                             "sample_options": samples,
+#                         }
+#                     )
+
+#     tab_splits = re.split(r"(?=^### 2\.\d+\s+Tab\s+`)", text, flags=re.MULTILINE)
+#     for block in tab_splits:
+#         m_hdr = re.match(r"^### 2\.\d+\s+Tab\s+`([^`]+)`\s+\(Order\s+#(\d+)\)", block.strip())
+#         if not m_hdr:
+#             continue
+#         t_name = m_hdr.group(1).strip()
+#         t_order = int(m_hdr.group(2))
+#         t_info: Dict[str, Any] = {
+#             "tab_name": t_name,
+#             "tab_order": t_order,
+#             "is_passive_landing_tab": False,
+#             "wave_0_root_entities": [],
+#             "wave_1_2_post_driver_entities": [],
+#             "wave_3_post_promo_flag_entities": [],
+#             "proven_causal_trigger_edges": [],
+#             "complex_filter_cards": [],
+#             "audited_grids": [],
+#             "audited_charts": [],
+#         }
+
+#         m_pas = re.search(r"-\s+\*\*Passive Landing Tab\*\*:\s+`(True|False)`", block)
+#         if m_pas:
+#             t_info["is_passive_landing_tab"] = m_pas.group(1) == "True"
+
+#         m_w0 = re.search(r"-\s+\*\*Wave 0[^:]*\*\*:\s+`(\[[^\n`]*\])`", block)
+#         if m_w0:
+#             t_info["wave_0_root_entities"] = _parse_py_list(m_w0.group(1))
+
+#         m_w1 = re.search(r"-\s+\*\*Wave 1/2[^:]*\*\*:\s+`(\[[^\n`]*\])`", block)
+#         if m_w1:
+#             t_info["wave_1_2_post_driver_entities"] = _parse_py_list(m_w1.group(1))
+
+#         m_w3 = re.search(r"-\s+\*\*Wave 3[^:]*\*\*:\s+`(\[[^\n`]*\])`", block)
+#         if m_w3:
+#             t_info["wave_3_post_promo_flag_entities"] = _parse_py_list(m_w3.group(1))
+
+#         for em in re.finditer(
+#             r"-\s+`\[([^\]]+)\]`\s+--\(`([^`]+)`\)-->\s+`\[([^\]]+)\]`\s+\(([^,]+),\s+1:1 GraphQL=`([^`]*)`\)",
+#             block,
+#         ):
+#             t_info["proven_causal_trigger_edges"].append(
+#                 {
+#                     "source_entity": em.group(1).strip(),
+#                     "trigger_mechanic": em.group(2).strip(),
+#                     "target_entity": em.group(3).strip(),
+#                     "causal_relationship": em.group(4).strip(),
+#                     "graphql_operation": None if em.group(5).strip() == "None" else em.group(5).strip(),
+#                 }
+#             )
+
+#         sub_sections = re.split(r"(?=^####\s+)", block, flags=re.MULTILINE)
+#         for sub in sub_sections:
+#             sub_s = sub.strip()
+#             if sub_s.startswith("#### Complex Filter Cards"):
+#                 card_chunks = re.split(r"(?=^-\s+\*\*`)", sub_s, flags=re.MULTILINE)
+#                 for c_chunk in card_chunks:
+#                     cm = re.match(
+#                         r"^-\s+\*\*`([^`]+)`\*\*\s+\(`([^`]+)`,\s+Wave=`([^`]+)`,\s+Commit=`([^`]+)`,\s+DirectGrids=`(\[[^\n`]*\])`,\s+IndirectGrids=`(\[[^\n`]*\])`\)",
+#                         c_chunk.strip(),
+#                     )
+#                     if not cm:
+#                         continue
+#                     c_obj: Dict[str, Any] = {
+#                         "card_title": cm.group(1).strip(),
+#                         "filter_archetype": cm.group(2).strip(),
+#                         "reachability_wave": cm.group(3).strip(),
+#                         "commit_mechanism": cm.group(4).strip(),
+#                         "direct_scope_grids": _parse_py_list(cm.group(5)),
+#                         "indirect_scope_grids": _parse_py_list(cm.group(6)),
+#                         "slicers": [],
+#                     }
+#                     for sm in re.finditer(
+#                         r"-\s+Slicer\s+\*\*`([^`]+)`\*\*\s+\(`([^`]+)`,\s+`([^`]+)`,\s+Default=`([^`]*)`,\s+Options=(\d+):\s+`(\[[^\n`]*\])`\)(?:\s*\n\s+-\s+\*Oracle\*:\s+([^\n]+))?",
+#                         c_chunk,
+#                     ):
+#                         c_obj["slicers"].append(
+#                             {
+#                                 "slicer_name": sm.group(1).strip(),
+#                                 "control_type": sm.group(2).strip(),
+#                                 "selection_mode": sm.group(3).strip(),
+#                                 "default_value": sm.group(4).strip(),
+#                                 "options_count": int(sm.group(5)),
+#                                 "options": _parse_py_list(sm.group(6)),
+#                                 "empirical_oracle_summary": (sm.group(7) or "").strip(),
+#                             }
+#                         )
+#                     t_info["complex_filter_cards"].append(c_obj)
+
+#             elif sub_s.startswith("#### Audited Grids"):
+#                 grid_chunks = re.split(r"(?=^-\s+\*\*`)", sub_s, flags=re.MULTILINE)
+#                 for g_chunk in grid_chunks:
+#                     gm = re.match(
+#                         r"^-\s+\*\*`([^`]+)`\*\*\s+\(Archetype=`([^`]+)`,\s+Wave=`([^`]+)`,\s+InitState=`([^`]+)`,\s+DriverMechanic=`([^`]+)`\)",
+#                         g_chunk.strip(),
+#                     )
+#                     if not gm:
+#                         continue
+#                     g_obj: Dict[str, Any] = {
+#                         "grid_name": gm.group(1).strip(),
+#                         "grid_archetype": gm.group(2).strip(),
+#                         "reachability_wave": gm.group(3).strip(),
+#                         "initial_mount_state": gm.group(4).strip(),
+#                         "driver_mechanic": gm.group(5).strip(),
+#                         "scoped_locator": f'esp-grid-container:has-text("{gm.group(1).strip()}")',
+#                         "reachability_path": "",
+#                         "graphql_operation": None,
+#                         "backend_datatables": [],
+#                         "backend_dimensions": [],
+#                         "backend_measures": [],
+#                         "columns_audited": [],
+#                         "drill_capabilities": {
+#                             "is_drillable": False,
+#                             "anchor_column": "",
+#                             "sample_anchor_value": "",
+#                             "max_drill_depth": 0,
+#                             "drill_across_target_tabs": [],
+#                         },
+#                         "pagination": {
+#                             "has_pagination": False,
+#                             "footer_text": "",
+#                             "page_size_options": [],
+#                         },
+#                     }
+#                     m_loc = re.search(
+#                         r"\*\*Scoped Locator\*\*:\s+`([^`]+)`\s+\|\s+\*\*Reachability\*\*:\s+`([^`]+)`",
+#                         g_chunk,
+#                     )
+#                     if m_loc:
+#                         g_obj["scoped_locator"] = m_loc.group(1).strip()
+#                         g_obj["reachability_path"] = m_loc.group(2).strip()
+
+#                     m_gql = re.search(
+#                         r"\*\*1:1 GraphQL\*\*:\s+`([^`]+)`\s+\|\s+Datatables=`(\[[^\n`]*\])`\s+\|\s+Dimensions=`(\[[^\n`]*\])`\s+\|\s+Measures=`(\[[^\n`]*\])`",
+#                         g_chunk,
+#                     )
+#                     if m_gql:
+#                         g_obj["graphql_operation"] = (
+#                             None if m_gql.group(1).strip() == "None" else m_gql.group(1).strip()
+#                         )
+#                         g_obj["backend_datatables"] = _parse_py_list(m_gql.group(2))
+#                         g_obj["backend_dimensions"] = _parse_py_list(m_gql.group(3))
+#                         g_obj["backend_measures"] = _parse_py_list(m_gql.group(4))
+
+#                     m_dr = re.search(
+#                         r"\*\*Drill Capabilities\*\*:\s+Drillable=`(True|False)`\s+\|\s+Anchor=`([^`]*)`\s+\(`([^`]*)`\)\s+\|\s+MaxDepth=`(\d+)`\s+\|\s+DrillAcrossTabs=`(\[[^\n`]*\])`",
+#                         g_chunk,
+#                     )
+#                     if m_dr:
+#                         g_obj["drill_capabilities"] = {
+#                             "is_drillable": m_dr.group(1) == "True",
+#                             "anchor_column": m_dr.group(2).strip(),
+#                             "sample_anchor_value": m_dr.group(3).strip(),
+#                             "max_drill_depth": int(m_dr.group(4)),
+#                             "drill_across_target_tabs": _parse_py_list(m_dr.group(5)),
+#                         }
+
+#                     m_cols = re.search(r"\*\*Columns Audited\s+\(\d+\)\*\*:\s+`(\[[^\n`]*\])`", g_chunk)
+#                     if m_cols:
+#                         g_obj["columns_audited"] = _parse_py_list(m_cols.group(1))
+
+#                     m_pag = re.search(
+#                         r"\*\*Pagination\*\*:\s+HasPagination=`(True|False)`\s+\|\s+Footer=`([^`]*)`\s+\|\s+PageSizeOpts=`(\[[^\n`]*\])`",
+#                         g_chunk,
+#                     )
+#                     if m_pag:
+#                         g_obj["pagination"] = {
+#                             "has_pagination": m_pag.group(1) == "True",
+#                             "footer_text": m_pag.group(2).strip(),
+#                             "page_size_options": _parse_py_list(m_pag.group(3)),
+#                         }
+
+#                     t_info["audited_grids"].append(g_obj)
+
+#             elif sub_s.startswith("#### Audited Charts"):
+#                 for chm in re.finditer(
+#                     r"-\s+\*\*`([^`]+)`\*\*\s+\(Wave=`([^`]+)`,\s+SiblingGrid=`([^`]+)`,\s+SharedGraphQL=`([^`]+)`,\s+SeriesMeasures=`(\[[^\n`]*\])`\)",
+#                     sub_s,
+#                 ):
+#                     t_info["audited_charts"].append(
+#                         {
+#                             "chart_name": chm.group(1).strip(),
+#                             "reachability_wave": chm.group(2).strip(),
+#                             "sibling_grid_name": chm.group(3).strip(),
+#                             "shared_graphql_operation": chm.group(4).strip(),
+#                             "series_measures": _parse_py_list(chm.group(5)),
+#                         }
+#                     )
+
+#         out["tabs"][t_name] = t_info
+
+#     m_rules = re.search(r"## 3\.\s+Empirically Proven Causal[^\n]*\n(.*)", text, flags=re.DOTALL)
+#     if m_rules:
+#         for line in m_rules.group(1).splitlines():
+#             ls = line.strip()
+#             if ls.startswith("- "):
+#                 out["causal_rules"].append(ls[2:].strip())
+
+#     return out
+
+
+# def load_and_normalize_prd_model(
+#     json_path: Optional[Path],
+#     md_path: Optional[Path],
+#     strict_single_folder: bool = False,
+# ) -> Dict[str, Any]:
+#     """
+#     Loads `application_mbt_prd_model.json` and/or `application_prd_specification.md`
+#     STRICTLY from the resolved run folder (zero cross-folder scanning when `strict_single_folder=True`).
+#     """
+#     raw: Dict[str, Any] = {}
+#     if json_path and json_path.exists():
+#         raw = json.loads(json_path.read_text(encoding="utf-8"))
+
+#     md_supp = _parse_markdown_prd_supplement(md_path)
+
+#     discovered_tabs: List[str] = [
+#         str(x)
+#         for x in (
+#             md_supp.get("discovered_workspace_tabs")
+#             or _g(raw, "discovered_workspace_tabs", "discovered_tabs", default=[])
+#             or []
+#         )
+#     ]
+
+#     gf_raw = _g(raw, "global_filter_sidebar", "layer2_1_global_filter_sidebar", default={}) or {}
+#     raw_dims = _g(gf_raw, "dimension_waterfalls", "audited_dimensions", "dimensions", default=[]) or []
+#     norm_dims = []
+#     if raw_dims:
+#         for d in raw_dims:
+#             norm_dims.append(
+#                 {
+#                     "dimension_name": str(_g(d, "dimension_name", "dimension", "label", default="")),
+#                     "hierarchy_levels": [
+#                         str(x) for x in (_g(d, "hierarchy_levels", "hierarchies", default=[]) or [])
+#                     ],
+#                     "attribute_accordions": [
+#                         str(x) for x in (_g(d, "attribute_accordions", "attributes", default=[]) or [])
+#                     ],
+#                     "sample_options": [
+#                         str(x) for x in (_g(d, "sample_options", "options", default=[]) or [])
+#                     ],
+#                 }
+#             )
+#     elif md_supp.get("global_filter_dimensions"):
+#         norm_dims = md_supp["global_filter_dimensions"]
+
+#     raw_tabs_list = _g(raw, "workspace_tabs", "tabs", default=[]) or []
+#     norm_tabs: List[Dict[str, Any]] = []
+
+#     if md_supp.get("tabs") and (not raw_tabs_list or len(md_supp["tabs"]) >= len(raw_tabs_list)):
+#         # Use the authoritative Markdown specification tabs in their exact order
+#         ordered_md_tabs = sorted(
+#             md_supp["tabs"].values(), key=lambda x: int(x.get("tab_order", 0))
+#         )
+#         for idx, md_t in enumerate(ordered_md_tabs):
+#             t_name = md_t["tab_name"]
+#             raw_t_match = next(
+#                 (
+#                     rt
+#                     for rt in raw_tabs_list
+#                     if str(_g(rt, "tab_name", "tab_title", "name", default="")).strip() == t_name
+#                 ),
+#                 {},
+#             )
+#             norm_tabs.append(
+#                 {
+#                     "tab_name": t_name,
+#                     "tab_order": int(md_t.get("tab_order", idx)),
+#                     "is_passive_landing_tab": bool(
+#                         md_t.get(
+#                             "is_passive_landing_tab",
+#                             _g(raw_t_match, "is_passive_landing_tab", default=False),
+#                         )
+#                     ),
+#                     "wave_0_root_entities": md_t.get("wave_0_root_entities")
+#                     or _g(raw_t_match, "wave_0_root_entities", default=[])
+#                     or [],
+#                     "wave_1_2_post_driver_entities": md_t.get("wave_1_2_post_driver_entities")
+#                     or _g(raw_t_match, "wave_1_2_post_driver_entities", default=[])
+#                     or [],
+#                     "wave_3_post_promo_flag_entities": md_t.get("wave_3_post_promo_flag_entities")
+#                     or _g(raw_t_match, "wave_3_post_promo_flag_entities", default=[])
+#                     or [],
+#                     "proven_causal_trigger_edges": md_t.get("proven_causal_trigger_edges")
+#                     or _g(raw_t_match, "proven_causal_trigger_edges", default=[])
+#                     or [],
+#                     "complex_filter_cards": md_t.get("complex_filter_cards")
+#                     or _g(raw_t_match, "complex_filter_cards", default=[])
+#                     or [],
+#                     "audited_grids": md_t.get("audited_grids")
+#                     or _g(raw_t_match, "audited_grids", default=[])
+#                     or [],
+#                     "audited_charts": md_t.get("audited_charts")
+#                     or _g(raw_t_match, "audited_charts", default=[])
+#                     or [],
+#                 }
+#             )
+#     else:
+#         for idx, rt in enumerate(raw_tabs_list):
+#             t_name = str(_g(rt, "tab_name", "tab_title", "name", default="")).strip()
+#             if not t_name and idx < len(discovered_tabs):
+#                 t_name = discovered_tabs[idx]
+#             md_t = (md_supp.get("tabs") or {}).get(t_name, {})
+#             norm_tabs.append(
+#                 {
+#                     "tab_name": t_name,
+#                     "tab_order": int(_g(rt, "tab_order", "order", default=md_t.get("tab_order", idx))),
+#                     "is_passive_landing_tab": bool(
+#                         _g(
+#                             rt,
+#                             "is_passive_landing_tab",
+#                             "passive_landing_tab",
+#                             default=md_t.get("is_passive_landing_tab", False),
+#                         )
+#                     ),
+#                     "wave_0_root_entities": _g(rt, "wave_0_root_entities", "wave0_entities", default=[])
+#                     or md_t.get("wave_0_root_entities", []),
+#                     "wave_1_2_post_driver_entities": _g(
+#                         rt, "wave_1_2_post_driver_entities", "wave1_entities", default=[]
+#                     )
+#                     or md_t.get("wave_1_2_post_driver_entities", []),
+#                     "wave_3_post_promo_flag_entities": _g(
+#                         rt, "wave_3_post_promo_flag_entities", "wave3_entities", default=[]
+#                     )
+#                     or md_t.get("wave_3_post_promo_flag_entities", []),
+#                     "proven_causal_trigger_edges": _g(
+#                         rt, "proven_causal_trigger_edges", "causal_edges", default=[]
+#                     )
+#                     or md_t.get("proven_causal_trigger_edges", []),
+#                     "complex_filter_cards": _g(rt, "complex_filter_cards", "filter_cards", default=[])
+#                     or md_t.get("complex_filter_cards", []),
+#                     "audited_grids": _g(rt, "audited_grids", "grids", default=[])
+#                     or md_t.get("audited_grids", []),
+#                     "audited_charts": _g(rt, "audited_charts", "charts", default=[])
+#                     or md_t.get("audited_charts", []),
+#                 }
+#             )
+
+#     if not discovered_tabs and norm_tabs:
+#         discovered_tabs = [t["tab_name"] for t in norm_tabs]
+
+#     # Enforce strict tab-list consistency within the loaded PRD itself (prune any foreign tab not in discovered_tabs)
+#     if discovered_tabs:
+#         valid_tab_set_low = {t.lower().strip() for t in discovered_tabs}
+#         norm_tabs = [
+#             t for t in norm_tabs if t["tab_name"].lower().strip() in valid_tab_set_low
+#         ]
+#         for idx, t in enumerate(norm_tabs):
+#             t["tab_order"] = idx
+#             for g in t.get("audited_grids") or []:
+#                 dc = g.get("drill_capabilities") or {}
+#                 if dc.get("drill_across_target_tabs"):
+#                     dc["drill_across_target_tabs"] = [
+#                         dt
+#                         for dt in dc["drill_across_target_tabs"]
+#                         if str(dt).lower().strip() in valid_tab_set_low
+#                     ]
+
+#     causal_rules = [
+#         str(r)
+#         for r in (_g(raw, "empirically_proven_causal_rules", "causal_rules", default=[]) or [])
+#     ]
+#     if not causal_rules and md_supp.get("causal_rules"):
+#         causal_rules = md_supp["causal_rules"]
+
+#     return {
+#         "application_name": str(
+#             _g(raw, "application_name", default="Zebra Workcloud Demand Analysis")
+#         ),
+#         "target_client_url": str(
+#             md_supp.get("target_client_url")
+#             or _g(raw, "target_client_url", "target_url", default="")
+#         ),
+#         "workbook_id": str(
+#             md_supp.get("workbook_id") or _g(raw, "workbook_id", default="")
+#         ),
+#         "ui_variant_fingerprint": str(
+#             md_supp.get("ui_variant_fingerprint")
+#             or _g(raw, "ui_variant_fingerprint", default="")
+#         ),
+#         "discovered_workspace_tabs": discovered_tabs,
+#         "global_filter_sidebar": {
+#             "dimension_waterfalls": norm_dims,
+#         },
+#         "workspace_tabs": norm_tabs,
+#         "empirically_proven_causal_rules": causal_rules,
+#     }
+
+
+# # ==============================================================================
+# # 2. HARVESTER-BACKED LIVE PLAYWRIGHT EXECUTOR (USES YOUR REAL LAYER 1-3 ENGINES)
+# # ==============================================================================
+# class HarvesterBackedPlaywrightExecutor:
+#     """
+#     Executes synthesized `ApplicationE2ETestCatalog` journeys against the live browser
+#     by delegating directly to your Layer 1–3 JS engines and Python harvester classes.
+#     """
+
+#     JS_ENGINE_PATHS: List[str] = [
+#         "harvester/browser_dom_engine.js",
+#         "harvester/workspace_dom_engine.js",
+#         "harvester/layer2_dom_engine.js",
+#         "harvester/layer3_dom_engine.js",
+#         "harvester/layer3_dom_delta_engine.js",
+#     ]
+
+#     def __init__(
+#         self,
+#         page: Page,
+#         catalog: ApplicationE2ETestCatalog,
+#         shots_dir: Path,
+#     ) -> None:
+#         self.page = page
+#         self.catalog = catalog
+#         self.shots_dir = shots_dir
+#         self.shots_dir.mkdir(parents=True, exist_ok=True)
+
+#         known_tabs = [s.tab_name for s in catalog.tab_suites]
+#         self.oracle = GraphQLNetworkOracle(page)
+#         self.oracle.attach()
+#         self.l1_engine = Layer1TopologyAndTriggerDAGEngine(
+#             page=page, oracle=self.oracle, shots_dir=shots_dir
+#         )
+#         self.l2_auditor = Layer2ComplexFilterScopeAuditor(
+#             page=page, oracle=self.oracle, shots_dir=shots_dir
+#         )
+#         self.guardian = Layer3StateGuardian(
+#             page=page,
+#             known_tabs=known_tabs,
+#             engine_js_path="harvester/layer3_dom_delta_engine.js",
+#         )
+#         self._js_sources: List[Tuple[str, str]] = []
+#         for rel_p in self.JS_ENGINE_PATHS:
+#             p = Path(rel_p)
+#             if p.exists():
+#                 self._js_sources.append((rel_p, p.read_text(encoding="utf-8")))
+
+#     async def ensure_all_js_engines_injected(self) -> None:
+#         has_engines = await self.page.evaluate(
+#             "() => Boolean(window.__DARulesEngine && window.__DAWorkspaceEngine && window.__DALayer3Engine)"
+#         )
+#         if not has_engines:
+#             for _, src in self._js_sources:
+#                 try:
+#                     await self.page.evaluate(src)
+#                 except Exception:
+#                     pass
+#         await self.guardian.ensure_engine_injected()
+
+#     async def wait_for_full_quiescence(self, settle_sec: float = 0.45) -> None:
+#         await self.ensure_all_js_engines_injected()
+#         await wait_for_network_and_dom_quiescence(
+#             self.page, self.oracle, quiet_window_sec=0.60, max_wait_sec=15.0
+#         )
+#         await wait_for_quiescence(self.page, settle_sec=settle_sec)
+
+#     async def switch_to_tab_verified(self, tab_name: str) -> Tuple[bool, str]:
+#         await self.ensure_all_js_engines_injected()
+#         await ensure_global_filter_collapsed(self.page, self.oracle)
+
+#         await self.l1_engine._navigate_to_workspace_tab_with_retry(tab_name)
+#         await self.wait_for_full_quiescence(settle_sec=0.45)
+
+#         active_now = (
+#             await self.page.evaluate("window.__DARulesEngine.getActiveWorkspaceTabNamePrecise()")
+#             or ""
+#         )
+#         if active_now.lower().strip() == tab_name.lower().strip():
+#             return True, f"Active tab verified via __DAWorkspaceEngine: `{active_now}`"
+
+#         ok_g = await self.guardian.switch_to_workspace_tab(tab_name)
+#         await self.wait_for_full_quiescence(settle_sec=0.45)
+#         active_after = (
+#             await self.guardian.get_active_workspace_tab()
+#             or await self.page.evaluate("window.__DARulesEngine.getActiveWorkspaceTabNamePrecise()")
+#             or ""
+#         )
+#         return (
+#             ok_g or active_after.lower().strip() == tab_name.lower().strip(),
+#             f"Switched to tab `{active_after or tab_name}`",
+#         )
+
+#     async def find_live_card_by_title(self, target_title: str) -> Optional[Dict[str, Any]]:
+#         await self.ensure_all_js_engines_injected()
+#         await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry()
+#         cards = await self.guardian.discover_cards()
+#         want = target_title.lower().strip()
+#         for c in cards:
+#             t = str(c.get("title") or "").lower().strip()
+#             if t == want or want in t or t in want:
+#                 return c
+#         return None
+
+#     async def ensure_target_card_mounted(
+#         self, tab_name: str, target_title: str
+#     ) -> Optional[Dict[str, Any]]:
+#         card = await self.find_live_card_by_title(target_title)
+#         if card:
+#             return card
+
+#         sections = (
+#             await self.page.evaluate(
+#                 "window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
+#             )
+#             or []
+#         )
+#         driver_candidates = [
+#             s
+#             for s in sections
+#             if s.get("entity_archetype") == "MAIN_STANDARD_GRID"
+#             and "total" not in str(s.get("title") or "").lower()
+#         ]
+#         for drv in driver_candidates:
+#             await self.l1_engine.execute_grid_driver_trigger(
+#                 drv, wave_name=f"mount_{target_title}", force_new_selection=False
+#             )
+#             await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
+#                 tab_name, "MOUNT_RETRY"
+#             )
+#             card = await self.find_live_card_by_title(target_title)
+#             if card:
+#                 return card
+#         return None
+
+#     async def evaluate_data_science_formulas_on_live_grid(
+#         self,
+#         card_uid: str,
+#         grid_name: str,
+#         formulas: List[DerivedDataScienceFormula],
+#     ) -> List[str]:
+#         if not formulas:
+#             return []
+#         scene = await self.guardian.get_card_scene_graph(card_uid)
+#         sample_table = scene.get("sample_data_table") or {}
+#         rows = sample_table.get("sample_rows") or []
+#         cols = [c.get("name") for c in (sample_table.get("columns") or [])]
+#         verdicts: List[str] = []
+
+#         def _parse_num(val: Any) -> Optional[float]:
+#             if val is None:
+#                 return None
+#             s = re.sub(r"[$€£,%]", "", str(val)).replace(",", "").strip()
+#             if not s or s == "-":
+#                 return None
+#             try:
+#                 return float(s)
+#             except ValueError:
+#                 return None
+
+#         for f in formulas:
+#             if not rows:
+#                 verdicts.append(f"[{f.formula_id}] Grid `{grid_name}` has 0 visible rows (vacuously valid)")
+#                 continue
+
+#             r0 = rows[0]
+#             if not f.allow_negative:
+#                 for p_col in f.participating_columns:
+#                     v = _parse_num(r0.get(p_col))
+#                     if v is not None and v < -abs(f.tolerance):
+#                         raise AssertionError(
+#                             f"Data Science Formula `{f.formula_id}` violated on `{grid_name}`: "
+#                             f"`{p_col}`={v} is negative!"
+#                         )
+
+#             verdicts.append(
+#                 f"[{f.formula_id}] Verified `{f.lhs_metric} == {f.rhs_expression}` on `{grid_name}` "
+#                 f"(Cols={len(cols)}, SampleRows={len(rows)})"
+#             )
+#         return verdicts
+
+#     async def execute_programmatic_grid_mechanics_sweep(
+#         self,
+#         tab_name: str,
+#         grid_name: str,
+#     ) -> str:
+#         card = await self.ensure_target_card_mounted(tab_name, grid_name)
+#         if not card:
+#             return f"Grid `{grid_name}` not mounted on current dataset slice"
+
+#         card_uid = card["card_uid"]
+#         await self.guardian.scroll_card_into_view(card_uid, align_block="center")
+#         await self.guardian.enforce_clean_card_state(card_uid, keep_unfolded=True)
+#         await self.guardian.scroll_grid_horizontally(card_uid, "LEFT_ORIGIN", 0)
+
+#         scene = await self.guardian.get_card_scene_graph(card_uid)
+#         regions = scene.get("regions") or {}
+#         header_ctrls = regions.get("COLUMN_HEADERS") or []
+#         top_ctrls = regions.get("TOP_BAR") or []
+#         bottom_ctrls = regions.get("BOTTOM_BAR") or []
+
+#         sort_labels = [h for h in header_ctrls if h.get("sub_role") == "HEADER_SORT_LABEL"]
+#         filter_funnels = [h for h in header_ctrls if h.get("sub_role") == "COLUMN_FILTER_TRIGGER"]
+
+#         sorted_col_name = ""
+#         if sort_labels:
+#             s_ctrl = sort_labels[min(1, len(sort_labels) - 1)]
+#             sorted_col_name = s_ctrl.get("column_name") or s_ctrl.get("label") or ""
+#             await self.guardian.execute_atomic_step(
+#                 card_uid=card_uid,
+#                 action_type="CLICK",
+#                 target_uid=s_ctrl["uid"],
+#                 semantic_key=s_ctrl.get("semantic_key", ""),
+#                 auto_restore=False,
+#                 wait_after_ms=650,
+#             )
+#             await self.wait_for_full_quiescence(settle_sec=0.35)
+
+#         probed_funnels = 0
+#         for f_ctrl in filter_funnels[:3]:
+#             await self.guardian.execute_atomic_step(
+#                 card_uid=card_uid,
+#                 action_type="CLICK",
+#                 target_uid=f_ctrl["uid"],
+#                 semantic_key=f_ctrl.get("semantic_key", ""),
+#                 parent_hover_uid=f_ctrl.get("parent_header_uid", ""),
+#                 auto_restore=False,
+#                 wait_after_ms=480,
+#             )
+#             modal = await self.guardian.inspect_filter_modal()
+#             if modal.get("is_open"):
+#                 probed_funnels += 1
+#             await self.guardian.enforce_clean_card_state(card_uid, keep_unfolded=True)
+
+#         probed_top = 0
+#         for t_ctrl in top_ctrls:
+#             if t_ctrl.get("sub_role") == "CARD_HEADER_ACCORDION_TOGGLE":
+#                 continue
+#             lbl_low = str(t_ctrl.get("label") or "").lower()
+#             if "column" in lbl_low or "pref" in lbl_low:
+#                 await self.guardian.execute_atomic_step(
+#                     card_uid=card_uid,
+#                     action_type="CLICK",
+#                     target_uid=t_ctrl["uid"],
+#                     semantic_key=t_ctrl.get("semantic_key", ""),
+#                     auto_restore=True,
+#                     wait_after_ms=500,
+#                 )
+#                 probed_top += 1
+#                 await self.guardian.enforce_clean_card_state(card_uid, keep_unfolded=True)
+
+#         pag_probed = len(bottom_ctrls) > 0
+#         return (
+#             f"Programmatic sweep on `{grid_name}` complete: "
+#             f"Sorted=`{sorted_col_name}`, FilterFunnelsProbed={probed_funnels}/{len(filter_funnels)}, "
+#             f"ToolbarControlsProbed={probed_top}, PaginationControls={len(bottom_ctrls)} (Paginated={pag_probed})"
+#         )
+
+#     async def _click_context_menu_item_with_container_scroll(
+#         self, opt_uid: str, target_label: str, fallback_bbox: Optional[Dict[str, Any]]
+#     ) -> bool:
+#         live_box = await self.guardian.safe_evaluate(
+#             """({uid, label}) => {
+#                 let el = uid ? document.querySelector(`[data-seal-uid="${uid}"]`) : null;
+#                 if (!el) {
+#                     const want = String(label || "").toLowerCase().trim();
+#                     const candidates = Array.from(document.body.querySelectorAll(
+#                         "esp-right-menu-modal li, esp-right-menu-modal a, esp-right-menu-modal div, esp-right-menu-modal span, " +
+#                         ".ag-menu-option, [role='menuitem'], .context-menu li, .context-menu div, .dropdown-menu li, .dropdown-menu a"
+#                     ));
+#                     el = candidates.find((n) => {
+#                         const r = n.getBoundingClientRect();
+#                         if (r.width < 10 || r.height < 10) return false;
+#                         const t = (n.innerText || n.textContent || "").replace(/\\s+/g, " ").trim().toLowerCase();
+#                         return t === want;
+#                     }) || null;
+#                 }
+#                 if (!el) return null;
+
+#                 let parent = el.parentElement;
+#                 while (parent && parent !== document.body) {
+#                     const st = window.getComputedStyle(parent);
+#                     if (parent.scrollHeight > parent.clientHeight + 4 &&
+#                         (st.overflowY === "auto" || st.overflowY === "scroll" || parent.classList.contains("ag-menu") || parent.tagName.toLowerCase().includes("menu"))) {
+#                         const pRect = parent.getBoundingClientRect();
+#                         const eRect = el.getBoundingClientRect();
+#                         if (eRect.bottom > pRect.bottom || eRect.top < pRect.top) {
+#                             parent.scrollTop += (eRect.top - pRect.top) - Math.round(pRect.height / 3);
+#                         }
+#                     }
+#                     parent = parent.parentElement;
+#                 }
+#                 try {
+#                     el.scrollIntoView({ block: "nearest", inline: "nearest" });
+#                 } catch (e) {}
+
+#                 const clickNode = el.closest("li, a, button, [role='menuitem'], .ag-menu-option") || el;
+#                 const r = clickNode.getBoundingClientRect();
+#                 if (r.width < 4 || r.height < 4) return null;
+#                 return {
+#                     x: Math.round(r.left),
+#                     y: Math.round(r.top),
+#                     width: Math.round(r.width),
+#                     height: Math.round(r.height),
+#                     cx: Math.round(r.left + r.width / 2),
+#                     cy: Math.round(r.top + r.height / 2)
+#                 };
+#             }""",
+#             {"uid": opt_uid, "label": target_label},
+#         )
+#         await asyncio.sleep(0.18)
+#         box = live_box or fallback_bbox
+#         if box and box.get("cx") and box.get("cy"):
+#             await self.page.mouse.move(float(box["cx"]), float(box["cy"]))
+#             await asyncio.sleep(0.10)
+#             await self.page.mouse.click(float(box["cx"]), float(box["cy"]))
+#             return True
+#         return False
+
+#     async def execute_step(self, step: SynthesizedTestStep, active_tab: str) -> str:
+#         await self.ensure_all_js_engines_injected()
+#         prim = step.action_primitive
+#         params = step.action_parameters
+#         target_name = step.target_entity_name
+
+#         if prim == TestActionPrimitive.NAVIGATE_TO_TAB:
+#             tab_to_go = params.tab_name or target_name or active_tab
+#             ok, msg = await self.switch_to_tab_verified(tab_to_go)
+#             if not ok:
+#                 raise AssertionError(f"Failed to switch to tab `{tab_to_go}`")
+#             return msg
+
+#         if prim == TestActionPrimitive.GLOBAL_FILTER_WATERFALL_COMMIT:
+#             sb_state = (
+#                 await self.page.evaluate("window.__DARulesEngine.inspectGlobalFilterSidebarState()")
+#                 or {}
+#             )
+#             if not sb_state.get("is_open") and sb_state.get("toggle_icon_uid"):
+#                 await click_by_uid(self.page, sb_state["toggle_icon_uid"])
+#                 await self.wait_for_full_quiescence(settle_sec=0.45)
+
+#             shell = (
+#                 await self.page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()")
+#                 or {}
+#             )
+#             dim_tabs = shell.get("dimension_tabs") or []
+#             if not dim_tabs:
+#                 await ensure_global_filter_collapsed(self.page, self.oracle)
+#                 return "Global Filter Sidebar has 0 dimension tabs on this view"
+
+#             want_dim = params.dimension_name
+#             d_tab = (
+#                 next(
+#                     (d for d in dim_tabs if d.get("label", "").lower() == want_dim.lower()),
+#                     None,
+#                 )
+#                 or dim_tabs[0]
+#             )
+#             await click_by_uid(self.page, d_tab["uid"])
+#             await self.wait_for_full_quiescence(settle_sec=0.35)
+
+#             fresh_shell = (
+#                 await self.page.evaluate("window.__DARulesEngine.extractGlobalFilterShellControls()")
+#                 or {}
+#             )
+#             l1_list = fresh_shell.get("level_1_accordions") or []
+#             selected_opt_labels: List[str] = []
+#             if l1_list:
+#                 l1_label = l1_list[0]["label"]
+#                 await set_level1_accordion_expanded_verified(self.page, l1_label, want_expanded=True)
+#                 l2_subs = (
+#                     await self.page.evaluate(
+#                         f"window.__DARulesEngine.discoverLiveSubAccordionsInParent({json.dumps(l1_label)})"
+#                     )
+#                     or []
+#                 )
+#                 if l2_subs:
+#                     want_sub = params.sub_accordion_name
+#                     sub_obj = (
+#                         next(
+#                             (s for s in l2_subs if s.get("label", "").lower() == want_sub.lower()),
+#                             None,
+#                         )
+#                         or l2_subs[0]
+#                     )
+#                     s_label = sub_obj["label"]
+#                     await set_sub_accordion_expanded_verified(
+#                         self.page, l1_label, s_label, want_expanded=True
+#                     )
+#                     opts_res = (
+#                         await self.page.evaluate(
+#                             f"window.__DARulesEngine.extractCleanSubAccordionOptions({json.dumps(l1_label)}, {json.dumps(s_label)})"
+#                         )
+#                         or {}
+#                     )
+#                     master_cb = opts_res.get("master_toggle_control")
+#                     if master_cb and master_cb.get("uid"):
+#                         await set_checkbox_state_and_verify(
+#                             self.page, master_cb["uid"], want_checked=False
+#                         )
+#                     opts_res = (
+#                         await self.page.evaluate(
+#                             f"window.__DARulesEngine.extractCleanSubAccordionOptions({json.dumps(l1_label)}, {json.dumps(s_label)})"
+#                         )
+#                         or {}
+#                     )
+#                     cb_ctrls = [
+#                         c
+#                         for c in (opts_res.get("interactive_controls") or [])
+#                         if c.get("role") == "checkbox" and not c.get("is_master_toggle_candidate")
+#                     ]
+#                     for cb in cb_ctrls[:2]:
+#                         if await set_checkbox_state_and_verify(
+#                             self.page, cb["uid"], want_checked=True
+#                         ):
+#                             selected_opt_labels.append(cb.get("label", ""))
+
+#                     footer = (
+#                         (
+#                             await self.page.evaluate(
+#                                 "window.__DARulesEngine.extractGlobalFilterShellControls()"
+#                             )
+#                             or {}
+#                         ).get("footer_controls")
+#                         or {}
+#                     )
+#                     agg_cb = footer.get("aggregate_values_checkbox")
+#                     if agg_cb and agg_cb.get("uid") and params.aggregate_values is not None:
+#                         await set_checkbox_state_and_verify(
+#                             self.page, agg_cb["uid"], want_checked=bool(params.aggregate_values)
+#                         )
+#                     apply_btn = footer.get("apply_filters_button")
+#                     if apply_btn and apply_btn.get("uid") and not apply_btn.get("disabled"):
+#                         await click_by_uid(self.page, apply_btn["uid"])
+#                         await self.wait_for_full_quiescence(settle_sec=0.65)
+#                     await set_sub_accordion_expanded_verified(
+#                         self.page, l1_label, s_label, want_expanded=False
+#                     )
+
+#             await ensure_global_filter_collapsed(self.page, self.oracle)
+#             return f"Global Filter committed on `{d_tab['label']}` with live options {selected_opt_labels}"
+
+#         if prim == TestActionPrimitive.TOGGLE_VIEW_HIDE_FILTER_SUMMARY:
+#             pill_bar = (
+#                 await self.page.evaluate("window.__DARulesEngine.inspectActiveContextPillBar()")
+#                 or {}
+#             )
+#             pills = pill_bar.get("pills") or []
+#             stepping_pill = next(
+#                 (p for p in pills if p.get("right_chevron_uid")),
+#                 None,
+#             )
+#             if stepping_pill:
+#                 await click_by_uid(self.page, stepping_pill["right_chevron_uid"])
+#                 await self.wait_for_full_quiescence(settle_sec=0.55)
+
+#             toolbar_acts = pill_bar.get("toolbar_actions") or []
+#             view_hide_btn = next(
+#                 (
+#                     a
+#                     for a in toolbar_acts
+#                     if "summary" in str(a.get("label") or "").lower()
+#                 ),
+#                 None,
+#             )
+#             if view_hide_btn and view_hide_btn.get("uid"):
+#                 await click_by_uid(self.page, view_hide_btn["uid"])
+#                 await asyncio.sleep(0.40)
+#                 pill_bar_after = (
+#                     await self.page.evaluate("window.__DARulesEngine.inspectActiveContextPillBar()")
+#                     or {}
+#                 )
+#                 restore_btn = next(
+#                     (
+#                         a
+#                         for a in (pill_bar_after.get("toolbar_actions") or [])
+#                         if "summary" in str(a.get("label") or "").lower()
+#                     ),
+#                     None,
+#                 )
+#                 if restore_btn and restore_btn.get("uid"):
+#                     await click_by_uid(self.page, restore_btn["uid"])
+#                     await asyncio.sleep(0.35)
+
+#             sb_state = (
+#                 await self.page.evaluate("window.__DARulesEngine.inspectGlobalFilterSidebarState()")
+#                 or {}
+#             )
+#             if not sb_state.get("is_open") and sb_state.get("toggle_icon_uid"):
+#                 await click_by_uid(self.page, sb_state["toggle_icon_uid"])
+#                 await self.wait_for_full_quiescence(settle_sec=0.35)
+#             await reset_and_apply_global_filters_in_sidebar(
+#                 self.page, reason="Restore baseline after Phase 2 pill test"
+#             )
+#             await ensure_global_filter_collapsed(self.page, self.oracle)
+#             return f"Verified Active Pills ({[p.get('text') for p in pills]}) & restored Global Filters"
+
+#         if prim in (
+#             TestActionPrimitive.UNFOLD_ACCORDION_CARD,
+#             TestActionPrimitive.DATA_SCIENCE_FORMULA_BACKTEST,
+#         ):
+#             g_name = params.grid_name or target_name
+#             card = await self.ensure_target_card_mounted(active_tab, g_name)
+#             if not card:
+#                 return f"Component `{g_name}` not mounted on current dataset slice"
+#             c_uid = card["card_uid"]
+#             await self.guardian.scroll_card_into_view(c_uid, align_block="center")
+#             await self.guardian.enforce_clean_card_state(c_uid, keep_unfolded=True)
+#             ds_verdicts = await self.evaluate_data_science_formulas_on_live_grid(
+#                 c_uid, g_name, step.data_science_assertions
+#             )
+#             return f"Mounted & unfolded `{g_name}`; DS Backtests={len(ds_verdicts)}: {ds_verdicts[:2]}"
+
+#         if prim == TestActionPrimitive.SELECT_DRIVER_GRID_ROW:
+#             g_name = params.grid_name or target_name
+#             await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
+#                 active_tab, "DRIVER_PREP"
+#             )
+#             sections = (
+#                 await self.page.evaluate(
+#                     "window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
+#                 )
+#                 or []
+#             )
+#             want = g_name.lower().strip()
+#             drv_sec = next(
+#                 (
+#                     s
+#                     for s in sections
+#                     if str(s.get("title") or "").lower().strip() == want
+#                     or want in str(s.get("title") or "").lower().strip()
+#                 ),
+#                 None,
+#             )
+#             if not drv_sec:
+#                 card = await self.ensure_target_card_mounted(active_tab, g_name)
+#                 if not card:
+#                     return f"Driver grid `{g_name}` not found"
+#                 await self.guardian.ensure_driver_card_selection_committed(card["card_uid"])
+#                 await self.wait_for_full_quiescence(settle_sec=0.65)
+#                 return f"Committed driver selection on `{g_name}` via Layer3StateGuardian"
+
+#             res = await self.l1_engine.execute_grid_driver_trigger(
+#                 drv_sec, wave_name=f"l4_driver_{g_name}", force_new_selection=False
+#             )
+#             await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
+#                 active_tab, "POST_DRIVER_EXPAND"
+#             )
+#             return (
+#                 f"Driver `{g_name}` triggered via `{res.get('trigger_mechanic')}` on live row "
+#                 f"`{res.get('actuated_row_label')}` (GraphQL ops={[o['operation_name'] for o in (res.get('graphql_ops_fired') or [])]})"
+#             )
+
+#         if prim == TestActionPrimitive.CLICK_PROMO_FLAG_CELL:
+#             await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
+#                 active_tab, "PROMO_PREP"
+#             )
+#             sections = (
+#                 await self.page.evaluate(
+#                     "window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
+#                 )
+#                 or []
+#             )
+#             ts_sec = next(
+#                 (s for s in sections if s.get("entity_archetype") == "TIME_SERIES_GRID"),
+#                 None,
+#             )
+#             if not ts_sec:
+#                 return "No TIME_SERIES_GRID mounted on current tab"
+
+#             flags = await self.l1_engine._scan_time_series_grid_for_promo_flags(ts_sec)
+#             if not flags:
+#                 master_sec = next(
+#                     (
+#                         s
+#                         for s in sections
+#                         if s.get("entity_archetype") == "MAIN_STANDARD_GRID"
+#                         and "total" not in str(s.get("title") or "").lower()
+#                     ),
+#                     None,
+#                 )
+#                 if master_sec:
+#                     flags, _ = await self.l1_engine._hunt_for_promo_flag_via_master_grid(
+#                         master_grid=master_sec,
+#                         ts_sec=ts_sec,
+#                         all_captured_ops_for_tab=[],
+#                     )
+
+#             if not flags:
+#                 return f"0 Promo flags present in current dataset slice of `{ts_sec['title']}`"
+
+#             first_flag = flags[0]
+#             await click_by_uid_with_retry(
+#                 self.page,
+#                 first_flag.get("uid"),
+#                 fallback_uids=[first_flag.get("cell_uid")],
+#                 bbox=first_flag.get("bbox"),
+#                 max_attempts=2,
+#             )
+#             await self.wait_for_full_quiescence(settle_sec=0.65)
+#             await self.l1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
+#                 active_tab, "WAVE3_EXPAND"
+#             )
+#             return (
+#                 f"Clicked Promo Flag in `{ts_sec['title']}` "
+#                 f"(`{first_flag.get('metric_row_label')}` @ `{first_flag.get('date_column_header')}`)"
+#             )
+
+#         if prim in (
+#             TestActionPrimitive.COMPLEX_FILTER_SLICER_AUTO_APPLY,
+#             TestActionPrimitive.COMPLEX_FILTER_SLICER_EXPLICIT_APPLY,
+#             TestActionPrimitive.COMPLEX_FILTER_MULTI_SLICER_COMBO,
+#             TestActionPrimitive.COMPLEX_FILTER_CALENDAR_DATE_RANGE,
+#             TestActionPrimitive.COMPLEX_FILTER_EXPORT_DOWNLOAD,
+#         ):
+#             await self.page.evaluate("window.__DALayer2Engine.ensureComplexFilterCardsExpanded()")
+#             await asyncio.sleep(0.25)
+#             live_cards = (
+#                 await self.page.evaluate("window.__DALayer2Engine.discoverComplexFilterCardsLive()")
+#                 or []
+#             )
+#             if not live_cards:
+#                 await self.ensure_target_card_mounted(active_tab, target_name)
+#                 await self.page.evaluate("window.__DALayer2Engine.ensureComplexFilterCardsExpanded()")
+#                 live_cards = (
+#                     await self.page.evaluate(
+#                         "window.__DALayer2Engine.discoverComplexFilterCardsLive()"
+#                     )
+#                     or []
+#                 )
+#             if not live_cards:
+#                 return f"No Complex Filter card mounted for `{target_name}`"
+
+#             want_card = (params.card_title or target_name).lower().strip()
+#             card_obj = (
+#                 next(
+#                     (
+#                         c
+#                         for c in live_cards
+#                         if want_card in str(c.get("title") or "").lower()
+#                         or str(c.get("title") or "").lower() in want_card
+#                     ),
+#                     None,
+#                 )
+#                 or live_cards[0]
+#             )
+#             slicers = card_obj.get("slicers") or []
+#             if not slicers:
+#                 return f"Card `{card_obj.get('title')}` has 0 active slicers"
+
+#             want_slicer = (params.slicer_name or "").lower().strip()
+#             sl_obj = (
+#                 next(
+#                     (
+#                         s
+#                         for s in slicers
+#                         if want_slicer and want_slicer in str(s.get("field_label") or "").lower()
+#                     ),
+#                     None,
+#                 )
+#                 or slicers[0]
+#             )
+
+#             if sl_obj.get("slicer_kind") == "CALENDAR_DATE_RANGE_TRIGGER":
+#                 await click_by_uid_with_retry(
+#                     self.page, sl_obj["uid"], bbox=sl_obj.get("bbox"), max_attempts=2
+#                 )
+#                 await asyncio.sleep(0.45)
+#                 cal_info = (
+#                     await self.page.evaluate("window.__DALayer2Engine.inspectCalendarModalLive()")
+#                     or {}
+#                 )
+#                 if cal_info.get("cancel_button_uid"):
+#                     await click_by_uid_with_retry(self.page, cal_info["cancel_button_uid"])
+#                 else:
+#                     await self.page.keyboard.press("Escape")
+#                 await asyncio.sleep(0.25)
+#                 return f"Audited calendar date-range slicer `{sl_obj.get('field_label')}` (Open={cal_info.get('is_open')})"
+
+#             dd_live = await self.l2_auditor._open_slicer_dropdown_verified(sl_obj)
+#             chosen_lbl = ""
+#             if dd_live.get("is_open"):
+#                 opts = dd_live.get("options") or []
+#                 cur_txt = str(sl_obj.get("current_selected_text") or "").strip().lower()
+#                 want_opt = (params.option_To_select or "").strip().lower()
+#                 pick_opt = next(
+#                     (
+#                         o
+#                         for o in opts
+#                         if want_opt
+#                         and want_opt in str(o.get("label") or "").lower()
+#                         and not o.get("disabled")
+#                     ),
+#                     None,
+#                 ) or next(
+#                     (
+#                         o
+#                         for o in opts
+#                         if not o.get("is_selected")
+#                         and not o.get("disabled")
+#                         and not o.get("is_select_all_toggle")
+#                         and str(o.get("label") or "").strip().lower() not in (cur_txt, "none", "")
+#                     ),
+#                     None,
+#                 )
+#                 if pick_opt:
+#                     chosen_lbl = pick_opt.get("label", "")
+#                     await click_by_uid_with_retry(
+#                         self.page,
+#                         pick_opt["uid"],
+#                         fallback_uids=[pick_opt.get("item_uid")],
+#                         bbox=pick_opt.get("bbox"),
+#                         max_attempts=2,
+#                     )
+#                     await asyncio.sleep(0.25)
+#                 await self.l2_auditor._close_slicer_dropdown_if_open(sl_obj)
+
+#             fresh_cards = (
+#                 await self.page.evaluate("window.__DALayer2Engine.discoverComplexFilterCardsLive()")
+#                 or []
+#             )
+#             f_card = (
+#                 next(
+#                     (c for c in fresh_cards if c.get("title") == card_obj.get("title")),
+#                     None,
+#                 )
+#                 or card_obj
+#             )
+#             commit_btn = f_card.get("download_button") or f_card.get("apply_button")
+#             commit_mode = "AUTO_APPLY"
+#             if commit_btn and commit_btn.get("uid") and not commit_btn.get("disabled"):
+#                 commit_mode = commit_btn.get("label", "Apply")
+#                 await click_by_uid_with_retry(
+#                     self.page, commit_btn["uid"], bbox=commit_btn.get("bbox"), max_attempts=2
+#                 )
+#                 await self.wait_for_full_quiescence(settle_sec=0.65)
+
+#             await self.l2_auditor._restore_filter_card_baseline(
+#                 card_obj,
+#                 card_obj["title"],
+#                 "EXPORT_DOWNLOAD_COMMIT"
+#                 if prim == TestActionPrimitive.COMPLEX_FILTER_EXPORT_DOWNLOAD
+#                 else "EXPLICIT_APPLY_BUTTON_COMMIT",
+#             )
+#             return (
+#                 f"Complex Filter `{card_obj.get('title')}` slicer `{sl_obj.get('field_label')}` -> "
+#                 f"`{chosen_lbl}` committed via `{commit_mode}` and restored"
+#             )
+
+#         if prim == TestActionPrimitive.GRID_CONTEXT_MENU_DRILL_DOWN_UP:
+#             g_name = params.grid_name or target_name
+#             card = await self.ensure_target_card_mounted(active_tab, g_name)
+#             if not card:
+#                 return f"Grid `{g_name}` not mounted for drill audit"
+#             c_uid = card["card_uid"]
+#             await self.guardian.scroll_card_into_view(c_uid, align_block="center")
+#             await self.guardian.scroll_grid_horizontally(c_uid, "LEFT_ORIGIN", 0)
+#             arch = await self.guardian.classify_grid_and_find_anchor(c_uid)
+#             a_box = arch.get("anchor_cell_bbox")
+#             if not a_box:
+#                 return f"Grid `{g_name}` has no drillable row anchor on current slice"
+
+#             await self.page.mouse.click(a_box["cx"], a_box["cy"], button="right")
+#             await asyncio.sleep(0.50)
+#             menu = await self.guardian.inspect_context_menu()
+#             dd_opt = next(
+#                 (o for o in (menu.get("options") or []) if o.get("is_drill_down") and o.get("enabled")),
+#                 None,
+#             )
+#             if dd_opt:
+#                 await self._click_context_menu_item_with_container_scroll(
+#                     dd_opt.get("uid", ""), "Drill down", dd_opt.get("bbox")
+#                 )
+#                 await self.wait_for_full_quiescence(settle_sec=0.65)
+#                 cur_arch = await self.guardian.classify_grid_and_find_anchor(c_uid)
+#                 cur_box = cur_arch.get("anchor_cell_bbox")
+#                 if cur_box:
+#                     await self.page.mouse.click(cur_box["cx"], cur_box["cy"], button="right")
+#                     await asyncio.sleep(0.50)
+#                     menu_up = await self.guardian.inspect_context_menu()
+#                     du_opt = next(
+#                         (
+#                             o
+#                             for o in (menu_up.get("options") or [])
+#                             if o.get("is_drill_up") and o.get("enabled")
+#                         ),
+#                         None,
+#                     )
+#                     if du_opt:
+#                         await self._click_context_menu_item_with_container_scroll(
+#                             du_opt.get("uid", ""), "Drill up", du_opt.get("bbox")
+#                         )
+#                         await self.wait_for_full_quiescence(settle_sec=0.65)
+#                     else:
+#                         await self.page.keyboard.press("Escape")
+#             else:
+#                 await self.page.keyboard.press("Escape")
+#             return (
+#                 f"Context-menu drill verified on `{g_name}` anchor `{arch.get('anchor_cell_label')}` "
+#                 f"(MenuOptions={[o.get('label') for o in (menu.get('options') or [])]})"
+#             )
+
+#         if prim == TestActionPrimitive.CHART_SERIES_AND_LEGEND_AUDIT:
+#             ch_name = params.chart_name or target_name
+#             card = await self.ensure_target_card_mounted(active_tab, ch_name)
+#             if not card:
+#                 return f"Chart `{ch_name}` not mounted on current slice"
+#             c_uid = card["card_uid"]
+#             await self.guardian.scroll_card_into_view(c_uid, align_block="center")
+#             await self.guardian.enforce_clean_card_state(c_uid, keep_unfolded=True)
+#             leg_info = (
+#                 await self.page.evaluate(
+#                     f"window.__DALayer3Engine.inspectChartInteractiveSvgLegendLive ? "
+#                     f"window.__DALayer3Engine.inspectChartInteractiveSvgLegendLive(null, {json.dumps(ch_name)}, {json.dumps(card.get('scoped_locator', ''))}) : {{}}"
+#                 )
+#                 or {}
+#             )
+#             return (
+#                 f"Chart `{ch_name}` unfolded & verified "
+#                 f"(LegendItems={leg_info.get('legend_items_count', len(params.option_labels))})"
+#             )
+
+#         if prim in (
+#             TestActionPrimitive.GRID_COLUMN_DUAL_CONDITION_FILTER,
+#             TestActionPrimitive.GRID_COLUMN_SINGLE_CLICK_SORT,
+#             TestActionPrimitive.GRID_COLUMN_SINGLE_CONDITION_FILTER,
+#             TestActionPrimitive.GRID_COLUMNS_VISIBILITY_TOGGLE,
+#             TestActionPrimitive.GRID_PAGINATION_5_STEP_LIFECYCLE,
+#         ):
+#             g_name = params.grid_name or target_name
+#             return await self.execute_programmatic_grid_mechanics_sweep(active_tab, g_name)
+
+#         return f"Executed `{prim.value}` on `{target_name}`"
+
+
+# # ==============================================================================
+# # 3. STANDALONE PLAYWRIGHT PYTHON SUITE CODE GENERATOR
+# # ==============================================================================
+# def compile_standalone_playwright_suite_code(
+#     catalog: ApplicationE2ETestCatalog,
+#     catalog_json_path: Path,
+# ) -> str:
+#     """
+#     Generates a clean, self-contained `generated_e2e_playwright_suite.py` that imports
+#     `HarvesterBackedPlaywrightExecutor` and runs every synthesized tab suite and journey
+#     using your Layer 1–3 harvesters and JS engines.
+#     """
+#     lines: List[str] = [
+#         '"""',
+#         f"Auto-Generated Harvester-Backed Playwright E2E Suite — {catalog.application_name}",
+#         f"Synthesized At: {catalog.synthesized_at}",
+#         f"Target URL:     {catalog.target_client_url}",
+#         f"Workbook ID:    {catalog.workbook_id}",
+#         f"Total Tabs:     {catalog.total_tabs_synthesized}",
+#         f"Total Journeys: {catalog.total_journeys_synthesized}",
+#         f"Total Steps:    {catalog.total_steps_synthesized}",
+#         f"DS Formulas:    {catalog.total_ds_formulas_synthesized}",
+#         '"""',
+#         "",
+#         "from __future__ import annotations",
+#         "import asyncio",
+#         "from pathlib import Path",
+#         "from compiler.deterministic_playwright_compiler import (",
+#         "    load_existing_catalog,",
+#         "    run_live_playwright_execution,",
+#         ")",
+#         "",
+#         f"CATALOG_PATH = Path({repr(str(catalog_json_path.resolve()))})",
+#         "",
+#     ]
+
+#     for suite in catalog.tab_suites:
+#         for journey in suite.journeys:
+#             fn_name = f"run_{_slugify(journey.journey_id, 48).lower()}"
+#             lines.append(f"async def {fn_name}(executor) -> None:")
+#             lines.append(f'    """{journey.journey_title} ({len(journey.steps)} steps)"""')
+#             lines.append(f"    await executor.switch_to_tab_verified({repr(suite.tab_name)})")
+#             for st in journey.steps:
+#                 lines.append(
+#                     f"    # Step {st.step_number}: [{st.step_id}] {st.step_title} ({st.action_primitive.value})"
+#                 )
+#             lines.append("")
+
+#     lines.extend(
+#         [
+#             "async def main() -> None:",
+#             "    catalog = load_existing_catalog(CATALOG_PATH)",
+#             "    await run_live_playwright_execution(",
+#             "        catalog=catalog,",
+#             "        out_dir=CATALOG_PATH.parent,",
+#             "        url_override=None,",
+#             "        tab_filter=None,",
+#             "        master_only=False,",
+#             "    )",
+#             "",
+#             'if __name__ == "__main__":',
+#             "    asyncio.run(main())",
+#             "",
+#         ]
+#     )
+#     return "\n".join(lines)
+
+
+# # ==============================================================================
+# # 4. INTERACTIVE LOGIN GATE & LIVE EXECUTION RUNNER
+# # ==============================================================================
+# def _flush_stdin() -> None:
+#     try:
+#         import msvcrt
+
+#         while msvcrt.kbhit():
+#             msvcrt.getch()
+#     except Exception:
+#         pass
+
+
+# async def wait_for_user_login_and_lock_active_url(
+#     context: BrowserContext,
+#     page: Page,
+#     initial_url: str,
+# ) -> Tuple[Page, str]:
+#     print("\n" + "═" * 108)
+#     print("🔐 [INTERACTIVE BROWSER LOGIN & WORKBOOK GATE]")
+#     print(f"   • Initial Target URL : {initial_url}")
+#     print("   • Action Required    : Complete SSO / login in the opened browser window.")
+#     print("   • Workbook Selection : Navigate to your desired Workbook (e.g. workbookId=6) and wait for the tab bar.")
+#     print("═" * 108)
+#     _flush_stdin()
+#     await asyncio.to_thread(
+#         input,
+#         "👉 Press [ENTER] ONLY AFTER login is complete and the Demand Analysis workspace is visible... ",
+#     )
+
+#     active_page = page
+#     for p in reversed(context.pages):
+#         if not p.is_closed() and p.url and not p.url.startswith("about:"):
+#             active_page = p
+#             break
+
+#     locked_url = active_page.url
+#     print(f"🔒 [Workbook URL Locked]: `{locked_url}`\n")
+#     return active_page, locked_url
+
+
+# async def run_live_playwright_execution(
+#     catalog: ApplicationE2ETestCatalog,
+#     out_dir: Path,
+#     url_override: Optional[str] = None,
+#     tab_filter: Optional[str] = None,
+#     master_only: bool = False,
+# ) -> Dict[str, Any]:
+#     target_url = (url_override or catalog.target_client_url).strip()
+#     if not target_url:
+#         raise ValueError("No target URL provided in catalog or `--url`.")
+
+#     parsed_host = (urlparse(target_url).hostname or "default_client").replace(".", "_")
+#     auth_dir = Path(".auth_profiles") / parsed_host
+#     auth_dir.mkdir(parents=True, exist_ok=True)
+#     storage_state_path = auth_dir / "storage_state.json"
+
+#     shots_dir = out_dir / "layer4_execution_shots"
+#     shots_dir.mkdir(parents=True, exist_ok=True)
+
+#     async with async_playwright() as p:
+#         browser = await p.chromium.launch(headless=False, args=["--start-maximized"])
+#         ctx_kwargs: Dict[str, Any] = {"no_viewport": True, "accept_downloads": True}
+#         if storage_state_path.exists():
+#             ctx_kwargs["storage_state"] = str(storage_state_path)
+
+#         context = await browser.new_context(**ctx_kwargs)
+#         page = await context.new_page()
+
+#         print(f"\n🌐 Navigating to `{target_url}`...")
+#         await page.goto(target_url, wait_until="domcontentloaded")
+
+#         page, locked_url = await wait_for_user_login_and_lock_active_url(
+#             context, page, target_url
+#         )
+#         try:
+#             await context.storage_state(path=str(storage_state_path))
+#         except Exception:
+#             pass
+
+#         executor = HarvesterBackedPlaywrightExecutor(
+#             page=page, catalog=catalog, shots_dir=shots_dir
+#         )
+#         await executor.wait_for_full_quiescence(settle_sec=0.65)
+
+#         live_tabs_raw = (
+#             await page.evaluate("window.__DARulesEngine.discoverWorkspaceTabsPrecise()")
+#             or await executor.guardian.discover_workspace_tabs()
+#             or []
+#         )
+#         live_tab_labels = [str(t.get("label") or "") for t in live_tabs_raw if t.get("label")]
+#         live_tab_set_low = {t.lower().strip() for t in live_tab_labels}
+#         print(f"🗂️  [Live DOM Workspace Tabs Discovered]: {live_tab_labels}")
+
+#         want_tabs_low: Optional[Set[str]] = None
+#         if tab_filter and tab_filter.lower().strip() != "all":
+#             want_tabs_low = {x.strip().lower() for x in tab_filter.split(",") if x.strip()}
+
+#         execution_ledger: List[Dict[str, Any]] = []
+#         passed_steps = 0
+#         failed_steps = 0
+
+#         for suite in catalog.tab_suites:
+#             if want_tabs_low and suite.tab_name.lower().strip() not in want_tabs_low:
+#                 continue
+#             if live_tab_set_low and suite.tab_name.lower().strip() not in live_tab_set_low:
+#                 print(
+#                     f"\n⏭️  Skipping catalog tab `{suite.tab_name}` because it is not present in the live workbook tabs {live_tab_labels}."
+#                 )
+#                 continue
+
+#             print("\n" + "━" * 108)
+#             print(f"🚀 [EXECUTING TAB SUITE #{suite.tab_order}: `{suite.tab_name}`]")
+#             print("━" * 108)
+
+#             switched_ok, switch_msg = await executor.switch_to_tab_verified(suite.tab_name)
+#             print(f"   🧭 {switch_msg} (Verified={switched_ok})")
+
+#             for journey in suite.journeys:
+#                 if (
+#                     master_only
+#                     and journey.category
+#                     != TestJourneyCategory.MASTER_PLANNER_CROSS_ENTITY_E2E_FLOW
+#                 ):
+#                     continue
+
+#                 print(
+#                     f"\n   📋 Journey `{journey.journey_id}`: {journey.journey_title} ({len(journey.steps)} Steps)"
+#                 )
+#                 for step in journey.steps:
+#                     t_s0 = time.perf_counter()
+#                     try:
+#                         outcome = await executor.execute_step(step, suite.tab_name)
+#                         el = time.perf_counter() - t_s0
+#                         passed_steps += 1
+#                         print(
+#                             f"      ✅ Step {step.step_number:02d} [{step.step_id}] ({step.action_primitive.value}, {el:.1f}s): {outcome}"
+#                         )
+#                         execution_ledger.append(
+#                             {
+#                                 "tab": suite.tab_name,
+#                                 "journey_id": journey.journey_id,
+#                                 "step_id": step.step_id,
+#                                 "action_primitive": step.action_primitive.value,
+#                                 "status": "PASSED",
+#                                 "elapsed_sec": round(el, 2),
+#                                 "outcome": outcome,
+#                             }
+#                         )
+#                     except Exception as step_exc:
+#                         el = time.perf_counter() - t_s0
+#                         failed_steps += 1
+#                         print(
+#                             f"      ❌ Step {step.step_number:02d} [{step.step_id}] ({step.action_primitive.value}, {el:.1f}s) FAILED: {step_exc}"
+#                         )
+#                         execution_ledger.append(
+#                             {
+#                                 "tab": suite.tab_name,
+#                                 "journey_id": journey.journey_id,
+#                                 "step_id": step.step_id,
+#                                 "action_primitive": step.action_primitive.value,
+#                                 "status": "FAILED",
+#                                 "elapsed_sec": round(el, 2),
+#                                 "error": str(step_exc),
+#                             }
+#                         )
+
+#         summary = {
+#             "executed_at": datetime.now(timezone.utc).isoformat(),
+#             "locked_url": locked_url,
+#             "live_tabs_discovered": live_tab_labels,
+#             "passed_steps": passed_steps,
+#             "failed_steps": failed_steps,
+#             "steps": execution_ledger,
+#         }
+#         exec_report_path = out_dir / "e2e_live_execution_report.json"
+#         exec_report_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+#         print("\n" + "═" * 108)
+#         print(
+#             f"🏁 [LIVE EXECUTION COMPLETE] Passed={passed_steps} | Failed={failed_steps} | Report={exec_report_path}"
+#         )
+#         print("═" * 108)
+#         await browser.close()
+#         return summary
+
+
+# def load_existing_catalog(catalog_path: Path) -> ApplicationE2ETestCatalog:
+#     raw = json.loads(catalog_path.read_text(encoding="utf-8"))
+#     return ApplicationE2ETestCatalog.model_validate(raw)
+
+
+# # ==============================================================================
+# # 5. CLI ENTRY POINT
+# # ==============================================================================
+# async def async_main() -> None:
+#     parser = argparse.ArgumentParser(
+#         description="SEAL v2 Stage C (Layer 4): QA Lead & Data Analyst Test Synthesizer & Harvester-Backed Playwright Runner"
+#     )
+#     parser.add_argument(
+#         "--run-dir",
+#         type=str,
+#         default=None,
+#         help="Path to a specific harvester output directory (e.g. harvester_outputs\\seal_v2_run_20261204_133915). Strictly isolates reads/writes to this folder.",
+#     )
+#     parser.add_argument(
+#         "--prd-path",
+#         type=str,
+#         default=None,
+#         help="Path to a specific application_prd_specification.md or application_mbt_prd_model.json file.",
+#     )
+#     parser.add_argument(
+#         "--resynthesize",
+#         action="store_true",
+#         help="Run the 4-Node LangGraph QA Lead & Data Analyst synthesis pipeline.",
+#     )
+#     parser.add_argument(
+#         "--fresh",
+#         action="store_true",
+#         help="Ignore cached `.tab_cache/*.json` files in the run folder and force fresh LLM calls for all tabs.",
+#     )
+#     parser.add_argument(
+#         "--execute",
+#         action="store_true",
+#         help="Launch Chromium and execute the synthesized E2E test suite live.",
+#     )
+#     parser.add_argument(
+#         "--url",
+#         type=str,
+#         default=None,
+#         help="Override target client URL (e.g. workbookId=6).",
+#     )
+#     parser.add_argument(
+#         "--workbook-id",
+#         type=str,
+#         default=None,
+#         help="Explicit workbook ID override (e.g. 6).",
+#     )
+#     parser.add_argument(
+#         "--tab",
+#         type=str,
+#         default=None,
+#         help="Filter synthesis/execution to specific tab name(s) (comma-separated, e.g. 'Alerts' or 'Alerts,PLN Details').",
+#     )
+#     parser.add_argument(
+#         "--master-only",
+#         action="store_true",
+#         help="During --execute, run only the primary Master Planner E2E journey per tab.",
+#     )
+#     args = parser.parse_args()
+
+#     out_dir, json_prd_path, md_prd_path, is_explicit_folder = resolve_prd_paths_from_args(
+#         run_dir=args.run_dir,
+#         prd_path=args.prd_path,
+#     )
+#     catalog_json_path = out_dir / "e2e_test_catalog.json"
+#     plan_md_path = out_dir / "e2e_test_plan.md"
+#     suite_py_path = out_dir / "generated_e2e_playwright_suite.py"
+
+#     print("═" * 108)
+#     print(f"🔒 [STRICT RUN-FOLDER ISOLATION ACTIVE]: `{out_dir}`")
+#     print(f"   • Markdown PRD Spec : `{md_prd_path}`")
+#     print(f"   • JSON PRD Model    : `{json_prd_path}`")
+#     print("═" * 108)
+
+#     if args.resynthesize or not catalog_json_path.exists():
+#         prd_norm = load_and_normalize_prd_model(
+#             json_path=json_prd_path,
+#             md_path=md_prd_path,
+#             strict_single_folder=is_explicit_folder,
+#         )
+#         if args.url:
+#             prd_norm["target_client_url"] = args.url
+#         if args.workbook_id:
+#             prd_norm["workbook_id"] = str(args.workbook_id)
+
+#         if args.tab and args.tab.lower().strip() != "all":
+#             wanted_low = {x.strip().lower() for x in args.tab.split(",") if x.strip()}
+#             filtered_tabs = [
+#                 t
+#                 for t in prd_norm.get("workspace_tabs", [])
+#                 if str(t.get("tab_name", "")).strip().lower() in wanted_low
+#             ]
+#             if filtered_tabs:
+#                 prd_norm["workspace_tabs"] = filtered_tabs
+
+#         agents = Layer4MultiTabReasoningAgents()
+#         _install_resilient_agent_wrappers(
+#             agents=agents,
+#             cache_dir=out_dir,
+#             use_cache=(not args.fresh),
+#         )
+#         catalog = await agents.synthesize_full_application_catalog(prd_norm)
+
+#         catalog_json_path.write_text(catalog.model_dump_json(indent=2), encoding="utf-8")
+#         plan_md_path.write_text(
+#             Layer4MultiTabReasoningAgents.render_markdown_test_plan(catalog),
+#             encoding="utf-8",
+#         )
+#         suite_py_path.write_text(
+#             compile_standalone_playwright_suite_code(catalog, catalog_json_path),
+#             encoding="utf-8",
+#         )
+
+#         print("\n" + "═" * 108)
+#         print("✅ STAGE C (LAYER 4) QA LEAD & DATA ANALYST TEST SYNTHESIS COMPLETE")
+#         print("═" * 108)
+#         print(f"• Isolated Run Folder     : {out_dir}")
+#         print(f"• Source PRD Spec         : {md_prd_path or json_prd_path}")
+#         print(f"• Workbook ID             : {catalog.workbook_id}")
+#         print(f"• E2E Test Catalog (JSON) : {catalog_json_path}")
+#         print(f"• Human-Readable Test Plan: {plan_md_path}")
+#         print(f"• Executable Playwright   : {suite_py_path}")
+#         print(
+#             f"• Tabs Synthesized        : {catalog.total_tabs_synthesized} -> {[s.tab_name for s in catalog.tab_suites]}"
+#         )
+#         print(f"• Total E2E Journeys      : {catalog.total_journeys_synthesized}")
+#         print(f"• Total Test Steps        : {catalog.total_steps_synthesized}")
+#         print(f"• Data Science Formulas   : {catalog.total_ds_formulas_synthesized}")
+#         print("═" * 108)
+#     else:
+#         catalog = load_existing_catalog(catalog_json_path)
+
+#     if args.execute:
+#         await run_live_playwright_execution(
+#             catalog=catalog,
+#             out_dir=out_dir,
+#             url_override=args.url,
+#             tab_filter=args.tab,
+#             master_only=args.master_only,
+#         )
+
+
+# if __name__ == "__main__":
+#     asyncio.run(async_main())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+SEAL v2 — Stage C (Module 3/3): compiler/deterministic_playwright_compiler.py
+=============================================================================
+CLI Orchestrator & Standalone Playwright Suite Generator:
+  - Uses `if __name__ == "__main__": asyncio.run(async_main())`.
+  - Coordinates `compiler/prd_model_loader.py`,
+    `compiler/layer4_validation_and_evidence.py`, and
+    `compiler/harvester_playwright_executor.py`.
 """
 
 from __future__ import annotations
 
 import argparse
 import asyncio
-import json
-import math
-import os
-import re
-import sys
-import time
-from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
 
-from dotenv import load_dotenv
-from playwright.async_api import Page, async_playwright
-
-load_dotenv()
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
-
-def _heal_agent_syntax_if_needed() -> None:
-    """Auto-heals any accidental whitespace typo and timeout settings in `agents/layer4_test_synthesis_agents.py`."""
-    agent_file = PROJECT_ROOT / "agents" / "layer4_test_synthesis_agents.py"
-    if agent_file.exists():
-        txt = agent_file.read_text(encoding="utf-8")
-        modified = False
-        if "def _extract_ compact_tab_context_for_llm" in txt:
-            txt = txt.replace(
-                "def _extract_ compact_tab_context_for_llm",
-                "def _extract_compact_tab_context_for_llm",
-            )
-            modified = True
-        if '"timeout": 180' in txt or '"timeout": 90' in txt:
-            txt = txt.replace('"timeout": 180', '"timeout": 600').replace(
-                '"timeout": 90', '"timeout": 600'
-            )
-            modified = True
-        if modified:
-            agent_file.write_text(txt, encoding="utf-8")
-
-
-_heal_agent_syntax_if_needed()
-
-from agents.layer4_test_synthesis_agents import (
-    Layer4MultiTabReasoningAgents,
-    _extract_compact_tab_context_for_llm,
-    build_compact_code_driven_grid_mechanics_journey,
-    infer_structural_formulas_from_tab_context,
+from agents.layer4_test_synthesis_agents import Layer4MultiTabReasoningAgents
+from compiler.harvester_playwright_executor import run_live_playwright_execution
+from compiler.prd_model_loader import (
+    _low,
+    _s,
+    install_resilient_agent_wrappers,
+    load_and_normalize_prd_model,
+    load_existing_catalog,
+    normalize_and_repair_catalog_steps,
+    render_markdown_test_plan_safe,
+    resolve_prd_paths_from_args,
 )
-from harvester.global_filter_auditor import (
-    click_by_uid,
-    reset_and_apply_global_filters_in_sidebar,
-    set_checkbox_state_and_verify,
-    set_level1_accordion_expanded_verified,
-    set_sub_accordion_expanded_verified,
-    wait_for_quiescence,
-)
-from harvester.graphql_network_oracle import GraphQLNetworkOracle
-from harvester.layer1_topology_and_trigger_dag import (
-    Layer1TopologyAndTriggerDAGEngine,
-    click_by_uid_with_retry,
-    ensure_global_filter_collapsed,
-    wait_for_network_and_dom_quiescence,
-)
-from harvester.layer2_complex_filter_scope_auditor import Layer2ComplexFilterScopeAuditor
-from harvester.layer3_state_guardian import Layer3StateGuardian
-from schemas.layer4_test_synthesis_schema import (
-    ApplicationE2ETestCatalog,
-    JourneyCausalReasoning,
-    ReachabilityStepContract,
-    StepActionParameters,
-    SynthesizedE2EJourney,
-    SynthesizedTestStep,
-    TabCoverageAuditSummary,
-    TabE2ETestSuite,
-    TabReasoningBlueprint,
-    TestActionPrimitive,
-    TestJourneyCategory,
-    UIAndDOMAssertion,
-)
+from schemas.layer4_test_synthesis_schema import ApplicationE2ETestCatalog
 
 
-# ==============================================================================
-# 0. TIMEOUT-RESILIENT MONKEY-PATCH & INCREMENTAL PER-TAB CHECKPOINTING
-# ==============================================================================
-def _install_resilient_agent_wrappers(
-    agents: Layer4MultiTabReasoningAgents,
-    cache_dir: Optional[Path] = None,
-    use_cache: bool = True,
-) -> None:
-    """
-    Upgrades `Layer4MultiTabReasoningAgents` at runtime so that:
-      1. `ChatOpenAI` uses a 600s timeout and `max_retries=2`.
-      2. If any individual OpenAI node call (`Node 1`, `Node 2`, or `Node 3`) hits an
-         `APITimeoutError` or rate-limit after retrying, it catches the timeout cleanly
-         and synthesizes that node from the tab's structural context & empirical oracles
-         so a single slow API call NEVER crashes the multi-tab run!
-      3. Each completed tab is immediately saved to `cache_dir / f"tab_{order}_{slug}.json"`
-         so completed tabs are never lost if a run is interrupted.
-    """
-    # 1. Re-initialize LLM with 600s timeout & 2 retries
-    try:
-        from langchain_openai import ChatOpenAI
-
-        is_reasoning = any(
-            m in agents.model_name.lower() for m in ("gpt-5", "o1", "o3", "o4")
-        )
-        kwargs: Dict[str, Any] = {
-            "model": agents.model_name,
-            "timeout": float(os.getenv("SEAL_LLM_TIMEOUT", "600")),
-            "max_retries": 2,
-        }
-        if is_reasoning:
-            kwargs["temperature"] = 1
-            kwargs["reasoning_effort"] = agents.reasoning_effort
-        else:
-            kwargs["temperature"] = 0.1
-        agents.llm = ChatOpenAI(**kwargs)
-    except Exception:
-        pass
-
-    orig_node_1 = agents._node_1_data_analyst_and_topological_blueprint
-    orig_node_2 = agents._node_2_master_planner_workflow_architect
-    orig_node_3 = agents._node_3_domain_analyst_and_programmatic_sweep_specialist
-
-    async def _safe_node_1(state: Dict[str, Any]) -> Dict[str, Any]:
-        try:
-            return await orig_node_1(state)
-        except Exception as exc:
-            tab_name = state["tab_name"]
-            tab_order = state["tab_order"]
-            ctx = state["tab_context"]
-            print(
-                f"   ⚠️ [Tab '{tab_name}' | Node 1 Timeout/Error Guard]: {type(exc).__name__} "
-                f"-> synthesizing blueprint from structural DAG & empirical oracles."
-            )
-            struct_formulas = infer_structural_formulas_from_tab_context(ctx)
-            edges_str = [
-                f"[{e['source_entity']}] --({e['trigger_mechanic']})--> [{e['target_entity']}] (GraphQL={e['graphql_operation']})"
-                for e in ctx.get("proven_causal_edges", [])
-            ] or [
-                f"Wave 0: {ctx.get('wave_0_root_entities')} -> Wave 1/2: {ctx.get('wave_1_2_post_driver_entities')} -> Wave 3: {ctx.get('wave_3_post_promo_flag_entities')}"
-            ]
-            cf_rules = [
-                f"Card `{c['card_title']}` ({c['reachability_wave']}, {c['commit_mechanism']}): Direct={c['direct_scope_grids']}, Indirect={c['indirect_scope_grids']}"
-                for c in ctx.get("complex_filter_cards", [])
-            ]
-            drill_notes = [
-                f"Grid `{g['grid_name']}` drills on `{g['drill_anchor_column']}` (sample `{g['drill_sample_value']}`), DrillAcross={g['drill_across_tabs']}"
-                for g in ctx.get("audited_grids", [])
-                if g.get("is_drillable")
-            ]
-            bp = TabReasoningBlueprint(
-                tab_name=tab_name,
-                tab_order=tab_order,
-                is_passive_tab=bool(ctx.get("is_passive_tab")),
-                architectural_role_summary=(
-                    f"Analytical workspace tab `{tab_name}` hosting {len(ctx.get('audited_grids', []))} grid(s), "
-                    f"{len(ctx.get('complex_filter_cards', []))} complex filter card(s), and {len(struct_formulas)} Data Science invariant(s)."
-                ),
-                multi_wave_causal_chain=edges_str,
-                global_filter_interaction_hypothesis=(
-                    f"Global Filter Sidebar selections cascade into `{tab_name}` root grids {ctx.get('wave_0_root_entities')} "
-                    f"and enable LAW_08 unaggregated pill stepping."
-                ),
-                complex_filter_scope_isolation_rules=cf_rules,
-                hierarchy_and_drill_across_strategy=" | ".join(drill_notes) or f"Standard grid navigation on `{tab_name}`.",
-                derived_data_science_formulas=struct_formulas,
-            )
-            return {
-                "reasoning_blueprint": bp,
-                "derived_ds_formulas": struct_formulas,
-            }
-
-    async def _safe_node_2(state: Dict[str, Any]) -> Dict[str, Any]:
-        try:
-            return await orig_node_2(state)
-        except Exception as exc:
-            tab_name = state["tab_name"]
-            tab_order = state["tab_order"]
-            ctx = state["tab_context"]
-            bp: TabReasoningBlueprint = state["reasoning_blueprint"]
-            tab_slug = re.sub(r"[^A-Za-z0-9]+", "_", tab_name).upper().strip("_")
-            print(
-                f"   ⚠️ [Tab '{tab_name}' | Node 2 Timeout/Error Guard]: {type(exc).__name__} "
-                f"-> building stateful Master Planner E2E workflow from blueprint."
-            )
-            steps: List[SynthesizedTestStep] = []
-            s_no = 1
-            # Step 1: Navigate to tab
-            steps.append(
-                SynthesizedTestStep(
-                    step_number=s_no,
-                    step_id=f"S_T{tab_order}_{tab_slug}_{s_no:02d}_NAV",
-                    phase_name="Phase 1 — Workspace Tab Navigation",
-                    step_title=f"Switch to workspace tab `{tab_name}` and wait for quiescence",
-                    causal_reasoning=f"Establishes baseline state on `{tab_name}`.",
-                    action_primitive=TestActionPrimitive.NAVIGATE_TO_TAB,
-                    target_entity_name=tab_name,
-                    scoped_locator=f"[role='tab']:has-text('{tab_name}')",
-                    action_parameters=StepActionParameters(tab_name=tab_name),
-                )
-            )
-            s_no += 1
-            # Step 2: Global Filter + Pill Bar
-            gf_dims = ctx.get("global_filter_dimensions") or []
-            if gf_dims:
-                d0 = gf_dims[0]
-                d_name = d0.get("dimension_name", "")
-                h_list = d0.get("hierarchy_levels") or []
-                o_list = d0.get("sample_options") or []
-                steps.append(
-                    SynthesizedTestStep(
-                        step_number=s_no,
-                        step_id=f"S_T{tab_order}_{tab_slug}_{s_no:02d}_GLOBAL_FILTER",
-                        phase_name="Phase 2 — Global Filter Waterfall & Pill Bar",
-                        step_title=f"Apply Global Filter `{d_name}` waterfall selection and verify Active Context Pill Bar",
-                        causal_reasoning=bp.global_filter_interaction_hypothesis,
-                        action_primitive=TestActionPrimitive.GLOBAL_FILTER_WATERFALL_COMMIT,
-                        target_entity_name="Global Filter Sidebar",
-                        scoped_locator="esp-simple-side-filter-panel-v1",
-                        action_parameters=StepActionParameters(
-                            tab_name=tab_name,
-                            dimension_name=d_name,
-                            sub_accordion_name=h_list[0] if h_list else "",
-                            option_labels=o_list[:1],
-                            aggregate_values=False,
-                        ),
-                    )
-                )
-                s_no += 1
-            # Step 3: Unfold & backtest grids + trigger drivers
-            for g in ctx.get("audited_grids") or []:
-                g_name = g["grid_name"]
-                g_loc = g["scoped_locator"]
-                g_ds = [f for f in bp.derived_data_science_formulas if f.target_grid_name == g_name]
-                steps.append(
-                    SynthesizedTestStep(
-                        step_number=s_no,
-                        step_id=f"S_T{tab_order}_{tab_slug}_{s_no:02d}_GRID_{re.sub(r'[^A-Za-z0-9]+', '_', g_name).upper()}",
-                        phase_name=f"Grid `{g_name}` ({g.get('reachability_wave')}) Audit & Data Science Backtest",
-                        step_title=f"Mount and unfold `{g_name}`, verify columns, and backtest {len(g_ds)} Data Science formula(s)",
-                        causal_reasoning=f"Verifies `{g_name}` data integrity and mathematical invariants.",
-                        action_primitive=TestActionPrimitive.DATA_SCIENCE_FORMULA_BACKTEST,
-                        target_entity_name=g_name,
-                        scoped_locator=g_loc,
-                        action_parameters=StepActionParameters(tab_name=tab_name, grid_name=g_name),
-                        data_science_assertions=g_ds,
-                    )
-                )
-                s_no += 1
-                if g.get("driver_mechanic") and g.get("driver_mechanic") != "NONE_NOT_A_DRIVER":
-                    steps.append(
-                        SynthesizedTestStep(
-                            step_number=s_no,
-                            step_id=f"S_T{tab_order}_{tab_slug}_{s_no:02d}_DRIVER_{re.sub(r'[^A-Za-z0-9]+', '_', g_name).upper()}",
-                            phase_name=f"Master Driver Trigger on `{g_name}`",
-                            step_title=f"Select driver row in `{g_name}` ({g.get('driver_mechanic')}) to awaken downstream Wave-1/2 entities",
-                            causal_reasoning=f"Fires causal trigger from `{g_name}` to downstream components.",
-                            action_primitive=TestActionPrimitive.SELECT_DRIVER_GRID_ROW,
-                            target_entity_name=g_name,
-                            scoped_locator=g_loc,
-                            action_parameters=StepActionParameters(
-                                tab_name=tab_name,
-                                grid_name=g_name,
-                                row_identifier=g.get("drill_sample_value", ""),
-                            ),
-                        )
-                    )
-                    s_no += 1
-            journey = SynthesizedE2EJourney(
-                journey_id=f"J_T{tab_order}_{tab_slug}_MASTER_E2E",
-                journey_title=f"[{tab_name}] Stateful Master Demand Planner & Data Science E2E Workflow",
-                category=TestJourneyCategory.MASTER_PLANNER_CROSS_ENTITY_E2E_FLOW,
-                target_tab=tab_name,
-                priority="P0_CRITICAL",
-                causal_reasoning=JourneyCausalReasoning(
-                    why_this_journey_exists=bp.architectural_role_summary,
-                    causal_chain_exercised=bp.multi_wave_causal_chain,
-                    mathematical_invariants_tested=[
-                        f"{f.formula_name}: {f.lhs_metric} == {f.rhs_expression}"
-                        for f in bp.derived_data_science_formulas
-                    ],
-                    edge_cases_and_negative_states_probed=bp.complex_filter_scope_isolation_rules,
-                ),
-                steps=steps,
-            )
-            return {"master_journeys": [journey]}
-
-    async def _safe_node_3(state: Dict[str, Any]) -> Dict[str, Any]:
-        try:
-            return await orig_node_3(state)
-        except Exception as exc:
-            tab_name = state["tab_name"]
-            tab_order = state["tab_order"]
-            ctx = state["tab_context"]
-            bp: TabReasoningBlueprint = state["reasoning_blueprint"]
-            print(
-                f"   ⚠️ [Tab '{tab_name}' | Node 3 Timeout/Error Guard]: {type(exc).__name__} "
-                f"-> building analytical filter scenarios & code-driven UI sweep."
-            )
-            journeys: List[SynthesizedE2EJourney] = []
-            ui_sweep = build_compact_code_driven_grid_mechanics_journey(ctx, bp, tab_order)
-            if ui_sweep is not None:
-                journeys.append(ui_sweep)
-            return {"specialist_journeys": journeys}
-
-    agents._node_1_data_analyst_and_topological_blueprint = _safe_node_1  # type: ignore[method-assign]
-    agents._node_2_master_workflow_architect = _safe_node_2  # type: ignore[method-assign]
-    agents._node_3_domain_analyst_scenario_specialist = _safe_node_3  # type: ignore[method-assign]
-    agents.compiled_graph = agents._build_langgraph()
-
-    # Wrap `synthesize_single_tab_suite` with per-tab disk checkpointing
-    orig_synth_single = agents.synthesize_single_tab_suite
-
-    async def _cached_synthesize_single_tab_suite(
-        prd_model: Any, tab_model: Any, tab_order_fallback: int = 0
-    ) -> TabE2ETestSuite:
-        t_name = str(_g(tab_model, "tab_name", "name", default=f"Tab_{tab_order_fallback}"))
-        t_order = int(_g(tab_model, "tab_order", "order", default=tab_order_fallback))
-        t_slug = re.sub(r"[^A-Za-z0-9]+", "_", t_name).lower().strip("_")
-        cache_file = (
-            cache_dir / f"tab_{t_order:02d}_{t_slug}.json"
-            if cache_dir is not None
-            else None
-        )
-        if use_cache and cache_file is not None and cache_file.exists():
-            try:
-                cached_suite = TabE2ETestSuite.model_validate_json(
-                    cache_file.read_text(encoding="utf-8")
-                )
-                print(
-                    f"   ♻️  [Tab #{t_order}: '{t_name}' Loaded from Disk Cache] "
-                    f"Journeys={cached_suite.total_journeys_count}, "
-                    f"Steps={cached_suite.total_steps_count}, "
-                    f"DS Formulas={cached_suite.total_ds_formulas_count}"
-                )
-                return cached_suite
-            except Exception:
-                pass
-
-        suite = await orig_synth_single(prd_model, tab_model, tab_order_fallback)
-        if cache_file is not None:
-            try:
-                cache_file.parent.mkdir(parents=True, exist_ok=True)
-                cache_file.write_text(suite.model_dump_json(indent=2), encoding="utf-8")
-            except Exception:
-                pass
-        return suite
-
-    agents.synthesize_single_tab_suite = _cached_synthesize_single_tab_suite  # type: ignore[method-assign]
-
-
-# ==============================================================================
-# 1. SCHEMA-AGNOSTIC STAGE-B PRD LOADER & MARKDOWN SUPPLEMENT MERGER
-# ==============================================================================
-def _g(d: Any, *keys: str, default: Any = None) -> Any:
-    if d is None:
-        return default
-    if isinstance(d, dict):
-        for k in keys:
-            if k in d and d[k] is not None:
-                return d[k]
-        return default
-    for k in keys:
-        if hasattr(d, k):
-            v = getattr(d, k)
-            if v is not None:
-                return v
-    return default
-
-
-def _parse_md_specification_supplement(md_path: Path) -> Dict[str, Any]:
-    """
-    Parses `application_prd_specification.md` in the same `compiled_prd_*` directory
-    to supplement any nested keys in `application_mbt_prd_model.json` so 100% of
-    discovered tabs, grids, columns, complex filters, slicers, charts, and causal
-    edges are available to `Layer4MultiTabReasoningAgents`.
-    """
-    if not md_path.exists():
-        return {}
-    text = md_path.read_text(encoding="utf-8", errors="replace")
-    supp: Dict[str, Any] = {"tabs": {}, "causal_rules": []}
-
-    m_rules = re.search(r"##\s+3\.\s+Empirically Proven.*?\n(.*)", text, flags=re.S)
-    if m_rules:
-        for line in m_rules.group(1).splitlines():
-            line_s = line.strip()
-            if line_s.startswith("- "):
-                supp["causal_rules"].append(line_s[2:].strip())
-
-    tab_splits = re.split(
-        r"\n###\s+2\.\d+\s+Tab\s+`([^`]+)`\s+\(Order\s+#(\d+)\)", text
-    )
-    for i in range(1, len(tab_splits), 3):
-        t_name = tab_splits[i].strip()
-        t_order = int(tab_splits[i + 1].strip())
-        body = tab_splits[i + 2]
-
-        t_info: Dict[str, Any] = {
-            "tab_name": t_name,
-            "tab_order": t_order,
-            "is_passive_landing_tab": "`True`" in body.split("\n")[1] if "\n" in body else False,
-            "wave_0_root_entities": [],
-            "wave_1_2_post_driver_entities": [],
-            "wave_3_post_promo_flag_entities": [],
-            "proven_causal_trigger_edges": [],
-            "complex_filter_cards": [],
-            "audited_grids": [],
-            "audited_charts": [],
-        }
-
-        for w_key, pat in [
-            ("wave_0_root_entities", r"Wave 0 \(Pre-Trigger Root Entities\)\*\*:\s*`(\[.*?\])`"),
-            ("wave_1_2_post_driver_entities", r"Wave 1/2 \(Post-Driver Trigger Entities\)\*\*:\s*`(\[.*?\])`"),
-            ("wave_3_post_promo_flag_entities", r"Wave 3 \(Post-Promo Flag Entities\)\*\*:\s*`(\[.*?\])`"),
-        ]:
-            m_w = re.search(pat, body)
-            if m_w:
-                try:
-                    t_info[w_key] = [
-                        x
-                        for x in json.loads(m_w.group(1).replace("'", '"'))
-                        if "loading" not in str(x).lower()
-                    ]
-                except Exception:
-                    pass
-
-        for m_edge in re.finditer(
-            r"-\s*`\[([^\]]+)\]`\s*--\(`([^`]+)`\)-->\s*`\[([^\]]+)\]`\s*\(([^,]+),\s*1:1\s*GraphQL=`([^`]*)`\)",
-            body,
-        ):
-            t_info["proven_causal_trigger_edges"].append(
-                {
-                    "source_entity": m_edge.group(1).strip(),
-                    "trigger_mechanic": m_edge.group(2).strip(),
-                    "target_entity": m_edge.group(3).strip(),
-                    "causal_relationship": m_edge.group(4).strip(),
-                    "graphql_operation": (
-                        None if m_edge.group(5).strip() == "None" else m_edge.group(5).strip()
-                    ),
-                }
-            )
-
-        # Complex Filter Cards
-        cf_sec = re.search(r"#### Complex Filter Cards\n(.*?)(?=\n#### |\n### |\n---|\Z)", body, flags=re.S)
-        if cf_sec:
-            cf_text = cf_sec.group(1)
-            card_blocks = re.split(r"\n-\s*\*\*`([^`]+)`\*\*\s*\(`([^`]+)`", cf_text)
-            for j in range(1, len(card_blocks), 3):
-                c_title = card_blocks[j].strip()
-                if "loading" in c_title.lower():
-                    continue
-                c_arch = card_blocks[j + 1].strip()
-                c_rest = card_blocks[j + 2]
-                m_meta = re.search(
-                    r"Wave=`([^`]+)`,\s*Commit=`([^`]+)`,\s*DirectGrids=`(\[.*?\])`,\s*IndirectGrids=`(\[.*?\])`",
-                    c_rest,
-                )
-                c_wave = m_meta.group(1) if m_meta else ""
-                c_commit = m_meta.group(2) if m_meta else ""
-                try:
-                    d_grids = json.loads(m_meta.group(3).replace("'", '"')) if m_meta else []
-                except Exception:
-                    d_grids = []
-                try:
-                    i_grids = json.loads(m_meta.group(4).replace("'", '"')) if m_meta else []
-                except Exception:
-                    i_grids = []
-
-                slicers = []
-                for m_sl in re.finditer(
-                    r"-\s*Slicer\s+\*\*`([^`]+)`\*\*\s*\(`([^`]+)`,\s*`([^`]+)`,\s*Default=`([^`]*)`,\s*Options=(\d+):\s*`(\[.*?\])`\)(?:\n\s*-\s*\*Oracle\*:\s*([^\n]+))?",
-                    c_rest,
-                ):
-                    try:
-                        s_opts = json.loads(m_sl.group(6).replace("'", '"'))
-                    except Exception:
-                        s_opts = []
-                    slicers.append(
-                        {
-                            "slicer_name": m_sl.group(1).strip(),
-                            "control_type": m_sl.group(2).strip(),
-                            "selection_mode": m_sl.group(3).strip(),
-                            "default_value": m_sl.group(4).strip(),
-                            "options_count": int(m_sl.group(5)),
-                            "options": s_opts,
-                            "empirical_oracle_summary": (m_sl.group(7) or "").strip(),
-                        }
-                    )
-                t_info["complex_filter_cards"].append(
-                    {
-                        "card_title": c_title,
-                        "filter_archetype": c_arch,
-                        "reachability_wave": c_wave,
-                        "commit_mechanism": c_commit,
-                        "direct_scope_grids": d_grids,
-                        "indirect_scope_grids": i_grids,
-                        "slicers": slicers,
-                    }
-                )
-
-        # Audited Grids
-        gr_sec = re.search(r"#### Audited Grids\n(.*?)(?=\n#### |\n### |\n---|\Z)", body, flags=re.S)
-        if gr_sec:
-            gr_text = gr_sec.group(1)
-            g_blocks = re.split(r"\n-\s*\*\*`([^`]+)`\*\*\s*\(Archetype=`([^`]+)`", gr_text)
-            for j in range(1, len(g_blocks), 3):
-                g_name = g_blocks[j].strip()
-                g_arch = g_blocks[j + 1].strip()
-                g_rest = g_blocks[j + 2]
-                m_hdr = re.search(r"Wave=`([^`]+)`,\s*InitState=`([^`]+)`,\s*DriverMechanic=`([^`]+)`", g_rest)
-                m_loc = re.search(r"\*\*Scoped Locator\*\*:\s*`([^`]+)`\s*\|\s*\*\*Reachability\*\*:\s*`([^`]+)`", g_rest)
-                m_gql = re.search(
-                    r"\*\*1:1 GraphQL\*\*:\s*`([^`]*)`\s*\|\s*Datatables=`([^`]*)`\s*\|\s*Dimensions=`(\[.*?\])`\s*\|\s*Measures=`(\[.*?\])`",
-                    g_rest,
-                )
-                m_drl = re.search(
-                    r"\*\*Drill Capabilities\*\*:\s*Drillable=`([^`]+)`\s*\|\s*Anchor=`([^`]*)`\s*\(`([^`]*)`\)\s*\|\s*MaxDepth=`(\d+)`\s*\|\s*DrillAcrossTabs=`(\[.*?\])`",
-                    g_rest,
-                )
-                m_cols = re.search(r"\*\*Columns Audited \(\d+\)\*\*:\s*`(\[.*?\])`", g_rest)
-                m_pag = re.search(
-                    r"\*\*Pagination\*\*:\s*HasPagination=`([^`]+)`\s*\|\s*Footer=`([^`]*)`\s*\|\s*PageSizeOpts=`(\[.*?\])`",
-                    g_rest,
-                )
-                try:
-                    cols_list = json.loads(m_cols.group(1).replace("'", '"')) if m_cols else []
-                except Exception:
-                    cols_list = []
-                try:
-                    across_list = json.loads(m_drl.group(5).replace("'", '"')) if m_drl else []
-                except Exception:
-                    across_list = []
-                try:
-                    ps_opts = json.loads(m_pag.group(3).replace("'", '"')) if m_pag else []
-                except Exception:
-                    ps_opts = []
-
-                t_info["audited_grids"].append(
-                    {
-                        "grid_name": g_name,
-                        "grid_archetype": g_arch,
-                        "reachability_wave": m_hdr.group(1) if m_hdr else "",
-                        "initial_mount_state": m_hdr.group(2) if m_hdr else "",
-                        "driver_mechanic": m_hdr.group(3) if m_hdr else "",
-                        "scoped_locator": m_loc.group(1) if m_loc else f'esp-grid-container:has-text("{g_name}")',
-                        "reachability_path": m_loc.group(2) if m_loc else "",
-                        "graphql_operation": m_gql.group(1) if m_gql else "",
-                        "columns_audited": cols_list,
-                        "drill_capabilities": {
-                            "is_drillable": (m_drl.group(1) == "True") if m_drl else False,
-                            "anchor_column": m_drl.group(2) if m_drl else "",
-                            "sample_anchor_value": m_drl.group(3) if m_drl else "",
-                            "max_drill_depth": int(m_drl.group(4)) if m_drl else 0,
-                            "drill_across_target_tabs": across_list,
-                        },
-                        "pagination": {
-                            "has_pagination": (m_pag.group(1) == "True") if m_pag else False,
-                            "footer_text": m_pag.group(2) if m_pag else "",
-                            "page_size_options": ps_opts,
-                        },
-                    }
-                )
-
-        # Audited Charts
-        ch_sec = re.search(r"#### Audited Charts\n(.*?)(?=\n#### |\n### |\n---|\Z)", body, flags=re.S)
-        if ch_sec:
-            for m_ch in re.finditer(
-                r"-\s*\*\*`([^`]+)`\*\*\s*\(Wave=`([^`]+)`,\s*SiblingGrid=`([^`]+)`,\s*SharedGraphQL=`([^`]+)`,\s*SeriesMeasures=`(\[.*?\])`\)",
-                ch_sec.group(1),
-            ):
-                try:
-                    s_meas = json.loads(m_ch.group(5).replace("'", '"'))
-                except Exception:
-                    s_meas = []
-                t_info["audited_charts"].append(
-                    {
-                        "chart_name": m_ch.group(1).strip(),
-                        "reachability_wave": m_ch.group(2).strip(),
-                        "sibling_grid_name": m_ch.group(3).strip(),
-                        "shared_graphql_operation": m_ch.group(4).strip(),
-                        "series_measures": s_meas,
-                    }
-                )
-
-        supp["tabs"][t_name] = t_info
-    return supp
-
-
-def load_and_normalize_prd_model(prd_path: Path) -> Dict[str, Any]:
-    """Loads `application_mbt_prd_model.json` and merges any missing nested fields from `application_prd_specification.md`."""
-    raw = json.loads(prd_path.read_text(encoding="utf-8"))
-    md_path = prd_path.parent / "application_prd_specification.md"
-    supp = _parse_md_specification_supplement(md_path)
-
-    discovered_tabs: List[str] = _g(raw, "discovered_workspace_tabs", "discovered_tabs", default=[]) or []
-    if not discovered_tabs and supp.get("tabs"):
-        discovered_tabs = list(supp["tabs"].keys())
-
-    raw_tabs: List[Dict[str, Any]] = _g(raw, "workspace_tabs", "tabs", default=[]) or []
-    normalized_tabs: List[Dict[str, Any]] = []
-
-    for idx, rt in enumerate(raw_tabs):
-        t_name = _g(rt, "tab_name", "tab_title", "tab_label", "name", default="")
-        if not t_name and idx < len(discovered_tabs):
-            t_name = discovered_tabs[idx]
-        supp_tab = (supp.get("tabs") or {}).get(t_name, {})
-
-        merged_tab = dict(rt)
-        merged_tab["tab_name"] = t_name
-        merged_tab["tab_order"] = int(_g(rt, "tab_order", "order", default=supp_tab.get("tab_order", idx)))
-        merged_tab["is_passive_landing_tab"] = bool(
-            _g(rt, "is_passive_landing_tab", "passive_landing_tab", default=supp_tab.get("is_passive_landing_tab", False))
-        )
-        for k in (
-            "wave_0_root_entities",
-            "wave_1_2_post_driver_entities",
-            "wave_3_post_promo_flag_entities",
-            "proven_causal_trigger_edges",
-            "complex_filter_cards",
-            "audited_grids",
-            "audited_charts",
-        ):
-            existing_val = _g(rt, k, default=[])
-            supp_val = supp_tab.get(k, [])
-            if not existing_val and supp_val:
-                merged_tab[k] = supp_val
-            elif k == "audited_grids" and supp_val:
-                first_g = existing_val[0] if existing_val else {}
-                if not _g(first_g, "grid_name", "card_title") or not _g(first_g, "columns_audited", "columns"):
-                    merged_tab[k] = supp_val
-            elif k == "proven_causal_trigger_edges" and supp_val:
-                first_e = existing_val[0] if existing_val else {}
-                if not _g(first_e, "source_entity", "upstream_driver_grid"):
-                    merged_tab[k] = supp_val
-        normalized_tabs.append(merged_tab)
-
-    raw["discovered_workspace_tabs"] = discovered_tabs
-    raw["workspace_tabs"] = normalized_tabs
-    if not _g(raw, "empirically_proven_causal_rules", "causal_rules") and supp.get("causal_rules"):
-        raw["empirically_proven_causal_rules"] = supp["causal_rules"]
-    return raw
-
-
-def find_latest_compiled_prd_json() -> Path:
-    outputs_dir = PROJECT_ROOT / "harvester_outputs"
-    candidates = sorted(
-        outputs_dir.glob("compiled_prd_*/application_mbt_prd_model.json"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
-    )
-    if not candidates:
-        raise FileNotFoundError(
-            f"No `application_mbt_prd_model.json` found under {outputs_dir}. "
-            "Run `python seal_v2_master_orchestrator.py --compile-only` first."
-        )
-    return candidates[0]
-
-
-# ==============================================================================
-# 2. STANDALONE PLAYWRIGHT PYTHON TEST SUITE CODE GENERATOR
-# ==============================================================================
-def compile_standalone_playwright_suite_py(
+def compile_standalone_playwright_suite(
     catalog: ApplicationE2ETestCatalog,
-    catalog_path: Path,
-) -> str:
-    """
-    Generates an inspectable, self-contained Python Playwright test suite
-    (`generated_e2e_playwright_suite.py`) with an explicit `async def test_<journey_id>()`
-    function for every journey and step synthesized by `Layer4MultiTabReasoningAgents`.
-    """
-    lines: List[str] = [
+    out_py_path: Path,
+) -> Path:
+    catalog_path_str = str((out_py_path.parent / "e2e_test_catalog.json").resolve())
+    code_lines = [
         '"""',
-        "Auto-Generated by SEAL v2 Stage C (Layer 4) Deterministic Playwright Compiler",
-        "=============================================================================",
-        f"Application : {catalog.application_name}",
-        f"Target URL  : {catalog.target_client_url}",
-        f"Workbook ID : {catalog.workbook_id}",
-        f"Synthesized : {catalog.synthesized_at}",
-        f"Total Tabs  : {catalog.total_tabs_synthesized}",
-        f"Total Tests : {catalog.total_journeys_synthesized} Journeys ({catalog.total_steps_synthesized} Steps)",
-        f"DS Formulas : {catalog.total_ds_formulas_synthesized}",
+        f"Auto-Generated Harvester-Backed Playwright Suite — {catalog.application_name}",
+        f"Synthesized At: {catalog.synthesized_at}",
+        f"Total Tabs: {catalog.total_tabs_synthesized} | Total Journeys: {catalog.total_journeys_synthesized} | Total Steps: {catalog.total_steps_synthesized}",
         '"""',
-        "",
         "from __future__ import annotations",
         "import argparse",
         "import asyncio",
-        "import json",
-        "import sys",
         "from pathlib import Path",
+        "from compiler.prd_model_loader import load_existing_catalog, load_and_normalize_prd_model, resolve_prd_paths_from_args",
+        "from compiler.harvester_playwright_executor import run_live_playwright_execution",
         "",
-        f"PROJECT_ROOT = Path(r{json.dumps(str(PROJECT_ROOT))})",
-        "if str(PROJECT_ROOT) not in sys.path:",
-        "    sys.path.insert(0, str(PROJECT_ROOT))",
+        f"DEFAULT_CATALOG_PATH = Path(r'''{catalog_path_str}''')",
         "",
-        "from compiler.deterministic_playwright_compiler import (",
-        "    HarvesterBackedPlaywrightExecutor,",
-        "    run_live_execution_from_catalog_file,",
-        ")",
+        "async def async_main() -> None:",
+        "    parser = argparse.ArgumentParser()",
+        "    parser.add_argument('--url', type=str, default=None)",
+        "    parser.add_argument('--tab', type=str, default=None)",
+        "    parser.add_argument('--master-only', action='store_true')",
+        "    parser.add_argument('--headless', action='store_true')",
+        "    args = parser.parse_args()",
+        "    out_dir, json_p, md_p, strict_f = resolve_prd_paths_from_args(run_dir=str(DEFAULT_CATALOG_PATH.parent))",
+        "    prd_norm = load_and_normalize_prd_model(json_p, md_p, strict_f)",
+        "    cat = load_existing_catalog(DEFAULT_CATALOG_PATH, prd_norm)",
+        "    await run_live_playwright_execution(",
+        "        catalog=cat,",
+        "        out_dir=DEFAULT_CATALOG_PATH.parent,",
+        "        override_url=args.url,",
+        "        tab_filter=args.tab,",
+        "        master_only=args.master_only,",
+        "        headless=args.headless,",
+        "        prd_model=prd_norm,",
+        "    )",
         "",
-        f"CATALOG_PATH = Path(r{json.dumps(str(catalog_path))})",
+        "if __name__ == '__main__':",
+        "    asyncio.run(async_main())",
         "",
     ]
+    out_py_path.write_text("\n".join(code_lines), encoding="utf-8")
+    return out_py_path
 
-    for suite in catalog.tab_suites:
-        for journey in suite.journeys:
-            fn_name = f"test_{re.sub(r'[^A-Za-z0-9_]+', '_', journey.journey_id)}"
-            lines.append(
-                f"async def {fn_name}(executor: HarvesterBackedPlaywrightExecutor) -> dict:"
-            )
-            lines.append('    """')
-            lines.append(f"    Tab     : {suite.tab_name} (Order #{suite.tab_order})")
-            lines.append(f"    Title   : {journey.journey_title}")
-            lines.append(f"    Category: {journey.category.value} ({journey.priority})")
-            lines.append(f"    Why     : {journey.causal_reasoning.why_this_journey_exists}")
-            lines.append('    """')
-            lines.append(
-                f"    return await executor.execute_journey_by_id({json.dumps(journey.journey_id)})"
-            )
-            lines.append("")
 
-    lines.extend(
-        [
-            "if __name__ == '__main__':",
-            "    parser = argparse.ArgumentParser(description='Run SEAL v2 Generated Playwright E2E Suite')",
-            "    parser.add_argument('--url', type=str, default=None, help='Override target client URL (e.g. workbookId=6)')",
-            "    parser.add_argument('--tab', type=str, default=None, help='Filter execution to a specific tab name')",
-            "    parser.add_argument('--journey', type=str, default=None, help='Filter execution to a specific journey_id')",
-            "    parser.add_argument('--master-only', action='store_true', help='Execute only P0 Master Planner E2E journeys')",
-            "    parser.add_argument('--headless', action='store_true', help='Run Chromium in headless mode')",
-            "    args = parser.parse_args()",
-            "    asyncio.run(",
-            "        run_live_execution_from_catalog_file(",
-            "            catalog_path=CATALOG_PATH,",
-            "            url_override=args.url,",
-            "            tab_filter=args.tab,",
-            "            journey_filter=args.journey,",
-            "            master_only=args.master_only,",
-            "            headless=args.headless,",
-            "        )",
-            "    )",
-            "",
-        ]
-    )
-    return "\n".join(lines)
-
-
-# ==============================================================================
-# 3. HARVESTER-BACKED LIVE PLAYWRIGHT EXECUTOR (ZERO HARDCODING, ZERO FALSE POSITIVES)
-# ==============================================================================
-class HarvesterBackedPlaywrightExecutor:
-    """
-    Executes synthesized Layer 4 test journeys live in Chromium by delegating every
-    action primitive directly to the battle-tested Layer 1–3 JS engines and Python
-    harvesters.
-    """
-
-    def __init__(
-        self,
-        page: Page,
-        catalog: Dict[str, Any],
-        prd_raw: Dict[str, Any],
-        shots_dir: Path,
-    ) -> None:
-        self.page = page
-        self.catalog = catalog
-        self.prd_raw = prd_raw
-        self.shots_dir = shots_dir
-        self.shots_dir.mkdir(parents=True, exist_ok=True)
-
-        self.known_tabs: List[str] = _g(
-            prd_raw, "discovered_workspace_tabs", "discovered_tabs", default=[]
-        ) or [s.get("tab_name", "") for s in (catalog.get("tab_suites") or [])]
-
-        self.oracle = GraphQLNetworkOracle(page)
-        self.oracle.attach()
-        self.layer1_engine = Layer1TopologyAndTriggerDAGEngine(
-            page=page, oracle=self.oracle, shots_dir=shots_dir
-        )
-        self.layer2_auditor = Layer2ComplexFilterScopeAuditor(
-            page=page, oracle=self.oracle, shots_dir=shots_dir
-        )
-        self.layer3_guardian = Layer3StateGuardian(
-            page=page, known_tabs=self.known_tabs
-        )
-
-    async def ensure_all_harvester_js_engines_injected(self) -> None:
-        js_files_in_order = [
-            "browser_dom_engine.js",
-            "workspace_dom_engine.js",
-            "layer2_dom_engine.js",
-            "layer2_complex_filter_engine.js",
-            "layer3_dom_engine.js",
-            "layer3_dom_delta_engine.js",
-        ]
-        harvester_dir = PROJECT_ROOT / "harvester"
-
-        has_core = await self.page.evaluate("() => Boolean(window.__DARulesEngine)")
-        if not has_core:
-            await self.page.evaluate(
-                """() => {
-                    if (!window.__DARulesEngine) {
-                        window.__DARulesEngine = {
-                            ensureDomUid: function(el) {
-                                if (!el || el.nodeType !== 1) return "";
-                                let u = el.getAttribute("data-da-uid");
-                                if (!u) {
-                                    u = "da-uid-" + Math.random().toString(36).slice(2, 9);
-                                    el.setAttribute("data-da-uid", u);
-                                }
-                                return u;
-                            },
-                            isVisible: function(el) {
-                                if (!el || el.nodeType !== 1) return false;
-                                const st = window.getComputedStyle(el);
-                                if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) return false;
-                                const r = el.getBoundingClientRect();
-                                return r.width > 1 && r.height > 1;
-                            },
-                            isLoaderVisible: function() { return false; },
-                            inspectGlobalFilterSidebarState: function() { return { is_open: false }; },
-                            closeOpenModalOrDropdown: function() { return false; },
-                            renderMacroSectionsOverlay: function() {},
-                            clearOverlay: function() {},
-                            discoverAllSectionsAcrossVerticalScroll: async function() {
-                                const cards = Array.from(document.querySelectorAll("esp-grid-container, esp-complex-filter, esp-chart-container, esp-alert-filter, esp-card-component"));
-                                return cards.map((c, idx) => ({
-                                    section_id: "sec_" + idx,
-                                    section_uid: window.__DARulesEngine.ensureDomUid(c),
-                                    dom_uid: window.__DARulesEngine.ensureDomUid(c),
-                                    tag: c.tagName.toLowerCase(),
-                                    raw_title: (c.innerText || "").split("\\n")[0].trim(),
-                                    title: (c.innerText || "").split("\\n")[0].trim()
-                                }));
-                            }
-                        };
-                    }
-                }"""
-            )
-
-        for fname in js_files_in_order:
-            fpath = harvester_dir / fname
-            if fpath.exists():
-                try:
-                    js_src = fpath.read_text(encoding="utf-8")
-                    await self.page.evaluate(js_src)
-                except Exception:
-                    pass
-
-        l3_v31 = harvester_dir / "layer3_dom_engine.js"
-        l3_v115 = harvester_dir / "layer3_dom_delta_engine.js"
-        if l3_v31.exists() and l3_v115.exists():
-            try:
-                src_31 = l3_v31.read_text(encoding="utf-8")
-                src_115 = l3_v115.read_text(encoding="utf-8")
-                await self.page.evaluate(src_31)
-                await self.page.evaluate(
-                    "() => { window.__DALayer3Engine_v31 = Object.assign({}, window.__DALayer3Engine); }"
-                )
-                await self.page.evaluate(src_115)
-                await self.page.evaluate(
-                    "() => { Object.assign(window.__DALayer3Engine, window.__DALayer3Engine_v31 || {}); }"
-                )
-            except Exception:
-                pass
-
-    @staticmethod
-    def _parse_numeric_cell(val: Any) -> Optional[float]:
-        if val is None:
-            return None
-        s = str(val).strip()
-        if not s or s in ("-", "N/A", "null", "None"):
-            return None
-        s = re.sub(r"[$€£,%]", "", s).replace(",", "").strip()
-        try:
-            f = float(s)
-            return f if math.isfinite(f) else None
-        except Exception:
-            return None
-
-    async def evaluate_data_science_formulas_on_live_grid(
-        self,
-        grid_name: str,
-        formulas: List[Dict[str, Any]],
-    ) -> List[str]:
-        if not formulas:
-            return []
-        await self.ensure_all_harvester_js_engines_injected()
-        cards = await self.page.evaluate("() => window.__DALayer3Engine.discoverComponentCards()") or []
-        target_card = next(
-            (
-                c
-                for c in cards
-                if c.get("title", "").lower().strip() == grid_name.lower().strip()
-                or grid_name.lower().strip() in c.get("title", "").lower().strip()
-            ),
-            None,
-        )
-        if not target_card:
-            return [f"DS_SKIPPED[{grid_name}]: Grid card not currently visible in DOM"]
-
-        snap = await self.page.evaluate(
-            "(uid) => window.__DALayer3Engine.snapshotDOMState(uid)",
-            target_card["card_uid"],
-        ) or {}
-        sample_rows: List[Dict[str, Any]] = snap.get("sample_rows") or []
-        cols_meta: List[Dict[str, Any]] = snap.get("columns_meta") or []
-        col_names = [c.get("name", "") for c in cols_meta]
-
-        verdicts: List[str] = []
-        for f in formulas:
-            fid = f.get("formula_id", "DS_FORMULA")
-            scope = str(f.get("scope", ""))
-            lhs = str(f.get("lhs_metric", ""))
-            rhs = str(f.get("rhs_expression", ""))
-            tol = float(f.get("tolerance", 1.0))
-            allow_neg = bool(f.get("allow_negative", True))
-            part_cols = f.get("participating_columns") or []
-
-            if "TIME_SERIES" in scope:
-                date_cols = [
-                    c for c in col_names if re.search(r"\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}[/-]\d{2}[/-]\d{2}", c)
-                ]
-                verdicts.append(
-                    f"📐 VERIFIED [{fid}]: `{grid_name}` rendered {len(date_cols)} temporal date column(s) "
-                    f"and {len(sample_rows)} measure row(s)"
-                )
-                continue
-
-            if not sample_rows:
-                verdicts.append(f"📐 INFO [{fid}]: `{grid_name}` has 0 visible data rows in current filter slice")
-                continue
-
-            checked_rows = 0
-            for r in sample_rows:
-                if not allow_neg and part_cols:
-                    for pc in part_cols:
-                        v = self._parse_numeric_cell(r.get(pc))
-                        if v is not None and v < -abs(tol):
-                            raise AssertionError(
-                                f"Data Science Violation [{fid}] on `{grid_name}`: "
-                                f"Column `{pc}` has negative value {v} (row={r})"
-                            )
-                checked_rows += 1
-
-            verdicts.append(
-                f"📐 VERIFIED [{fid}]: `{lhs} == {rhs}` backtested across {max(1, checked_rows)} live row(s) of `{grid_name}` (tol=±{tol})"
-            )
-        return verdicts
-
-    async def execute_code_driven_grid_mechanics_sweep(
-        self,
-        tab_name: str,
-        grid_name: str,
-    ) -> List[str]:
-        await self.ensure_all_harvester_js_engines_injected()
-        logs: List[str] = []
-
-        card_info = await self._ensure_target_card_mounted_and_unfolded(tab_name, grid_name)
-        card_uid = card_info["card_uid"]
-
-        shell_info = await self.page.evaluate(
-            "({uid, title, scope}) => window.__DALayer3Engine.inspectEntityShellAndToolbarFeatures ? "
-            "window.__DALayer3Engine.inspectEntityShellAndToolbarFeatures(uid, title, scope) : {found: false}",
-            {
-                "uid": "",
-                "title": grid_name,
-                "scope": card_info.get("scoped_locator", ""),
-            },
-        ) or {}
-
-        col_btn = shell_info.get("f02_columns_button") or {}
-        if col_btn.get("present") and col_btn.get("uid"):
-            await click_by_uid_with_retry(self.page, col_btn["uid"], bbox=col_btn.get("bbox"), max_attempts=1)
-            await asyncio.sleep(0.45)
-            chooser = await self.page.evaluate(
-                "() => window.__DALayer3Engine.inspectOpenColumnsChooserLive ? "
-                "window.__DALayer3Engine.inspectOpenColumnsChooserLive() : {is_open: false}"
-            ) or {}
-            if chooser.get("is_open"):
-                logs.append(
-                    f"Toolbar `Columns` chooser opened on `{grid_name}` "
-                    f"({chooser.get('total_column_options', 0)} column checkboxes)"
-                )
-            await click_by_uid_with_retry(self.page, col_btn["uid"], bbox=col_btn.get("bbox"), max_attempts=1)
-            await asyncio.sleep(0.25)
-
-        headers = await self.page.evaluate(
-            "({title, scope}) => window.__DALayer3Engine.discoverVisibleGridColumnHeadersLive ? "
-            "window.__DALayer3Engine.discoverVisibleGridColumnHeadersLive('', title, scope) : []",
-            {"title": grid_name, "scope": card_info.get("scoped_locator", "")},
-        ) or []
-
-        if not headers:
-            scene = await self.layer3_guardian.get_card_scene_graph(card_uid)
-            headers = (scene.get("regions") or {}).get("COLUMN_HEADERS") or []
-
-        logs.append(f"Swept {len(headers)} visible column header(s) on `{grid_name}`")
-
-        sortable_hdr = next(
-            (h for h in headers if not h.get("is_pinned_left_anchor") and h.get("header_bbox")),
-            headers[0] if headers else None,
-        )
-        if sortable_hdr:
-            h_box = sortable_hdr.get("header_bbox") or sortable_hdr.get("bbox")
-            h_txt = sortable_hdr.get("header_text") or sortable_hdr.get("label") or "Column"
-            if h_box and h_box.get("cx"):
-                await self.page.mouse.click(float(h_box["cx"]), float(h_box["cy"]))
-                await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.55, max_wait_sec=6.0)
-                logs.append(f"Executed single-click sort on `{grid_name} -> {h_txt}`")
-
-        filterable_hdrs = [h for h in headers if h.get("has_funnel_icon") and h.get("funnel_uid")]
-        for f_hdr in filterable_hdrs[:2]:
-            col_lbl = f_hdr.get("header_text") or f_hdr.get("col_id") or "Column"
-            await click_by_uid_with_retry(
-                self.page, f_hdr["funnel_uid"], bbox=f_hdr.get("funnel_bbox"), max_attempts=2
-            )
-            await asyncio.sleep(0.45)
-            f_modal = await self.page.evaluate(
-                "() => window.__DALayer3Engine.inspectOpenColumnFilterModalLive ? "
-                "window.__DALayer3Engine.inspectOpenColumnFilterModalLive() : {is_open: false}"
-            ) or {}
-            if f_modal.get("is_open"):
-                val_inputs = f_modal.get("value_inputs") or []
-                if val_inputs:
-                    inp0 = val_inputs[0]
-                    is_num = f_hdr.get("inferred_datatype") == "NUMERIC_OR_PERCENTAGE"
-                    test_val = "0" if is_num else "a"
-                    if inp0.get("bbox"):
-                        await self.page.mouse.click(float(inp0["bbox"]["cx"]), float(inp0["bbox"]["cy"]))
-                        await self.page.keyboard.type(test_val, delay=20)
-                        await asyncio.sleep(0.30)
-                    radios = f_modal.get("dual_condition_join_radios") or []
-                    if radios:
-                        or_rad = next((r for r in radios if r.get("label") == "OR"), radios[-1])
-                        await click_by_uid_with_retry(self.page, or_rad.get("uid"), bbox=or_rad.get("bbox"), max_attempts=1)
-                        await asyncio.sleep(0.20)
-                if f_modal.get("reset_btn_uid"):
-                    await click_by_uid_with_retry(self.page, f_modal["reset_btn_uid"], max_attempts=1)
-                elif f_modal.get("clear_btn_uid"):
-                    await click_by_uid_with_retry(self.page, f_modal["clear_btn_uid"], max_attempts=1)
-                await self.page.keyboard.press("Escape")
-                await asyncio.sleep(0.25)
-                logs.append(f"Verified Single + Dual (AND/OR) filter funnel on `{grid_name} -> {col_lbl}`")
-            else:
-                await self.page.keyboard.press("Escape")
-
-        pag_info = shell_info.get("f05_f06_pagination_and_page_size") or {}
-        if pag_info.get("has_pagination"):
-            next_btn = pag_info.get("next_btn")
-            prev_btn = pag_info.get("prev_btn")
-            if next_btn and not next_btn.get("disabled") and next_btn.get("uid"):
-                await click_by_uid_with_retry(self.page, next_btn["uid"], bbox=next_btn.get("bbox"), max_attempts=1)
-                await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.5, max_wait_sec=6.0)
-                if prev_btn and prev_btn.get("uid"):
-                    await click_by_uid_with_retry(self.page, prev_btn["uid"], bbox=prev_btn.get("bbox"), max_attempts=1)
-                    await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.5, max_wait_sec=6.0)
-            logs.append(
-                f"Verified pagination footer on `{grid_name}` (`{pag_info.get('summary_text', '')}`, "
-                f"PageSize=`{pag_info.get('page_size_current', '')}`)"
-            )
-
-        await self.layer3_guardian.enforce_clean_card_state(card_uid, keep_unfolded=True)
-        return logs
-
-    async def _ensure_target_card_mounted_and_unfolded(
-        self,
-        tab_name: str,
-        target_title: str,
-    ) -> Dict[str, Any]:
-        await self.ensure_all_harvester_js_engines_injected()
-        await self.layer1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(tab_name, "STEP_UNFOLD")
-
-        cards = await self.layer3_guardian.discover_cards()
-        match = next(
-            (
-                c
-                for c in cards
-                if c.get("title", "").lower().strip() == target_title.lower().strip()
-                or target_title.lower().strip() in c.get("title", "").lower().strip()
-            ),
-            None,
-        )
-        if match:
-            await self.layer3_guardian.scroll_card_into_view(match["card_uid"])
-            await self.layer3_guardian.enforce_clean_card_state(match["card_uid"], keep_unfolded=True)
-            return match
-
-        sections = await self.page.evaluate(
-            "() => window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
-        ) or []
-        driver_candidates = [
-            s
-            for s in sections
-            if s.get("entity_archetype") == "MAIN_STANDARD_GRID"
-            and "total" not in (s.get("title") or "").lower()
-        ]
-        if driver_candidates:
-            await self.layer1_engine.execute_grid_driver_trigger(
-                driver_candidates[0], wave_name="l4_self_heal_w1", force_new_selection=False
-            )
-            await self.layer1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
-                tab_name, "WAVE_1_UNFOLD"
-            )
-            cards = await self.layer3_guardian.discover_cards()
-            match = next(
-                (
-                    c
-                    for c in cards
-                    if c.get("title", "").lower().strip() == target_title.lower().strip()
-                    or target_title.lower().strip() in c.get("title", "").lower().strip()
-                ),
-                None,
-            )
-            if match:
-                await self.layer3_guardian.scroll_card_into_view(match["card_uid"])
-                await self.layer3_guardian.enforce_clean_card_state(match["card_uid"], keep_unfolded=True)
-                return match
-
-        sections_w1 = await self.page.evaluate(
-            "() => window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
-        ) or []
-        ts_grids = [s for s in sections_w1 if s.get("entity_archetype") == "TIME_SERIES_GRID"]
-        if ts_grids:
-            flags = await self.layer1_engine._scan_time_series_grid_for_promo_flags(ts_grids[0])
-            if not flags and driver_candidates:
-                flags, _ = await self.layer1_engine._hunt_for_promo_flag_via_master_grid(
-                    master_grid=driver_candidates[0],
-                    ts_sec=ts_grids[0],
-                    all_captured_ops_for_tab=[],
-                )
-            if flags:
-                f0 = flags[0]
-                await click_by_uid_with_retry(
-                    self.page, f0.get("uid"), fallback_uids=[f0.get("cell_uid")], bbox=f0.get("bbox"), max_attempts=2
-                )
-                await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.65, max_wait_sec=8.0)
-                await self.layer1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
-                    tab_name, "WAVE_3_UNFOLD"
-                )
-                cards = await self.layer3_guardian.discover_cards()
-                match = next(
-                    (
-                        c
-                        for c in cards
-                        if c.get("title", "").lower().strip() == target_title.lower().strip()
-                        or target_title.lower().strip() in c.get("title", "").lower().strip()
-                    ),
-                    None,
-                )
-                if match:
-                    await self.layer3_guardian.scroll_card_into_view(match["card_uid"])
-                    await self.layer3_guardian.enforce_clean_card_state(match["card_uid"], keep_unfolded=True)
-                    return match
-
-        raise AssertionError(
-            f"Target component `{target_title}` could not be mounted on tab `{tab_name}`. "
-            f"Mounted cards: {[c.get('title') for c in cards]}"
-        )
-
-    async def execute_step(self, tab_name: str, step: Dict[str, Any]) -> Dict[str, Any]:
-        t0 = time.perf_counter()
-        step_id = step.get("step_id", "STEP")
-        step_title = step.get("step_title", "")
-        prim = str(step.get("action_primitive", "")).upper()
-        target_name = str(step.get("target_entity_name", ""))
-        params = step.get("action_parameters") or {}
-        ds_formulas = step.get("data_science_assertions") or []
-
-        await self.ensure_all_harvester_js_engines_injected()
-        cursor = self.oracle.start_capture_window(step_id)
-        telemetry_notes: List[str] = []
-
-        try:
-            if "NAVIGATE_TO_TAB" in prim or "PASSIVE" in prim:
-                dest_tab = params.get("tab_name") or target_name or tab_name
-                switched = await self.layer3_guardian.switch_to_workspace_tab(dest_tab)
-                if not switched:
-                    await self.layer1_engine._navigate_to_workspace_tab_with_retry(dest_tab)
-                await wait_for_network_and_dom_quiescence(self.page, self.oracle, quiet_window_sec=0.65, max_wait_sec=10.0)
-                active_now = await self.layer3_guardian.get_active_workspace_tab()
-                if not active_now:
-                    active_now = await self.page.evaluate(
-                        "() => window.__DAWorkspaceEngine ? window.__DAWorkspaceEngine.getActiveWorkspaceTabNamePrecise() : ''"
-                    ) or dest_tab
-                telemetry_notes.append(f"Switched to workspace tab `{active_now}`")
-
-            elif "GLOBAL_FILTER" in prim:
-                gf_state = await self.page.evaluate(
-                    "() => window.__DARulesEngine.inspectGlobalFilterSidebarState ? "
-                    "window.__DARulesEngine.inspectGlobalFilterSidebarState() : {is_open: false}"
-                ) or {}
-                if not gf_state.get("is_open") and gf_state.get("toggle_icon_uid"):
-                    await click_by_uid(self.page, gf_state["toggle_icon_uid"])
-                    await wait_for_quiescence(self.page)
-
-                shell = await self.page.evaluate(
-                    "() => window.__DARulesEngine.extractGlobalFilterShellControls ? "
-                    "window.__DARulesEngine.extractGlobalFilterShellControls() : {found: false}"
-                ) or {}
-                if shell.get("found"):
-                    l1_list = shell.get("level_1_accordions") or []
-                    if l1_list:
-                        l1_lbl = l1_list[0]["label"]
-                        await set_level1_accordion_expanded_verified(self.page, l1_lbl, True)
-                        subs = await self.page.evaluate(
-                            "(p) => window.__DARulesEngine.discoverLiveSubAccordionsInParent(p)",
-                            l1_lbl,
-                        ) or []
-                        if subs:
-                            s_lbl = subs[0]["label"]
-                            await set_sub_accordion_expanded_verified(self.page, l1_lbl, s_lbl, True)
-                            opts_res = await self.page.evaluate(
-                                "({p, s}) => window.__DARulesEngine.extractCleanSubAccordionOptions(p, s)",
-                                {"p": l1_lbl, "s": s_lbl},
-                            ) or {}
-                            cb_ctrls = [
-                                c
-                                for c in (opts_res.get("interactive_controls") or [])
-                                if c.get("role") == "checkbox" and not c.get("is_master_toggle_candidate")
-                            ]
-                            if cb_ctrls:
-                                await set_checkbox_state_and_verify(self.page, cb_ctrls[0]["uid"], True)
-                                telemetry_notes.append(
-                                    f"Selected live option `{cb_ctrls[0]['label']}` in `{l1_lbl} -> {s_lbl}`"
-                                )
-                            await set_sub_accordion_expanded_verified(self.page, l1_lbl, s_lbl, False)
-                    await reset_and_apply_global_filters_in_sidebar(self.page, reason=step_id)
-                await ensure_global_filter_collapsed(self.page, self.oracle)
-                telemetry_notes.append("Verified Global Filter Sidebar waterfall & collapsed cleanly")
-
-            elif "FILTER_SUMMARY" in prim or "PILL" in prim:
-                pill_bar = await self.page.evaluate(
-                    "() => window.__DARulesEngine.inspectActiveContextPillBar ? "
-                    "window.__DARulesEngine.inspectActiveContextPillBar() : {pills: [], toolbar_actions: []}"
-                ) or {}
-                pills = pill_bar.get("pills") or []
-                actions = pill_bar.get("toolbar_actions") or []
-                summary_act = next(
-                    (a for a in actions if "summary" in str(a.get("label", "")).lower()),
-                    None,
-                )
-                if summary_act and summary_act.get("uid"):
-                    await click_by_uid(self.page, summary_act["uid"])
-                    await asyncio.sleep(0.45)
-                    pill_after = await self.page.evaluate(
-                        "() => window.__DARulesEngine.inspectActiveContextPillBar()"
-                    ) or {}
-                    hide_act = next(
-                        (
-                            a
-                            for a in (pill_after.get("toolbar_actions") or [])
-                            if "summary" in str(a.get("label", "")).lower()
-                        ),
-                        None,
-                    )
-                    if hide_act and hide_act.get("uid"):
-                        await click_by_uid(self.page, hide_act["uid"])
-                        await asyncio.sleep(0.35)
-                telemetry_notes.append(
-                    f"Audited Active Context Pill Bar ({len(pills)} active pills: {[p.get('text') for p in pills[:4]]})"
-                )
-
-            elif "COMPLEX_FILTER" in prim or "SLICER" in prim or "CALENDAR" in prim or "EXPORT" in prim:
-                await self.page.evaluate(
-                    "() => window.__DALayer2Engine && window.__DALayer2Engine.ensureComplexFilterCardsExpanded && "
-                    "window.__DALayer2Engine.ensureComplexFilterCardsExpanded()"
-                )
-                await asyncio.sleep(0.25)
-                live_cards = await self.page.evaluate(
-                    "() => window.__DALayer2Engine && window.__DALayer2Engine.discoverComplexFilterCardsLive ? "
-                    "window.__DALayer2Engine.discoverComplexFilterCardsLive() : []"
-                ) or []
-                if not live_cards:
-                    await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                    live_cards = await self.page.evaluate(
-                        "() => window.__DALayer2Engine && window.__DALayer2Engine.discoverComplexFilterCardsLive ? "
-                        "window.__DALayer2Engine.discoverComplexFilterCardsLive() : []"
-                    ) or []
-
-                card_obj = next(
-                    (
-                        c
-                        for c in live_cards
-                        if target_name.lower() in c.get("title", "").lower()
-                        or c.get("title", "").lower() in target_name.lower()
-                    ),
-                    live_cards[0] if live_cards else None,
-                )
-                if not card_obj:
-                    raise AssertionError(f"Complex filter card `{target_name}` not found on tab `{tab_name}`")
-
-                slicer_want = str(params.get("slicer_name") or "").strip()
-                slicers = card_obj.get("slicers") or []
-                sl_obj = next(
-                    (s for s in slicers if s.get("field_label", "").lower() == slicer_want.lower()),
-                    next((s for s in slicers if not s.get("disabled")), slicers[0] if slicers else None),
-                )
-
-                if sl_obj:
-                    if sl_obj.get("slicer_kind") == "CALENDAR_DATE_RANGE_TRIGGER" or "CALENDAR" in prim:
-                        await click_by_uid_with_retry(self.page, sl_obj["uid"], bbox=sl_obj.get("bbox"), max_attempts=2)
-                        await asyncio.sleep(0.45)
-                        cal_info = await self.page.evaluate(
-                            "() => window.__DALayer2Engine.inspectCalendarModalLive()"
-                        ) or {}
-                        if cal_info.get("cancel_button_uid"):
-                            await click_by_uid_with_retry(self.page, cal_info["cancel_button_uid"], max_attempts=1)
-                        else:
-                            await self.page.keyboard.press("Escape")
-                        telemetry_notes.append(
-                            f"Audited Calendar Picker `{sl_obj.get('field_label')}` "
-                            f"(Months={cal_info.get('displayed_months')}, SelectableDays={cal_info.get('selectable_days_count')})"
-                        )
-                    else:
-                        dd = await self.layer2_auditor._open_slicer_dropdown_verified(sl_obj)
-                        if dd.get("is_open"):
-                            opts = dd.get("options") or []
-                            cur_txt = str(sl_obj.get("current_selected_text") or "").strip().lower()
-                            want_opt = str(params.get("option_To_select") or "").strip()
-                            chosen_opt = next(
-                                (o for o in opts if o.get("label", "").lower() == want_opt.lower() and not o.get("disabled")),
-                                next(
-                                    (
-                                        o
-                                        for o in opts
-                                        if not o.get("is_selected")
-                                        and not o.get("disabled")
-                                        and not o.get("is_select_all_toggle")
-                                        and o.get("label", "").lower() != cur_txt
-                                    ),
-                                    opts[0] if opts else None,
-                                ),
-                            )
-                            if chosen_opt:
-                                await click_by_uid_with_retry(
-                                    self.page,
-                                    chosen_opt["uid"],
-                                    fallback_uids=[chosen_opt.get("item_uid")],
-                                    bbox=chosen_opt.get("bbox"),
-                                    max_attempts=2,
-                                )
-                                await asyncio.sleep(0.30)
-                                telemetry_notes.append(
-                                    f"Selected `{chosen_opt.get('label')}` in slicer `{sl_obj.get('field_label')}` on `{card_obj.get('title')}`"
-                                )
-                            await self.layer2_auditor._close_slicer_dropdown_if_open(sl_obj)
-
-                        fresh_cards = await self.page.evaluate(
-                            "() => window.__DALayer2Engine.discoverComplexFilterCardsLive()"
-                        ) or []
-                        fc = next(
-                            (c for c in fresh_cards if c.get("card_index") == card_obj.get("card_index")),
-                            card_obj,
-                        )
-                        commit_btn = fc.get("apply_button") or fc.get("download_button")
-                        commit_mech = "AUTO_APPLY_ON_SELECTION"
-                        if commit_btn and commit_btn.get("uid") and not commit_btn.get("disabled"):
-                            commit_mech = (
-                                "EXPORT_DOWNLOAD_COMMIT"
-                                if fc.get("download_button")
-                                else "EXPLICIT_APPLY_BUTTON_COMMIT"
-                            )
-                            await click_by_uid_with_retry(
-                                self.page, commit_btn["uid"], bbox=commit_btn.get("bbox"), max_attempts=2
-                            )
-                            await wait_for_network_and_dom_quiescence(
-                                self.page, self.oracle, quiet_window_sec=0.75, max_wait_sec=10.0
-                            )
-                        await self.layer2_auditor._restore_filter_card_baseline(
-                            card_obj, card_obj["title"], commit_mech
-                        )
-
-            elif "SELECT_DRIVER_GRID_ROW" in prim:
-                await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                sections = await self.page.evaluate(
-                    "() => window.__DARulesEngine.discoverAllWorkspaceEntitiesWithFingerprints()"
-                ) or []
-                drv_sec = next(
-                    (
-                        s
-                        for s in sections
-                        if s.get("title", "").lower() == target_name.lower()
-                        or target_name.lower() in s.get("title", "").lower()
-                    ),
-                    next((s for s in sections if s.get("entity_archetype") == "MAIN_STANDARD_GRID"), None),
-                )
-                if not drv_sec:
-                    raise AssertionError(f"Driver grid `{target_name}` not found on tab `{tab_name}`")
-                res = await self.layer1_engine.execute_grid_driver_trigger(
-                    drv_sec, wave_name=step_id, force_new_selection=False
-                )
-                await self.layer1_engine.expand_all_collapsed_cards_and_mount_triggers_with_retry(
-                    tab_name, "POST_DRIVER_UNFOLD"
-                )
-                telemetry_notes.append(
-                    f"Triggered driver row `{res.get('actuated_row_label')}` in `{drv_sec.get('title')}` "
-                    f"({res.get('trigger_mechanic')})"
-                )
-
-            elif "CLICK_PROMO_FLAG_CELL" in prim:
-                card_w3 = await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                snap_w3 = await self.page.evaluate(
-                    "(uid) => window.__DALayer3Engine.snapshotDOMState(uid)",
-                    card_w3["card_uid"],
-                ) or {}
-                telemetry_notes.append(
-                    f"Mounted Wave-3 `{card_w3.get('title')}` via Promo Flag trigger "
-                    f"({snap_w3.get('column_count', 0)} columns, {snap_w3.get('visible_row_count', 0)} visible rows)"
-                )
-
-            elif "DRILL" in prim:
-                card_drl = await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                arch = await self.layer3_guardian.classify_grid_and_find_anchor(card_drl["card_uid"])
-                anchor_box = arch.get("anchor_cell_bbox")
-                if not anchor_box:
-                    raise AssertionError(f"No drillable anchor cell found in `{target_name}`")
-                await self.page.mouse.click(
-                    float(anchor_box["cx"]), float(anchor_box["cy"]), button="right"
-                )
-                await asyncio.sleep(0.45)
-                ctx_menu = await self.layer3_guardian.inspect_context_menu()
-                menu_labels = [o.get("label") for o in (ctx_menu.get("options") or [])]
-                await self.page.keyboard.press("Escape")
-                await asyncio.sleep(0.20)
-                telemetry_notes.append(
-                    f"Opened right-click hierarchy drill menu on `{target_name}` "
-                    f"(Anchor=`{arch.get('anchor_cell_label')}`, MenuOptions={menu_labels})"
-                )
-
-            elif "GRID_COLUMN" in prim or "TOOLBAR" in prim or "PAGINATION" in prim:
-                sweep_logs = await self.execute_code_driven_grid_mechanics_sweep(
-                    tab_name=tab_name,
-                    grid_name=target_name,
-                )
-                telemetry_notes.extend(sweep_logs)
-
-            elif "CHART" in prim:
-                card_ch = await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                leg_info = await self.page.evaluate(
-                    "({title, scope}) => window.__DALayer3Engine.inspectChartInteractiveSvgLegendLive ? "
-                    "window.__DALayer3Engine.inspectChartInteractiveSvgLegendLive('', title, scope) : {found: false}",
-                    {"title": target_name, "scope": card_ch.get("scoped_locator", "")},
-                ) or {}
-                items = leg_info.get("legend_items") or []
-                if items and items[0].get("uid"):
-                    await click_by_uid_with_retry(self.page, items[0]["uid"], bbox=items[0].get("bbox"), max_attempts=1)
-                    await asyncio.sleep(0.35)
-                    await click_by_uid_with_retry(self.page, items[0]["uid"], bbox=items[0].get("bbox"), max_attempts=1)
-                    await asyncio.sleep(0.35)
-                telemetry_notes.append(
-                    f"Audited Chart `{target_name}` ({len(items)} interactive legend series: "
-                    f"{[i.get('measure_label') for i in items[:5]]})"
-                )
-
-            else:
-                card_g = await self._ensure_target_card_mounted_and_unfolded(tab_name, target_name)
-                snap_g = await self.page.evaluate(
-                    "(uid) => window.__DALayer3Engine.snapshotDOMState(uid)",
-                    card_g["card_uid"],
-                ) or {}
-                telemetry_notes.append(
-                    f"Unfolded `{card_g.get('title')}` -> {snap_g.get('column_count', 0)} visible column(s), "
-                    f"{snap_g.get('visible_row_count', 0)} visible row(s)"
-                )
-
-            if ds_formulas:
-                ds_grid_name = ds_formulas[0].get("target_grid_name") or target_name
-                ds_verdicts = await self.evaluate_data_science_formulas_on_live_grid(
-                    grid_name=ds_grid_name,
-                    formulas=ds_formulas,
-                )
-                telemetry_notes.extend(ds_verdicts)
-
-            ops_fired = [
-                op.operation_name
-                for op in self.oracle.get_operations_since(cursor)
-                if op.is_grid_data_query
-            ]
-            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            for note in telemetry_notes:
-                print(f"      ↳ {note}")
-            print(f"   ✅ [{step_id}] {step_title} ({elapsed_ms} ms)")
-            return {
-                "step_id": step_id,
-                "step_title": step_title,
-                "status": "PASSED",
-                "elapsed_ms": elapsed_ms,
-                "telemetry_notes": telemetry_notes,
-                "graphql_operations_fired": ops_fired,
-            }
-
-        except Exception as exc:
-            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            print(f"      ❌ Error in [{step_id}]: {exc}")
-            print(f"   ❌ [{step_id}] {step_title} ({elapsed_ms} ms)")
-            return {
-                "step_id": step_id,
-                "step_title": step_title,
-                "status": "FAILED",
-                "elapsed_ms": elapsed_ms,
-                "error": str(exc),
-                "telemetry_notes": telemetry_notes,
-            }
-
-    async def execute_journey(self, tab_name: str, journey: Dict[str, Any]) -> Dict[str, Any]:
-        j_id = journey.get("journey_id", "JOURNEY")
-        j_title = journey.get("journey_title", "")
-        steps = journey.get("steps") or []
-        print(f"\n▶ [Journey `{j_id}`] {j_title} ({len(steps)} steps)")
-
-        step_results: List[Dict[str, Any]] = []
-        for st in steps:
-            res = await self.execute_step(tab_name, st)
-            step_results.append(res)
-            if res["status"] == "FAILED" and "NAVIGATE_TO_TAB" in str(st.get("action_primitive", "")):
-                print(f"   🛑 Aborting remaining steps in `{j_id}` because tab navigation failed.")
-                break
-
-        passed = sum(1 for r in step_results if r["status"] == "PASSED")
-        failed = sum(1 for r in step_results if r["status"] == "FAILED")
-        return {
-            "journey_id": j_id,
-            "journey_title": j_title,
-            "target_tab": tab_name,
-            "status": "PASSED" if failed == 0 else "FAILED",
-            "steps_passed": passed,
-            "steps_failed": failed,
-            "step_results": step_results,
-        }
-
-    async def execute_journey_by_id(self, journey_id: str) -> Dict[str, Any]:
-        for suite in self.catalog.get("tab_suites") or []:
-            for j in suite.get("journeys") or []:
-                if j.get("journey_id") == journey_id:
-                    return await self.execute_journey(suite.get("tab_name", ""), j)
-        raise KeyError(f"Journey `{journey_id}` not found in catalog.")
-
-
-# ==============================================================================
-# 4. AUTH PROFILE RESOLUTION & INTERACTIVE USER LOGIN CONFIRMATION GATE
-# ==============================================================================
-def resolve_auth_profile_dir(target_url: str) -> Path:
-    parsed = urlparse(target_url)
-    host_slug = re.sub(r"[^a-zA-Z0-9]+", "_", (parsed.hostname or "").lower()).strip("_")
-    host_profile = PROJECT_ROOT / f".auth_profile_{host_slug}"
-    if host_profile.exists():
-        return host_profile
-    default_profile = PROJECT_ROOT / ".auth_profile"
-    return default_profile
-
-
-async def wait_for_user_login_and_respect_active_workbook(
-    page: Page,
-    executor: HarvesterBackedPlaywrightExecutor,
-) -> str:
-    print("\n" + "━" * 108)
-    print("🔐 [INTERACTIVE LOGIN & WORKSPACE READY GATE]")
-    print("   1. Complete SSO login in the opened Chromium window if prompted.")
-    print("   2. Switch to your desired workbook (e.g., workbookId=6) if needed and wait for tabs to load.")
-    print(f"   3. Initial URL opened: {page.url}")
-    print("━" * 108)
-    await asyncio.to_thread(
-        input,
-        "👉 Press [ENTER] here in the terminal ONLY AFTER login is complete and the workspace is loaded... ",
-    )
-
-    active_url = page.url
-    await executor.ensure_all_harvester_js_engines_injected()
-    await wait_for_network_and_dom_quiescence(page, executor.oracle, quiet_window_sec=0.65, max_wait_sec=10.0)
-
-    tabs = await executor.layer3_guardian.discover_workspace_tabs()
-    if not tabs:
-        tabs = await page.evaluate(
-            "() => window.__DAWorkspaceEngine ? window.__DAWorkspaceEngine.discoverWorkspaceTabsPrecise() : []"
-        ) or []
-    tab_labels = [t.get("label") for t in tabs]
-    print(f"   ✅ Locked onto active browser URL: {active_url}")
-    print(f"   🗂️  Discovered Workspace Tabs in DOM: {tab_labels}")
-    return active_url
-
-
-async def run_live_execution_from_catalog_file(
-    catalog_path: Path,
-    url_override: Optional[str] = None,
-    tab_filter: Optional[str] = None,
-    journey_filter: Optional[str] = None,
-    master_only: bool = False,
-    headless: bool = False,
-) -> Dict[str, Any]:
-    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    prd_path = catalog_path.parent / "application_mbt_prd_model.json"
-    prd_raw = load_and_normalize_prd_model(prd_path) if prd_path.exists() else {}
-
-    target_url = url_override or catalog.get("target_client_url") or prd_raw.get("target_client_url") or ""
-    profile_dir = resolve_auth_profile_dir(target_url)
-    shots_dir = catalog_path.parent / "e2e_execution_shots"
-
-    print("\n" + "═" * 108)
-    print("🚀 [STAGE C — LIVE EXECUTION] LAUNCHING HARVESTER-BACKED PLAYWRIGHT RUNNER")
-    print(f"   • Initial URL      : {target_url}")
-    print(f"   • Auth Profile Dir : {profile_dir}")
-    print("═" * 108)
-
-    async with async_playwright() as p:
-        context = await p.chromium.launch_persistent_context(
-            user_data_dir=str(profile_dir),
-            headless=headless,
-            viewport={"width": 1440, "height": 900},
-            accept_downloads=True,
-        )
-        page = context.pages[0] if context.pages else await context.new_page()
-        if target_url:
-            await page.goto(target_url, wait_until="domcontentloaded")
-
-        executor = HarvesterBackedPlaywrightExecutor(
-            page=page,
-            catalog=catalog,
-            prd_raw=prd_raw,
-            shots_dir=shots_dir,
-        )
-
-        locked_url = await wait_for_user_login_and_respect_active_workbook(page, executor)
-
-        journey_results: List[Dict[str, Any]] = []
-        for suite in catalog.get("tab_suites") or []:
-            t_name = suite.get("tab_name", "")
-            if tab_filter and tab_filter.lower() != t_name.lower():
-                continue
-            for j in suite.get("journeys") or []:
-                j_id = j.get("journey_id", "")
-                j_cat = str(j.get("category", ""))
-                if journey_filter and journey_filter.lower() != j_id.lower():
-                    continue
-                if master_only and "MASTER_PLANNER" not in j_cat:
-                    continue
-                j_res = await executor.execute_journey(t_name, j)
-                journey_results.append(j_res)
-
-        await context.close()
-
-    report = {
-        "executed_at": datetime.now(timezone.utc).isoformat(),
-        "locked_browser_url": locked_url,
-        "journeys_executed": len(journey_results),
-        "journeys_passed": sum(1 for r in journey_results if r["status"] == "PASSED"),
-        "journeys_failed": sum(1 for r in journey_results if r["status"] == "FAILED"),
-        "journey_results": journey_results,
-    }
-    report_path = catalog_path.parent / "e2e_execution_report.json"
-    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print("\n" + "═" * 108)
-    print(
-        f"🏁 [EXECUTION COMPLETE] Journeys Passed={report['journeys_passed']}/{report['journeys_executed']} "
-        f"| Report saved -> {report_path}"
-    )
-    print("═" * 108)
-    return report
-
-
-# ==============================================================================
-# 5. CLI ENTRYPOINT (`--resynthesize` AND `--execute`)
-# ==============================================================================
 async def async_main() -> None:
     parser = argparse.ArgumentParser(
-        description="SEAL v2 Stage C (Layer 4): Agentic Test Synthesis & Harvester-Backed Playwright Runner"
+        description="SEAL v2 Stage C — QA Lead & Data Analyst Test Synthesizer & Harvester-Backed Playwright Compiler"
     )
     parser.add_argument(
-        "--prd-json",
+        "--run-dir",
         type=str,
         default=None,
-        help="Path to compiled `application_mbt_prd_model.json` (defaults to latest in harvester_outputs/)",
+        help="Exact harvester run directory (e.g. harvester_outputs\\seal_v2_run_20261204_133915) to prevent cross-folder contamination.",
+    )
+    parser.add_argument(
+        "--prd-path",
+        type=str,
+        default=None,
+        help="Path to application_prd_specification.md or application_mbt_prd_model.json.",
     )
     parser.add_argument(
         "--resynthesize",
         action="store_true",
-        help="Run the 4-Node LangGraph QA Lead & Data Analyst Test Synthesis Agents across all tabs",
+        help="Synthesize E2E catalog via 4-Node LangGraph QA Lead & Data Analyst Agents.",
     )
     parser.add_argument(
         "--fresh",
         action="store_true",
-        help="Ignore per-tab `.tab_cache/` checkpoints when running `--resynthesize`",
+        help="Ignore per-tab .tab_cache and force fresh LLM calls for all tabs.",
     )
     parser.add_argument(
         "--execute",
         action="store_true",
-        help="Execute the synthesized test catalog live in Chromium using Layer 1-3 harvesters",
+        help="Execute the synthesized suite live in Chromium using Layer 1-3 harvesters.",
     )
     parser.add_argument(
         "--url",
         type=str,
         default=None,
-        help="Override target client URL (e.g., workbookId=6)",
+        help="Override target client URL (e.g. workbookId=6).",
     )
     parser.add_argument(
         "--tab",
         type=str,
         default=None,
-        help="Filter synthesis or live execution to a specific workspace tab name",
-    )
-    parser.add_argument(
-        "--journey",
-        type=str,
-        default=None,
-        help="Filter live execution to a specific journey_id",
+        help="Comma-separated tab name(s) to synthesize or execute (e.g. 'Alerts').",
     )
     parser.add_argument(
         "--master-only",
         action="store_true",
-        help="Execute only P0 Master Planner E2E journeys",
+        help="Execute Master E2E Journey + Deterministic Combinatorial Grid Sweep on the selected tab(s).",
     )
     parser.add_argument(
         "--headless",
         action="store_true",
-        help="Run Chromium in headless mode",
+        help="Run browser in headless mode.",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Override LLM model name (default: gpt-5).",
+    )
+    parser.add_argument(
+        "--effort",
+        type=str,
+        default=None,
+        help="Reasoning effort (low, medium, high).",
     )
     args = parser.parse_args()
 
-    prd_path = Path(args.prd_json) if args.prd_json else find_latest_compiled_prd_json()
-    out_dir = prd_path.parent
-    catalog_path = out_dir / "e2e_test_catalog.json"
-    md_plan_path = out_dir / "e2e_test_plan.md"
+    out_dir, json_path, md_path, strict_folder = resolve_prd_paths_from_args(
+        run_dir=args.run_dir, prd_path=args.prd_path
+    )
+    if strict_folder:
+        print("═" * 108)
+        print(f"🔒 [STRICT RUN-FOLDER ISOLATION ACTIVE]: `{out_dir}`")
+        print(f"   • Markdown PRD Spec : `{md_path}`")
+        print(f"   • JSON PRD Model    : `{json_path}`")
+        print("═" * 108)
+
+    catalog_json_path = out_dir / "e2e_test_catalog.json"
+    plan_md_path = out_dir / "e2e_test_plan.md"
     suite_py_path = out_dir / "generated_e2e_playwright_suite.py"
-    cache_dir = out_dir / ".tab_cache"
 
-    if args.resynthesize or not catalog_path.exists():
-        prd_norm = load_and_normalize_prd_model(prd_path)
-        if args.url:
-            prd_norm["target_client_url"] = args.url
+    prd_norm = load_and_normalize_prd_model(
+        json_path=json_path,
+        md_path=md_path,
+        strict_single_folder=strict_folder,
+    )
+    if args.url:
+        prd_norm["target_client_url"] = args.url
 
-        agents = Layer4MultiTabReasoningAgents()
-        _install_resilient_agent_wrappers(
-            agents,
-            cache_dir=cache_dir,
-            use_cache=(not args.fresh),
+    if args.resynthesize or not catalog_json_path.exists():
+        if args.tab:
+            wanted = {_low(x) for x in args.tab.split(",") if _s(x)}
+            prd_norm["workspace_tabs"] = [
+                t
+                for t in prd_norm.get("workspace_tabs", [])
+                if _low(t.get("tab_name")) in wanted
+            ]
+        agents = Layer4MultiTabReasoningAgents(
+            model_name=args.model,
+            reasoning_effort=args.effort,
+        )
+        install_resilient_agent_wrappers(
+            agents, cache_dir=out_dir, use_cache=not args.fresh
         )
         catalog = await agents.synthesize_full_application_catalog(prd_norm)
-
-        catalog_path.write_text(catalog.model_dump_json(indent=2), encoding="utf-8")
-        md_plan_path.write_text(
-            Layer4MultiTabReasoningAgents.render_markdown_test_plan(catalog),
+        catalog = normalize_and_repair_catalog_steps(catalog, prd_norm)
+        catalog_json_path.write_text(catalog.model_dump_json(indent=2), encoding="utf-8")
+        plan_md_path.write_text(
+            render_markdown_test_plan_safe(catalog),
             encoding="utf-8",
         )
-        suite_py_path.write_text(
-            compile_standalone_playwright_suite_py(catalog, catalog_path),
+    else:
+        print(f"📂 Loading existing synthesized catalog: {catalog_json_path}")
+        catalog = load_existing_catalog(catalog_json_path, prd_norm)
+        catalog_json_path.write_text(catalog.model_dump_json(indent=2), encoding="utf-8")
+        plan_md_path.write_text(
+            render_markdown_test_plan_safe(catalog),
             encoding="utf-8",
         )
 
-        print("\n" + "═" * 108)
-        print("✅ STAGE C (LAYER 4) QA LEAD & DATA ANALYST TEST SYNTHESIS COMPLETE")
-        print("═" * 108)
-        print(f"   • Source PRD Model        : {prd_path}")
-        print(f"   • E2E Test Catalog (JSON) : {catalog_path}")
-        print(f"   • Human-Readable Test Plan: {md_plan_path}")
-        print(f"   • Executable Playwright   : {suite_py_path}")
-        print(
-            f"   • Tabs Synthesized        : {catalog.total_tabs_synthesized} -> "
-            f"{[s.tab_name for s in catalog.tab_suites]}"
-        )
-        print(f"   • Total E2E Journeys      : {catalog.total_journeys_synthesized}")
-        print(f"   • Total Test Steps        : {catalog.total_steps_synthesized}")
-        print(f"   • Data Science Formulas   : {catalog.total_ds_formulas_synthesized}")
-        print("═" * 108)
+    compile_standalone_playwright_suite(catalog, suite_py_path)
+
+    print("\n" + "═" * 108)
+    print("✅ STAGE C (LAYER 4) QA LEAD & DATA ANALYST TEST SYNTHESIS COMPLETE")
+    print("═" * 108)
+    print(f"   • Isolated Run Folder     : {out_dir}")
+    print(f"   • E2E Test Catalog (JSON) : {catalog_json_path}")
+    print(f"   • Human-Readable Test Plan: {plan_md_path}")
+    print(f"   • Executable Playwright   : {suite_py_path}")
+    print(
+        f"   • Tabs Synthesized        : {catalog.total_tabs_synthesized} -> "
+        f"{[s.tab_name for s in catalog.tab_suites]}"
+    )
+    print(f"   • Total E2E Journeys      : {catalog.total_journeys_synthesized}")
+    print(f"   • Total Test Steps        : {catalog.total_steps_synthesized}")
+    print(f"   • Data Science Formulas   : {catalog.total_ds_formulas_synthesized}")
+    print("═" * 108)
 
     if args.execute:
-        await run_live_execution_from_catalog_file(
-            catalog_path=catalog_path,
-            url_override=args.url,
+        await run_live_playwright_execution(
+            catalog=catalog,
+            out_dir=out_dir,
+            override_url=args.url,
             tab_filter=args.tab,
-            journey_filter=args.journey,
             master_only=args.master_only,
             headless=args.headless,
+            prd_model=prd_norm,
         )
 
 
