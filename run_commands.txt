@@ -1,0 +1,1 @@
+python -m compiler.deterministic_playwright_compiler --run-dir "harvester_outputs\seal_v2_run_20261204_133915" --resynthesize --execute --tab "Alerts" --master-only

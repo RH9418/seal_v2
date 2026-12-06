@@ -1,0 +1,423 @@
+{
+  "application_name": "Zebra Workcloud Demand Analysis",
+  "workbook_id": "6",
+  "ui_variant_fingerprint": "UI_DESIGN_2_WBA_STYLE (View N row(s) / Accordion Chevron Cards)",
+  "executed_at": "2026-12-06T18:48:22.444832+00:00",
+  "locked_url": "https://stage.wba.esp.antuit.ai/dp/demand-planning/executive-dashboard?workbookId=6&tabIndex=7",
+  "discovered_dom_tabs": [
+    "Home",
+    "Alerts",
+    "Forecast Analysis",
+    "PLN Details",
+    "Store Details",
+    "Export",
+    "FVA",
+    "Promo Details"
+  ],
+  "steps_executed": 26,
+  "steps_passed": 26,
+  "steps_failed": 0,
+  "pass_rate_pct": 100.0,
+  "journey_results": [
+    {
+      "journey_id": "J_T1_ALERTS_MASTER_E2E",
+      "journey_title": "Alerts \u2014 Master Planner End-to-End (Root-to-Event)",
+      "tab": "Alerts",
+      "steps_total": 22,
+      "steps_passed": 22,
+      "steps": [
+        {
+          "step_id": "S_ALERTS_MASTER_01_ALERTS",
+          "step_number": 1,
+          "step_title": "Open the Alerts workspace tab",
+          "action_primitive": "NAVIGATE_TO_TAB",
+          "target_entity": "Alerts",
+          "passed": true,
+          "elapsed_sec": 1.36,
+          "details": "Already on active tab `Alerts`",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s001_s_alerts_master_01_alerts_a01_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s001_s_alerts_master_01_alerts_a01_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s001_s_alerts_master_01_alerts_a01_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_02_PRODUCT",
+          "step_number": 2,
+          "step_title": "Constrain Product cohort at OpStudy level",
+          "action_primitive": "GLOBAL_FILTER_WATERFALL_COMMIT",
+          "target_entity": "Product",
+          "passed": true,
+          "elapsed_sec": 11.01,
+          "details": "Global Filter Dimension `Product` -> OpStudy=`192-VITAMINS` (VerifiedChecked=True) (KeepOpen=True, Applied=False)",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s002_s_alerts_master_02_product_a04_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s002_s_alerts_master_02_product_a04_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s002_s_alerts_master_02_product_a04_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_03_LOCATION",
+          "step_number": 3,
+          "step_title": "Constrain Location cohort at Region level",
+          "action_primitive": "GLOBAL_FILTER_WATERFALL_COMMIT",
+          "target_entity": "Location",
+          "passed": true,
+          "elapsed_sec": 11.41,
+          "details": "Global Filter Dimension `Location` -> Region=`00001-Washington/Oregon` (VerifiedChecked=True) (KeepOpen=True, Applied=False)",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s003_s_alerts_master_03_location_a07_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s003_s_alerts_master_03_location_a07_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s003_s_alerts_master_03_location_a07_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_04_USER",
+          "step_number": 4,
+          "step_title": "Select owning User slice",
+          "action_primitive": "GLOBAL_FILTER_WATERFALL_COMMIT",
+          "target_entity": "User",
+          "passed": true,
+          "elapsed_sec": 17.84,
+          "details": "Global Filter Dimension `User` -> User=`718` (VerifiedChecked=True) (KeepOpen=False, Applied=False)",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s004_s_alerts_master_04_user_a12_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s004_s_alerts_master_04_user_a12_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s004_s_alerts_master_04_user_a12_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_05_ALERTS_SUMMARY",
+          "step_number": 5,
+          "step_title": "Unfold Alerts Summary (root mount)",
+          "action_primitive": "UNFOLD_ACCORDION_CARD",
+          "target_entity": "Alerts Summary",
+          "passed": true,
+          "elapsed_sec": 1.06,
+          "details": "Mounted & verified `Alerts Summary` (Expanded=True, ChevronClasses='pointer chevron zeb-chevron-right m-r-12', HeaderCells=11) | Formulas: ['DS_ALERTS_01_NON_NEGATIVE_BOUNDS (Rows=2, Cols=11, NegViolations=0)', 'DS_ALERTS_06_ALERTS_EXTENDED_NON_NEG (Rows=2, Cols=11, NegViolations=0)']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s005_s_alerts_master_05_alerts_summar_a13_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s005_s_alerts_master_05_alerts_summar_a13_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s005_s_alerts_master_05_alerts_summar_a13_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_06_PRODUCT",
+          "step_number": 6,
+          "step_title": "LAW_08: Step Product OpStudy pill to a sibling, then revert",
+          "action_primitive": "GLOBAL_FILTER_WATERFALL_COMMIT",
+          "target_entity": "Product",
+          "passed": true,
+          "elapsed_sec": 6.36,
+          "details": "Global Filter Dimension `Product` -> OpStudy=`192-VITAMINS` (VerifiedChecked=True) (KeepOpen=True, Applied=False)",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s006_s_alerts_master_06_product_a16_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s006_s_alerts_master_06_product_a16_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s006_s_alerts_master_06_product_a16_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_07_PRODUCT",
+          "step_number": 7,
+          "step_title": "LAW_08: Step Product OpStudy back to 192-VITAMINS",
+          "action_primitive": "GLOBAL_FILTER_WATERFALL_COMMIT",
+          "target_entity": "Product",
+          "passed": true,
+          "elapsed_sec": 4.87,
+          "details": "Global Filter Dimension `Product` -> OpStudy=`192-VITAMINS` (VerifiedChecked=True) (KeepOpen=False, Applied=False)",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s007_s_alerts_master_07_product_a17_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s007_s_alerts_master_07_product_a17_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s007_s_alerts_master_07_product_a17_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_08_ALERTS_SUMMARY",
+          "step_number": 8,
+          "step_title": "Drill-down on Product then drill-up",
+          "action_primitive": "GRID_CONTEXT_MENU_DRILL_DOWN_UP",
+          "target_entity": "Alerts Summary",
+          "passed": true,
+          "elapsed_sec": 8.71,
+          "details": "Drilled down on `Alerts Summary`: `192-VITAMINS` -> Child=`192-001-VITAMINS - VIT A` -> Drilled up Restored=`192-VITAMINS` (Menu=['Drill down', 'Drill up', 'Home', 'Alerts', 'Forecast Analysis', 'PLN Details', 'Store Details', 'Export', 'FVA', 'Promo Details'])",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s008_s_alerts_master_08_alerts_summar_a20_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s008_s_alerts_master_08_alerts_summar_a20_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s008_s_alerts_master_08_alerts_summar_a20_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_09_ALERTS_SUMMARY",
+          "step_number": 9,
+          "step_title": "Select Alerts Summary row to wake downstream cards",
+          "action_primitive": "SELECT_DRIVER_GRID_ROW",
+          "target_entity": "Alerts Summary",
+          "passed": true,
+          "elapsed_sec": 9.85,
+          "details": "Driver `Alerts Summary` row `192-VITAMINS` (AUTO_ON_ROW_SELECT, Executed=True) -> Fired GraphQL=['fetch_locations_data', 'getSeasonCategoryData', 'getAdLocationData', 'getAdRtlData', 'getVendorData', 'getSeasonData', 'getSegmentData', 'fetch_weekly_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s009_s_alerts_master_09_alerts_summar_a21_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s009_s_alerts_master_09_alerts_summar_a21_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s009_s_alerts_master_09_alerts_summar_a21_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_10_FILTER_ALERTS",
+          "step_number": 10,
+          "step_title": "Apply Filter (Alerts) = Under Bias (auto-apply)",
+          "action_primitive": "COMPLEX_FILTER_SLICER_AUTO_APPLY",
+          "target_entity": "Filter (Alerts)",
+          "passed": true,
+          "elapsed_sec": 4.88,
+          "details": "Complex Filter `Filter (Alerts)` (Fields=['Alerts'], Alerts=`Under Bias`, Commit=AUTO_APPLY) -> Fired GraphQL=['fetch_alerts_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s010_s_alerts_master_10_filter_alerts_a23_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s010_s_alerts_master_10_filter_alerts_a23_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s010_s_alerts_master_10_filter_alerts_a23_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_11_ALERTS_SUMMARY",
+          "step_number": 11,
+          "step_title": "Re-select Alerts Summary row to propagate new cohort downstream",
+          "action_primitive": "SELECT_DRIVER_GRID_ROW",
+          "target_entity": "Alerts Summary",
+          "passed": true,
+          "elapsed_sec": 8.0,
+          "details": "Driver `Alerts Summary` row `192-VITAMINS` (AUTO_ON_ROW_SELECT, Executed=True) -> Fired GraphQL=['fetch_locations_data', 'getAdLocationData', 'getSeasonCategoryData', 'getSegmentData', 'getAdRtlData', 'getSeasonData', 'getVendorData', 'fetch_weekly_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s011_s_alerts_master_11_alerts_summar_a24_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s011_s_alerts_master_11_alerts_summar_a24_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s011_s_alerts_master_11_alerts_summar_a24_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_12_LOCATIONS",
+          "step_number": 12,
+          "step_title": "Unfold Locations",
+          "action_primitive": "UNFOLD_ACCORDION_CARD",
+          "target_entity": "Locations",
+          "passed": true,
+          "elapsed_sec": 3.24,
+          "details": "Mounted & verified `Locations` (Expanded=True, ChevronClasses='pointer chevron zeb-chevron-right m-r-12', HeaderCells=5) | Formulas: ['DS_ALERTS_02_NON_NEGATIVE_BOUNDS (Rows=5, Cols=5, NegViolations=0)', 'DS_ALERTS_07_LOC_NUMERIC_NON_NEG (Rows=5, Cols=5, NegViolations=0)']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s012_s_alerts_master_12_locations_a25_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s012_s_alerts_master_12_locations_a25_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s012_s_alerts_master_12_locations_a25_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_13_LOCATIONS",
+          "step_number": 13,
+          "step_title": "Attempt drill on Locations (max depth = 0)",
+          "action_primitive": "GRID_CONTEXT_MENU_DRILL_DOWN_UP",
+          "target_entity": "Locations",
+          "passed": true,
+          "elapsed_sec": 2.43,
+          "details": "Verified Leaf/Non-Drillable Guard on `Locations` (`00013-35 CALLE JUAN C BORBON-GUAYNABO-Puerto Rico`): MaxDepth=0, Menu Options=['Drill down', 'Drill up', 'Home', 'Alerts', 'Forecast Analysis', 'PLN Details', 'Store Details', 'Export', 'FVA', 'Promo Details']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s013_s_alerts_master_13_locations_a26_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s013_s_alerts_master_13_locations_a26_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s013_s_alerts_master_13_locations_a26_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_14_WEEKLY_SUMMARY",
+          "step_number": 14,
+          "step_title": "Unfold Weekly Summary",
+          "action_primitive": "UNFOLD_ACCORDION_CARD",
+          "target_entity": "Weekly Summary",
+          "passed": true,
+          "elapsed_sec": 2.1,
+          "details": "Mounted & verified `Weekly Summary` (Expanded=True, ChevronClasses='pointer chevron zeb-chevron-right m-r-12', HeaderCells=15) | Formulas: ['DS_ALERTS_08_WS_CORE_NON_NEG (Rows=5, Cols=15, NegViolations=0)', 'DS_ALERTS_09_TOTAL_FORECAST_DECOMP: `Total Forecast == User Baseline Forecast + User Incremental Forecast (per date)` (Verified on 5 live rows)']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s014_s_alerts_master_14_weekly_summar_a27_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s014_s_alerts_master_14_weekly_summar_a27_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s014_s_alerts_master_14_weekly_summar_a27_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_15_LOCATIONS",
+          "step_number": 15,
+          "step_title": "Select a single Location and Apply to requery Weekly Summary",
+          "action_primitive": "SELECT_DRIVER_GRID_ROW",
+          "target_entity": "Locations",
+          "passed": true,
+          "elapsed_sec": 9.81,
+          "details": "Driver `Locations` row `00105-100 CALLE COLINA REAL-TOA BAJA-Puerto Rico` (UNCHECK_RECHECK_PLUS_CARD_APPLY, Executed=True) -> Fired GraphQL=['getAdLocationData', 'getSegmentData', 'getSeasonCategoryData', 'getSeasonData', 'getAdRtlData', 'getVendorData', 'fetch_weekly_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s015_s_alerts_master_15_locations_a28_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s015_s_alerts_master_15_locations_a28_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s015_s_alerts_master_15_locations_a28_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_16_FILTER_TIME_EVENT_",
+          "step_number": 16,
+          "step_title": "Toggle View/Hide Filter Summary on downstream filter card",
+          "action_primitive": "TOGGLE_VIEW_HIDE_FILTER_SUMMARY",
+          "target_entity": "Filter (Time, Event, Ad Rtl)",
+          "passed": true,
+          "elapsed_sec": 0.02,
+          "details": "Active Context Pill Bar verified (3 active pills)",
+          "screenshots": {}
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_17_FILTER_TIME_EVENT_",
+          "step_number": 17,
+          "step_title": "Time horizon change: Latest 4 Next 4 (explicit Apply)",
+          "action_primitive": "COMPLEX_FILTER_SLICER_EXPLICIT_APPLY",
+          "target_entity": "Filter (Time, Event, Ad Rtl)",
+          "passed": true,
+          "elapsed_sec": 7.61,
+          "details": "Complex Filter `Filter (Time, Event, Ad Rtl)` (Fields=['Time', 'Event', 'Ad Rtl', 'Ad Location', 'Segment', 'Vendor', 'Season', 'Season Category'], Time=`Latest 4 Next 4`, Commit=Apply) -> Fired GraphQL=['fetch_weekly_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s017_s_alerts_master_17_filter_time_e_a31_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s017_s_alerts_master_17_filter_time_e_a31_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s017_s_alerts_master_17_filter_time_e_a31_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_18_WEEKLY_TREND",
+          "step_number": 18,
+          "step_title": "Audit Weekly Trend vs Weekly Summary parity",
+          "action_primitive": "CHART_SERIES_AND_LEGEND_AUDIT",
+          "target_entity": "Weekly Trend",
+          "passed": true,
+          "elapsed_sec": 1.66,
+          "details": "Chart `Weekly Trend` mounted, expanded & verified",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s018_s_alerts_master_18_weekly_trend_a32_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s018_s_alerts_master_18_weekly_trend_a32_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s018_s_alerts_master_18_weekly_trend_a32_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_19_FILTER_TIME_EVENT_",
+          "step_number": 19,
+          "step_title": "Apply Event filter (explicit) to restrict contributors",
+          "action_primitive": "COMPLEX_FILTER_SLICER_EXPLICIT_APPLY",
+          "target_entity": "Filter (Time, Event, Ad Rtl)",
+          "passed": true,
+          "elapsed_sec": 7.98,
+          "details": "Complex Filter `Filter (Time, Event, Ad Rtl)` (Fields=['Time', 'Event', 'Ad Rtl', 'Ad Location', 'Segment', 'Vendor', 'Season', 'Season Category'], Event=`IVC - INSTANT VALUE COUPON BOOK`, Commit=Apply) -> Fired GraphQL=['fetch_weekly_summary_data']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s019_s_alerts_master_19_filter_time_e_a35_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s019_s_alerts_master_19_filter_time_e_a35_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s019_s_alerts_master_19_filter_time_e_a35_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_20_WEEKLY_SUMMARY",
+          "step_number": 20,
+          "step_title": "Click Promo Flag cell (Promo @ 10/11/2026) in Weekly Summary",
+          "action_primitive": "CLICK_PROMO_FLAG_CELL",
+          "target_entity": "Weekly Summary",
+          "passed": true,
+          "elapsed_sec": 6.38,
+          "details": "Clicked Promo flag `Promo @ 10/11/2026` -> Mounted Wave 3",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s020_s_alerts_master_20_weekly_summar_a36_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s020_s_alerts_master_20_weekly_summar_a36_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s020_s_alerts_master_20_weekly_summar_a36_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_21_EVENT_DETAILS",
+          "step_number": 21,
+          "step_title": "Unfold Event Details",
+          "action_primitive": "UNFOLD_ACCORDION_CARD",
+          "target_entity": "Event Details",
+          "passed": true,
+          "elapsed_sec": 2.12,
+          "details": "Mounted & verified `Event Details` (Expanded=True, ChevronClasses='pointer chevron zeb-chevron-right m-r-12', HeaderCells=13) | Formulas: ['DS_ALERTS_04_NON_NEGATIVE_BOUNDS (Rows=5, Cols=13, NegViolations=0)', 'DS_ALERTS_11_EVENT_DATE_BOUND (Rows=5, Cols=13, NegViolations=0)', 'DS_ALERTS_12_EVENT_PRICE_BOUND (Rows=5, Cols=13, NegViolations=0)', 'DS_ALERTS_19_EVENT_STORES_BOUND_BY_SELECTION (Rows=5, Cols=13, NegViolations=0)']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s021_s_alerts_master_21_event_details_a37_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s021_s_alerts_master_21_event_details_a37_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s021_s_alerts_master_21_event_details_a37_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_MASTER_22_LOCATIONS",
+          "step_number": 22,
+          "step_title": "Backtest vertical rollups between Locations and Alerts Summary",
+          "action_primitive": "DATA_SCIENCE_FORMULA_BACKTEST",
+          "target_entity": "Locations",
+          "passed": true,
+          "elapsed_sec": 2.21,
+          "details": "Mounted & verified `Locations` (Expanded=True, ChevronClasses='pointer chevron zeb-chevron-right m-r-12', HeaderCells=5) | Formulas: ['DS_ALERTS_17_LOC_STORECOUNT_ROLLUP (Rows=5, Cols=5, NegViolations=0)', 'DS_ALERTS_18_LOC_PRODUCTCOUNT_ROLLUP (Rows=5, Cols=5, NegViolations=0)']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s022_s_alerts_master_22_locations_a38_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s022_s_alerts_master_22_locations_a38_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s022_s_alerts_master_22_locations_a38_03_post.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "journey_id": "J_T1_ALERTS_PROGRAMMATIC_UI_MECHANICS_SWEEP",
+      "journey_title": "[Alerts] Code-Driven Grid Column Sort/Filter, Toolbar & Pagination Sweep (4 Grids)",
+      "tab": "Alerts",
+      "steps_total": 4,
+      "steps_passed": 4,
+      "steps": [
+        {
+          "step_id": "S_ALERTS_CODE_SWEEP_01_ALERTS_SUMMARY",
+          "step_number": 1,
+          "step_title": "[Code-Driven Loop] Mount `Alerts Summary` (9 columns, Paginated=False) and programmatically sweep all column sorts, single/dual (AND/OR) filter funnels, toolbar utilities (`Columns`, `Preference`, `Export`), and 5-step pagination",
+          "action_primitive": "GRID_COLUMN_DUAL_CONDITION_FILTER",
+          "target_entity": "Alerts Summary",
+          "passed": true,
+          "elapsed_sec": 271.14,
+          "details": "Combinatorial Sweep on `Alerts Summary`: Toolbar=[] | ColsSorted=12 | FilterPerms=12 | Pagination=['SinglePage']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s023_s_alerts_code_sweep_01_alerts_su_a62_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s023_s_alerts_code_sweep_01_alerts_su_a62_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s023_s_alerts_code_sweep_01_alerts_su_a62_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_CODE_SWEEP_02_LOCATIONS",
+          "step_number": 2,
+          "step_title": "[Code-Driven Loop] Mount `Locations` (5 columns, Paginated=True) and programmatically sweep all column sorts, single/dual (AND/OR) filter funnels, toolbar utilities (`Columns`, `Preference`, `Export`), and 5-step pagination",
+          "action_primitive": "GRID_COLUMN_DUAL_CONDITION_FILTER",
+          "target_entity": "Locations",
+          "passed": true,
+          "elapsed_sec": 76.41,
+          "details": "Combinatorial Sweep on `Locations`: Toolbar=[] | ColsSorted=5 | FilterPerms=5 | Pagination=[\"NEXT('zeb-chevron-right')\", \"PREV('1')\", \"LAST('zeb-nav-to-last')\", \"FIRST('zeb-nav-to-first')\"]",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s024_s_alerts_code_sweep_02_locations_a76_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s024_s_alerts_code_sweep_02_locations_a76_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s024_s_alerts_code_sweep_02_locations_a76_03_post.jpg"
+          }
+        },
+        {
+          "step_id": "S_ALERTS_CODE_SWEEP_03_WEEKLY_SUMMARY",
+          "step_number": 3,
+          "step_title": "[Code-Driven Loop] Mount `Weekly Summary` (14 columns, Paginated=False) and programmatically sweep all column sorts, single/dual (AND/OR) filter funnels, toolbar utilities (`Columns`, `Preference`, `Export`), and 5-step pagination",
+          "action_primitive": "GRID_COLUMN_DUAL_CONDITION_FILTER",
+          "target_entity": "Weekly Summary",
+          "passed": true,
+          "elapsed_sec": 14.0,
+          "details": "Combinatorial Sweep on `Weekly Summary`: Toolbar=[] | ColsSorted=0 | FilterPerms=0 | Pagination=['SinglePage']",
+          "screenshots": {}
+        },
+        {
+          "step_id": "S_ALERTS_CODE_SWEEP_04_EVENT_DETAILS",
+          "step_number": 4,
+          "step_title": "[Code-Driven Loop] Mount `Event Details` (11 columns, Paginated=False) and programmatically sweep all column sorts, single/dual (AND/OR) filter funnels, toolbar utilities (`Columns`, `Preference`, `Export`), and 5-step pagination",
+          "action_primitive": "GRID_COLUMN_DUAL_CONDITION_FILTER",
+          "target_entity": "Event Details",
+          "passed": true,
+          "elapsed_sec": 253.9,
+          "details": "Combinatorial Sweep on `Event Details`: Toolbar=[] | ColsSorted=27 | FilterPerms=16 | Pagination=['SinglePage']",
+          "screenshots": {
+            "pre_action": "layer4_execution_shots/s026_s_alerts_code_sweep_04_event_det_a119_01_pre.jpg",
+            "intent_highlight": "layer4_execution_shots/s026_s_alerts_code_sweep_04_event_det_a119_02_intent.jpg",
+            "post_action": "layer4_execution_shots/s026_s_alerts_code_sweep_04_event_det_a119_03_post.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}

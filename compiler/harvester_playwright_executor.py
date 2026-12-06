@@ -6239,6 +6239,7 @@ from urllib.parse import urlparse
 from playwright.async_api import Page, async_playwright
 
 from compiler.card_state_and_reachability import CardStateAndReachabilityEngine
+from compiler.excel_test_summary_reporter import generate_excel_test_summary_report
 from compiler.layer4_validation_and_evidence import (
     AtomicVisualEvidenceRecorder,
     build_datatype_filter_permutation_queue,
@@ -7843,9 +7844,11 @@ async def run_live_playwright_execution(
     out_dir: Path,
     override_url: Optional[str] = None,
     tab_filter: Optional[str] = None,
+    grid_filter: Optional[str] = None,
     master_only: bool = False,
     headless: bool = False,
     prd_model: Optional[Dict[str, Any]] = None,
+    reports_root_dir: Path = Path("test_summary_reports"),
 ) -> Dict[str, Any]:
     initial_url = _s(override_url or _g(catalog, "target_client_url", default=""))
     if not initial_url:
@@ -7854,8 +7857,70 @@ async def run_live_playwright_execution(
     profile_dir = resolve_auth_profile_dir(initial_url)
     shots_dir = out_dir / "layer4_execution_shots"
     shots_dir.mkdir(parents=True, exist_ok=True)
-    known_tabs = [_s(_g(s, "tab_name")) for s in _as_list(_g(catalog, "tab_suites", default=[])) if _s(_g(s, "tab_name"))]
+    known_tabs = [
+        _s(_g(s, "tab_name"))
+        for s in _as_list(_g(catalog, "tab_suites", default=[]))
+        if _s(_g(s, "tab_name"))
+    ]
     prd_vocab = extract_dynamic_prd_vocabulary(prd_model)
+
+    app_name = _s(_g(catalog, "application_name", default="Zebra Workcloud Demand Analysis"))
+    workbook_id = _s(_g(catalog, "workbook_id", default=""))
+    ui_variant = _s(_g(catalog, "ui_variant_fingerprint", default=""))
+
+    total_steps_run = 0
+    total_steps_passed = 0
+    journey_results: List[Dict[str, Any]] = []
+    live_dom_tabs: List[str] = []
+    locked_url = initial_url
+    report_folder_created: Optional[Path] = None
+    excel_file_created: Optional[Path] = None
+
+    def _flush_reports_to_disk() -> Tuple[Optional[Path], Optional[Path]]:
+        nonlocal report_folder_created, excel_file_created
+        exec_report = {
+            "application_name": app_name,
+            "workbook_id": workbook_id,
+            "ui_variant_fingerprint": ui_variant,
+            "executed_at": datetime.now(timezone.utc).isoformat(),
+            "locked_url": locked_url,
+            "discovered_dom_tabs": live_dom_tabs,
+            "steps_executed": total_steps_run,
+            "steps_passed": total_steps_passed,
+            "steps_failed": total_steps_run - total_steps_passed,
+            "pass_rate_pct": round((total_steps_passed / max(1, total_steps_run)) * 100, 1),
+            "journey_results": journey_results,
+        }
+        # 1. Save JSON & Markdown in the run_dir
+        rep_path = out_dir / "e2e_live_execution_report.json"
+        rep_path.write_text(json.dumps(exec_report, indent=2), encoding="utf-8")
+
+        vis_md = render_visual_execution_summary_markdown(exec_report)
+        vis_md_path = out_dir / "e2e_visual_execution_summary.md"
+        vis_md_path.write_text(vis_md, encoding="utf-8")
+
+        # 2. Generate the clean Excel Test Summary Report in its dedicated timestamped directory
+        report_folder_created, excel_file_created = generate_excel_test_summary_report(
+            exec_report=exec_report,
+            base_reports_root=reports_root_dir,
+            app_name=app_name,
+            workbook_id=workbook_id,
+            ui_variant=ui_variant,
+            tab_filter=tab_filter,
+            grid_filter=grid_filter,
+            catalog=catalog,
+            source_run_dir=out_dir,
+            existing_report_dir=report_folder_created,
+            existing_excel_path=excel_file_created,
+        )
+        # Also save copies of the JSON and Markdown report inside the new timestamped report folder
+        (report_folder_created / "e2e_live_execution_report.json").write_text(
+            json.dumps(exec_report, indent=2), encoding="utf-8"
+        )
+        (report_folder_created / "e2e_visual_execution_summary.md").write_text(
+            vis_md, encoding="utf-8"
+        )
+        return report_folder_created, excel_file_created
 
     async with async_playwright() as p:
         context = await p.chromium.launch_persistent_context(
@@ -7865,112 +7930,151 @@ async def run_live_playwright_execution(
             no_viewport=True,
             accept_downloads=True,
         )
-        page = context.pages[0] if context.pages else await context.new_page()
-        print(f"\n🌐 [STAGE C LIVE RUNNER] Navigating to: {initial_url}")
-        await page.goto(initial_url, wait_until="domcontentloaded", timeout=60000)
+        try:
+            page = context.pages[0] if context.pages else await context.new_page()
+            print(f"\n🌐 [STAGE C LIVE RUNNER] Navigating to: {initial_url}")
+            await page.goto(initial_url, wait_until="domcontentloaded", timeout=60000)
 
-        locked_url = await wait_for_user_login_and_lock_active_url(page, initial_url)
-        executor = HarvesterBackedPlaywrightExecutor(
-            page=page, shots_dir=shots_dir, known_tabs=known_tabs, prd_model=prd_model
-        )
-        await executor.wait_quiescent()
+            locked_url = await wait_for_user_login_and_lock_active_url(page, initial_url)
+            executor = HarvesterBackedPlaywrightExecutor(
+                page=page, shots_dir=shots_dir, known_tabs=known_tabs, prd_model=prd_model
+            )
+            await executor.wait_quiescent()
 
-        live_dom_tabs = await executor.discover_live_workspace_tabs()
-        live_dom_tabs_low = {_low(t) for t in live_dom_tabs}
-        all_known_tabs_low = live_dom_tabs_low | {_low(t) for t in known_tabs}
-        print(f"🗂️  Discovered Workspace Tabs in Live DOM: {live_dom_tabs}")
+            live_dom_tabs = await executor.discover_live_workspace_tabs()
+            live_dom_tabs_low = {_low(t) for t in live_dom_tabs}
+            all_known_tabs_low = live_dom_tabs_low | {_low(t) for t in known_tabs}
+            print(f"🗂️  Discovered Workspace Tabs in Live DOM: {live_dom_tabs}")
 
-        filter_tabs_low = {_low(x) for x in tab_filter.split(",") if _s(x)} if tab_filter else set()
+            filter_tabs_low = (
+                {_low(x) for x in tab_filter.split(",") if _s(x)} if tab_filter else set()
+            )
+            filter_grids_low = (
+                {_low(x) for x in grid_filter.split(",") if _s(x)} if grid_filter else set()
+            )
 
-        total_steps_run = 0
-        total_steps_passed = 0
-        journey_results: List[Dict[str, Any]] = []
-        step_seq_counter = 1
+            step_seq_counter = 1
 
-        for suite in _as_list(_g(catalog, "tab_suites", default=[])):
-            s_tab_name = _s(_g(suite, "tab_name", default=""))
-            s_tab_order = int(_g(suite, "tab_order", default=0))
-            s_journeys = _as_list(_g(suite, "journeys", default=[]))
+            for suite in _as_list(_g(catalog, "tab_suites", default=[])):
+                s_tab_name = _s(_g(suite, "tab_name", default=""))
+                s_tab_order = int(_g(suite, "tab_order", default=0))
+                s_journeys = _as_list(_g(suite, "journeys", default=[]))
 
-            if filter_tabs_low and _low(s_tab_name) not in filter_tabs_low:
-                continue
-            if live_dom_tabs_low and _low(s_tab_name) not in live_dom_tabs_low:
-                print(f"\n⏭️  Skipping Tab Suite `{s_tab_name}` (not present in active workbook DOM tabs {live_dom_tabs})")
-                continue
-
-            print("\n" + "━" * 108)
-            print(f"🚀 [EXECUTING TAB SUITE #{s_tab_order}: `{s_tab_name}`]")
-            print("━" * 108)
-
-            switched, nav_msg = await executor.switch_to_tab_verified(s_tab_name)
-            print(f"   🧭 {nav_msg} (Verified={switched})")
-
-            if master_only:
-                journeys_to_run = [
-                    j for j in s_journeys
-                    if "MASTER" in _s(_g(j, "journey_id")).upper()
-                    or "SWEEP" in _s(_g(j, "journey_id")).upper()
-                    or "PASSIVE" in _s(_g(j, "journey_id")).upper()
-                ] or s_journeys[:1]
-            else:
-                journeys_to_run = s_journeys
-
-            for journey in journeys_to_run:
-                j_id = _s(_g(journey, "journey_id", default=""))
-                j_title = _s(_g(journey, "journey_title", default=""))
-                j_steps = _as_list(_g(journey, "steps", default=[]))
-
-                print(f"\n   📋 Journey `{j_id}`: {j_title} ({len(j_steps)} Steps)")
-                step_records = []
-                for idx_s, st in enumerate(j_steps):
-                    next_st = j_steps[idx_s + 1] if (idx_s + 1) < len(j_steps) else None
-                    next_repaired = (
-                        repair_single_step_semantics(next_st, s_tab_name, all_known_tabs_low, prd_vocab)
-                        if next_st else None
+                if filter_tabs_low and _low(s_tab_name) not in filter_tabs_low:
+                    continue
+                if live_dom_tabs_low and _low(s_tab_name) not in live_dom_tabs_low:
+                    print(
+                        f"\n⏭️  Skipping Tab Suite `{s_tab_name}` (not present in active workbook DOM tabs {live_dom_tabs})"
                     )
-                    next_is_gf = bool(
-                        next_repaired and _g(next_repaired, "action_primitive") in (
-                            TestActionPrimitive.GLOBAL_FILTER_WATERFALL_COMMIT,
-                            TestActionPrimitive.GLOBAL_FILTER_WATERFALL_SELECTION,
-                            TestActionPrimitive.GLOBAL_FILTER_SPLIT_APPLY_CROSS_TAB,
+                    continue
+
+                print("\n" + "━" * 108)
+                print(f"🚀 [EXECUTING TAB SUITE #{s_tab_order}: `{s_tab_name}`]")
+                print("━" * 108)
+
+                switched, nav_msg = await executor.switch_to_tab_verified(s_tab_name)
+                print(f"   🧭 {nav_msg} (Verified={switched})")
+
+                if master_only:
+                    journeys_to_run = [
+                        j
+                        for j in s_journeys
+                        if "MASTER" in _s(_g(j, "journey_id")).upper()
+                        or "SWEEP" in _s(_g(j, "journey_id")).upper()
+                        or "PASSIVE" in _s(_g(j, "journey_id")).upper()
+                    ] or s_journeys[:1]
+                else:
+                    journeys_to_run = s_journeys
+
+                for journey in journeys_to_run:
+                    j_id = _s(_g(journey, "journey_id", default=""))
+                    j_title = _s(_g(journey, "journey_title", default=""))
+                    j_steps = _as_list(_g(journey, "steps", default=[]))
+
+                    print(f"\n   📋 Journey `{j_id}`: {j_title} ({len(j_steps)} Steps)")
+                    step_records: List[Dict[str, Any]] = []
+                    journey_entry = {
+                        "journey_id": j_id,
+                        "journey_title": j_title,
+                        "tab": s_tab_name,
+                        "steps_total": 0,
+                        "steps_passed": 0,
+                        "steps": step_records,
+                    }
+                    journey_results.append(journey_entry)
+
+                    for idx_s, st in enumerate(j_steps):
+                        # Optional --grid filter: keep tab navigation + driver steps, and filter grid steps
+                        st_target_low = _low(_g(st, "target_entity_name", default=""))
+                        if (
+                            filter_grids_low
+                            and st_target_low
+                            and st_target_low not in all_known_tabs_low
+                            and not any(fg in st_target_low or st_target_low in fg for fg in filter_grids_low)
+                        ):
+                            continue
+
+                        next_st = j_steps[idx_s + 1] if (idx_s + 1) < len(j_steps) else None
+                        next_repaired = (
+                            repair_single_step_semantics(
+                                next_st, s_tab_name, all_known_tabs_low, prd_vocab
+                            )
+                            if next_st
+                            else None
                         )
-                    )
-                    rec = await executor.execute_step(st, s_tab_name, step_seq_counter, keep_gf_open_after=next_is_gf)
-                    step_seq_counter += 1
-                    step_records.append(rec)
-                    total_steps_run += 1
-                    if rec["passed"]:
-                        total_steps_passed += 1
+                        next_is_gf = bool(
+                            next_repaired
+                            and _g(next_repaired, "action_primitive")
+                            in (
+                                TestActionPrimitive.GLOBAL_FILTER_WATERFALL_COMMIT,
+                                TestActionPrimitive.GLOBAL_FILTER_WATERFALL_SELECTION,
+                                TestActionPrimitive.GLOBAL_FILTER_SPLIT_APPLY_CROSS_TAB,
+                            )
+                        )
+                        rec = await executor.execute_step(
+                            st,
+                            s_tab_name,
+                            step_seq_counter,
+                            keep_gf_open_after=next_is_gf,
+                        )
+                        step_seq_counter += 1
+                        step_records.append(rec)
+                        total_steps_run += 1
+                        if rec["passed"]:
+                            total_steps_passed += 1
 
-                journey_results.append({
-                    "journey_id": j_id,
-                    "journey_title": j_title,
-                    "tab": s_tab_name,
-                    "steps_total": len(step_records),
-                    "steps_passed": sum(1 for r in step_records if r["passed"]),
-                    "steps": step_records,
-                })
+                        journey_entry["steps_total"] = len(step_records)
+                        journey_entry["steps_passed"] = sum(
+                            1 for r in step_records if r["passed"]
+                        )
+                        # Incremental checkpoint save after every step!
+                        _flush_reports_to_disk()
 
-        exec_report = {
-            "executed_at": datetime.now(timezone.utc).isoformat(),
-            "locked_url": locked_url,
-            "discovered_dom_tabs": live_dom_tabs,
-            "steps_executed": total_steps_run,
-            "steps_passed": total_steps_passed,
-            "pass_rate_pct": round((total_steps_passed / max(1, total_steps_run)) * 100, 1),
-            "journey_results": journey_results,
-        }
-        rep_path = out_dir / "e2e_live_execution_report.json"
-        rep_path.write_text(json.dumps(exec_report, indent=2), encoding="utf-8")
+        finally:
+            rep_dir, xlsx_path = _flush_reports_to_disk()
+            pass_pct = round((total_steps_passed / max(1, total_steps_run)) * 100, 1)
+            print("\n" + "═" * 108)
+            print(
+                f"🏁 [STAGE C LIVE EXECUTION COMPLETE] Passed {total_steps_passed}/{total_steps_run} Step(s) ({pass_pct}%)"
+            )
+            print(f"   • New Summary Report Dir : {rep_dir}")
+            print(f"   • Excel Test Summary     : {xlsx_path}")
+            print(f"   • JSON Execution Report  : {out_dir / 'e2e_live_execution_report.json'}")
+            print(f"   • Visual Evidence Summary: {out_dir / 'e2e_visual_execution_summary.md'}")
+            print("═" * 108)
+            try:
+                await context.close()
+            except Exception:
+                pass
 
-        vis_md_path = out_dir / "e2e_visual_execution_summary.md"
-        vis_md_path.write_text(render_visual_execution_summary_markdown(exec_report), encoding="utf-8")
-
-        print("\n" + "═" * 108)
-        print(f"🏁 [STAGE C LIVE EXECUTION COMPLETE] Passed {total_steps_passed}/{total_steps_run} Step(s) ({exec_report['pass_rate_pct']}%)")
-        print(f"   • JSON Execution Report  : {rep_path}")
-        print(f"   • Visual Evidence Summary: {vis_md_path}")
-        print(f"   • Screenshots Directory  : {shots_dir}")
-        print("═" * 108)
-        await context.close()
-        return exec_report
+    return {
+        "executed_at": datetime.now(timezone.utc).isoformat(),
+        "locked_url": locked_url,
+        "discovered_dom_tabs": live_dom_tabs,
+        "steps_executed": total_steps_run,
+        "steps_passed": total_steps_passed,
+        "pass_rate_pct": round((total_steps_passed / max(1, total_steps_run)) * 100, 1),
+        "report_directory": str(report_folder_created) if report_folder_created else "",
+        "excel_report_path": str(excel_file_created) if excel_file_created else "",
+        "journey_results": journey_results,
+    }

@@ -64,6 +64,12 @@ Thumbs.db
 *.bak
 .auth_profile/
 *.log
+ .auth_profile_stage_wba_esp_antuit_ai/
+ # Ignore Playwright/browser auth profiles and state
+.auth_profile_stage_wba_esp_antuit_ai/
+.auth_profile_*/
+auth_profile/
+
 
 
 
